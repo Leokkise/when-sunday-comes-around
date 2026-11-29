@@ -12,7 +12,7 @@ React and TypeScript power the interactions. Vite builds four HTML entry points.
 
 | Route | Main source | Current role |
 | --- | --- | --- |
-| `/` | `src/main.tsx` | Three illustrated game cards with short, child-friendly labels |
+| `/` | `src/main.tsx` | Illustrated game cards that stack beside a pinned introduction on wide screens |
 | `/wash-up/` | `src/wash-up.tsx` | Nine guided bath steps, followed by a link to brushing |
 | `/brush-teeth/` | `src/brush-teeth.tsx` | Bath-to-brushing intro and five guided brushing steps |
 | `/dress-up/` | `src/dress-up.tsx` | Bedtime outfit choices and live bedroom preview |
@@ -57,7 +57,7 @@ Wash Up keeps the bathroom and character mounted when the last bandage is placed
 - After changes, run the build and open the affected route. For visual changes, check at desktop and narrow widths. For interaction changes, check the normal entry point, progress, and Start over.
 - Update this guide when the user asks. Record approved behavior, asset locations, and decisions a future editor needs.
 
-The home page uses compressed scene previews. Additional masks and hats are independent choices in the existing accessory categories. The Ready for bed button uses a white hover background with brown text and keeps its position.
+Additional masks and hats are independent choices in the existing accessory categories. The Ready for bed button uses a white hover background with brown text and keeps its position.
 
 ## Asset and code maintenance
 
@@ -77,13 +77,13 @@ Only two approved lossless drawing sheets, ball anchors and current documentatio
 
 Across the basketball tutorial, play and completion states, `src/basketball/viewport.ts` compensates for desktop browser zoom-out when the layout viewport becomes wider than the outer window. The page uses normalized viewport units so the court, progress icons and back control retain their on-screen scale. The tutorial uses a 520-pixel frame; the completion panel is capped at 420 pixels and fits its content without a minimum height. Both share typography, action sizing and the ink-wiggle heading animation. Normal zoom, zoom-in and narrow layouts keep the original sizing rules. Pointer aiming continues to use the rendered court bounds. `tests/basketball-viewport.test.mjs` checks the sizing math; Chromium viewport checks covered 80% and 50% zoom-equivalent geometry, a scored pointer shot and the unchanged 390-pixel layout.
 
-`public/shared` holds shared bathroom and character artwork; `public/bath`, `public/brush`, and `public/bedtime` hold game-specific static artwork. `public/cursors` holds pointer graphics, and `public/fonts` holds the full Schoolbell WOFF2 font and its license. Imported home previews live in `assets/home`; imported wardrobe artwork and the quilt live in `assets/bedtime`. Its generated `previews` subfolder contains small picker and category images, which prevent downloading full-size wardrobe art merely to browse. Skill fitting references remain inside the skill.
+`public/shared` holds shared bathroom and character artwork; `public/bath`, `public/brush`, and `public/bedtime` hold game-specific static artwork. `public/cursors` holds pointer graphics, and `public/fonts` holds the full Schoolbell WOFF2 font and its license. The home game previews live in `assets/home`; imported wardrobe artwork and the quilt live in `assets/bedtime`. Its generated `previews` subfolder contains small picker and category images, which prevent downloading full-size wardrobe art merely to browse. Skill fitting references remain inside the skill.
 
 `dist` is generated deployment output and intentionally contains copies of public files plus hashed imported assets. It is ignored by Git and rebuilt by Vite. These are expected build copies, not redundant source files. Remove replaced source artwork automatically after all consumers are migrated and other states checked. Keep candidates, reviews, and backups outside shipped folders. The latest compression pass already retained only candidates that reduced bytes while preserving dimensions, alpha and pencil quality; avoid repeated lossy compression for marginal savings.
 
 ## Why these retained assets exist
 
-Go, Grow, Glow! uses the Bedtime colored-pencil style for its food sprites, honey-oak trays and red-and-cream gingham cloth. The shared tray has rounded corners and transparent handle cutouts. `assets/pantry/food`, `scene` and `audio` hold the foods, tray, cloth, and feedback art and sounds. The lace-edged cloth spans the game area, with a compact image selected at narrow widths. The trays have slight offsets and rotations and shadows at their bases. Their labels are rendered in HTML. `assets/home/home-pantry.webp` previews the game art. Artwork prompts and export details are in `art-source/pantry`.
+Go, Grow, Glow! uses the Bedtime colored-pencil style for its food sprites, honey-oak trays and red-and-cream gingham cloth. The shared tray has rounded corners and transparent handle cutouts. `assets/pantry/food`, `scene` and `audio` hold the foods, tray, cloth, and feedback art and sounds. The lace-edged cloth spans the game area, with a compact image selected at narrow widths. The trays have slight offsets and rotations and shadows at their bases. Their labels are rendered in HTML. Artwork prompts and export details are in `art-source/pantry`.
 
 The game shuffles 15 distinct foods once per round. Each tray holds five foods across two staggered rows. Incorrect placements use the same animated X as Brush Teeth and Wash Up.
 
@@ -91,7 +91,7 @@ The tabletop uses a pair of trays above a centered third tray, with the food bel
 
 | Location | Purpose |
 | --- | --- |
-| `assets/home` | Three small generated scene previews, 27,956 bytes combined. They avoid downloading full-resolution game artwork on home. These are intentional size variants, not obsolete backups. |
+| `assets/home` | Six game card previews. |
 | `public/brush/step-toothbrush.webp` | The 2,662-byte front-facing toothbrush icon beside the brushing step label. |
 | `public/brush/tongue-source.webp` | The tongue round clips its tongue texture from this mouth image in `src/tongue-mouth.tsx`. The outside-tooth artwork serves a different state. |
 | `skills/bedtime-outfits/assets/bedtime-layout.png` | Three-column, two-row garment placement guide supplied to ImageGen. |

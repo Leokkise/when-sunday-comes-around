@@ -1,5 +1,32 @@
 {
   "tool": "Built-in ImageGen",
+  "balancedRiceGrains": {
+    "references": [
+      "Four-column by two-row transparent contact sheet of the existing rice stages"
+    ],
+    "prompt": "Edit this exact children's cooking game's transparent 4 columns by 2 rows sprite sheet to depict a much flatter single portion being fried and stirred in a skillet. Preserve the exact reference's matte colored-pencil and watercolor food illustration, tiny grain of paper, textured tapered marks and warm soft sketch edges, slightly overhead/front three-quarter view. Eight individual food-only cutouts with true transparent background and broad empty gutters around each equal cell, strictly no pan, plate, floor, text, guides, cast shadows or detached scattered particles. Replace the towering dome proportions: keep a near-flat shallow oval of the same recognizable one portion across the mixed frames, roughly 2.6 to 1 width to height in cells 2–8, with an even front bottom edge and uniform width and center registration. Moderately compact serving, about 65–85 visible fine short-slender rice grains. Draw the individual rice grains roughly half the size of ones in the reference so none look like beans, inflated ovals or giant seeds. Fine separate vivid carrot dice smaller than irregular tender egg folds, visible at every stage, and egg in irregular gold clusters of varied sizes so it never reads as rice. Left to right, top to bottom, one portion: (1) one modest mostly ivory pale compact heap of plain cooked rice, a flatter oval about 2.3:1, no egg or carrot in this cell, visibly smaller overall than each of the next seven combined heaps; (2) freshly added pale rice still centered in a low compact patch with the cooked golden egg and orange carrot showing at the front and BOTH sides; (3) first fold, pale rice and curds partially interlaced with clear orange carrot dice distributed among them; (4) rice loosens, with two small cream patches, distinct curds and dice; (5) half mixed warm straw-colored rice, golden folded egg and carrot all clearly visible; (6) almost evenly mixed soft gold rice with a few pale grains, even distribution of warm orange dice and golden buttery curds; (7) evenly distributed grains shifting toward toasted tan gold, golden egg and modest orange dice; (8) fully cooked, shallow irregular moist golden-amber fried rice with golden egg folds and orange cubes readable across the whole serving, no dark brown crust. The final part surface should visually read about 50–55 percent fine rice grains, 25–30 percent irregular yellow egg curds, and 18–22 percent clear little warm orange carrot dice. Do not hide ingredients behind a mountain of rice. Observe the exact drawing style in the reference, improve the staging and proportions, and make the change from pale rice to rich warm gold unmistakable and gradual.",
+    "exported": [
+      "assets/fried-rice/food/plain-rice.webp"
+    ],
+    "exportNote": "Retain the 360 × 172 plain-rice cutout for the falling clumps and the rice landing animation."
+  },
+  "roundedRiceMix": {
+    "references": [
+      "Four-column by two-row sheet of the prior rounded rice sequence",
+      "The in-pan plain rice layer on the original cooked egg and carrot artwork"
+    ],
+    "prompt": "Create a coordinated transparent 4-column × 2-row colored-pencil sprite sheet for the pan in this exact illustrated cooking game. Reference one is the current eight-frame animation and provides the shallow, rounded portion size, baseline, left-to-right order, camera angle and grain texture. Reference two shows the ACTUAL layered pour on the left (plain rice mound set over already-cooked egg and carrot, with curds clearly showing along the front and at the sides) and the actual game’s egg and carrot sprite on the right. Use those as the exact beginning pose and ingredient painting reference. Draw the egg as large irregular separated soft curds with pencil creases, pale buttery cream-yellow on top and light warm ochre shadows. Give egg clearly MORE visible area than in reference one: roughly 28–35% of the surface, with 11–15 readable curds of varied sizes, visible across the crown, middle and front after folding. Egg pieces should look like a folded cooked egg, approximately 2–3 individual rice grain lengths, not rice or tiny yellow kernels. Keep the little diced orange carrots at a natural scale. Make the whole serving noticeably LESS golden and less saturated than the first reference. The cooked rice grains progress from ivory and pale straw to warm biscuit-beige with a few soft golden-tan grains. Keep the finished rice primarily neutral toasted cream/beige with gentle warm brown pencil shadows. Reserve the most visible buttery yellow for the soft egg and muted warm orange for the carrot. No overall orange, yellow or honey glaze. Match the cozy game: tactile fine colored-pencil marks, matte paper texture, hand-drawn soft edges, rounded local shading. One slightly mounded cohesive portion, fully inside a small oval footprint, same width and shared baseline throughout. Readable texture even at 145 pixels wide. Eight clean food-only cutouts on true alpha with generous empty gutters, no cookware, hands, labels, extra food or stray marks.\nOrder across rows: 1 unchanged just-landed composite reference, plain rice on top; 2 first nudge, almost identical starting shape and ivory rice top with two curds and a few dice just starting to fold through at one flank; 3 first fold with exposed egg curds in several pockets across the upper and front surfaces; 4 loosening with clear pale yellow curds and carrots at front and both sides; 5 half mixed with some soft pale tan grains; 6 egg and carrot well distributed throughout the mound; 7 nearly cooked neutral lightly toasted rice with prominent egg curds; 8 finished toasted cream-beige fried rice with abundant visibly distinct pale butter-yellow curled egg folds and orange carrot dice evenly dispersed. Keep first-stage footprint exactly aligned to reference two so it blends seamlessly as soon as stirring begins.",
+    "exported": [
+      "assets/fried-rice/food/rice-mix-nudged.webp",
+      "assets/fried-rice/food/rice-mix-first-fold.webp",
+      "assets/fried-rice/food/rice-mix-loosened.webp",
+      "assets/fried-rice/food/rice-mix-partly-folded.webp",
+      "assets/fried-rice/food/rice-mix-distributed.webp",
+      "assets/fried-rice/food/rice-mix-nearly-done.webp",
+      "assets/fried-rice/food/fried-rice.webp"
+    ],
+    "exportNote": "Export cells 2–8 as transparent 360 × 207 WebP sprites on a shared baseline. The first pose is painted by the game from the existing egg, carrot and plain rice sprites and does not need an export."
+  },
   "softenedCarrot": {
     "references": [
       "assets/fried-rice/food/diced-carrot.webp"
@@ -83,10 +110,84 @@
     "prompt": "Draw a single four-cell separate sprite sheet of food cooking states for an original children's cooking game. Exactly regular two-by-two grid on a square true transparent canvas. Put one small cozy matte illustration in each quadrant with wide safe margins, generous empty cross in the middle. Top left: a small scattered cluster of recognizable finely diced matte orange carrot cubes in shallow perspective, no leafy tops. Top right: a small loose cluster of softly cooked yellow scrambled egg curds, no plate. Bottom left: a neatly pooled low oval mound of cooked egg-and-carrot fried rice with clearly visible short ivory grains, tiny orange carrot cubes, and yellow egg pieces, no plate. Bottom right: a whole egg cracked into two separated jagged pale-brown empty shell halves with a small raw golden yolk with a little transparent cream egg white beneath, no bowl. Use the game reference eggs and carrots for house style: soft quiet layered hand-colored-pencil shading, thin irregular warm graphite edges, soft visible paper tooth only inside isolated objects, no cast shadows or halo. Slightly elevated front perspective. Each quadrant contains only its specific food. No backgrounds, no overt grid lines, no text, no dish, no garnishes, no extra objects.",
     "exported": [
       "assets/fried-rice/food/diced-carrot.webp",
-      "assets/fried-rice/food/scrambled-egg.webp",
       "assets/fried-rice/food/fried-rice.webp",
-      "assets/fried-rice/food/cracked-egg.webp"
+      "assets/fried-rice/food/egg-in-pan.webp"
     ]
+  },
+  "eggAndCarrotScramble": {
+    "references": [
+      "Four-column by two-row transparent contact sheet of the existing nudged egg and seven scramble stages"
+    ],
+    "prompt": "Create a transparent sprite sheet edit for this exact hand-drawn children's cooking game, maintaining the supplied matte colored-pencil and softly textured watercolor look, warm paper-grain shading, thin tan sketch edges and front three-quarter view into a pan. Same 4 columns x 2 rows of equal cells, precisely centered in each cell and generous fully transparent gutters. Each sprite is an isolated close cutout of food only, no plate, pan, counter, labels, marks or cast shadow. Eight chronological drawings across rows, like the same one egg and the same spoonful of small diced carrot being moved by a spatula. Roughly two thirds egg and one third finely diced carrot across sprites with egg still clearly dominant. Readability at 180 pixels: small clear warm orange dice with subtly shaded sides, egg visibly cream/gold, all distinct. Repeat the WIDTH and low shallow profile of the last seven of the reference; keep an even footprint and level lower front edge so layers align while crossfading. 1 repeat the tiny whole-yolk anchor in top left. 2 gently pushed egg, yolk still domed but spreading, with mostly orange dice towards left and a few in the egg. 3 yolk ruptured into two visibly yellow little streaks, most dice still left of center. 4 egg edges setting to buttery yellow in soft bands, orange dice beginning to spread. 5 wet silky egg in loose ribbons with diced carrot partly mixed through; no shiny 3D surfaces. 6 partially folded egg curds with the last few satin patches, orange finely diced carrot throughout. 7 tender formed marigold curds with small orange dice spread across full width. 8 one cohesive portion of properly cooked warm golden yellow tender curds and clearly visible little orange cubes throughout, rich toasted-gold shadows without browning or burnt edges. Prefer plenty of fine small cubes over a few giant pieces. Same muted hand-colored style as reference, but stronger carrot/egg separation and true golden soft shadow colors as it cooks. Pure alpha, completely clear between sprites, no floating particles or outlines around the pile. Keep each of the seven wide portions as an almost flat 2.6:1 shallow ellipse with irregular edges and in the same location in its cell. No tall mounds.",
+    "exported": [
+      "assets/fried-rice/food/egg-carrot-first-stir.webp",
+      "assets/fried-rice/food/egg-carrot-broken-yolk.webp",
+      "assets/fried-rice/food/egg-carrot-setting-edges.webp",
+      "assets/fried-rice/food/egg-carrot-wet-ribbons.webp",
+      "assets/fried-rice/food/egg-carrot-soft-folds.webp",
+      "assets/fried-rice/food/egg-carrot-tender-curds.webp",
+      "assets/fried-rice/food/egg-carrot-scrambled.webp"
+    ],
+    "exportNote": "Keep the existing intact and nudged egg sprites. Crop cells 2–8 to the main cutouts with aligned widths and baselines. Preserve the soft alpha edge and export as 360 × 150 WebP."
+  },
+  "eggYolkSize": {
+    "references": ["Previous cracked egg sprite"],
+    "prompt": "Use case: precise-object-edit. Edit this exact colored-pencil cooking game sprite. Make only the domed gold yolk about 12% smaller in width and height around its current base center. Reveal the surrounding existing pale egg white. Preserve the egg-white outline, total framing, pencil grain, warm color palette, lighting direction, perspective, and soft drawn edges. One isolated raw cracked egg only. Actual transparent background around the egg. No floor, shadow outside the existing egg, lettering, or other objects. Preserve the existing silhouette and sprite placement closely for an animation.",
+    "exported": ["assets/fried-rice/food/egg-in-pan.webp", "assets/fried-rice/food/egg-in-pan-nudged.webp"],
+    "exportNote": "Use the edited yolk and nearby white as a feathered patch over the original sprites. Register both exports at 176 by 81 pixels and retain the surrounding egg-white footprint. The revised crop makes the golden dome about one fifth narrower than the original. Shift and flatten the yolk slightly in the nudge frame."
+  },
+  "eggYolkNudge": {
+    "references": [
+      "assets/fried-rice/food/egg-in-pan.webp",
+      "assets/fried-rice/food/egg-carrot-first-stir.webp"
+    ],
+    "prompt": "Use case: precise-object-edit. Edit reference 1, the exact cracked egg sprite shown in the existing game. Create just ONE very subtle animation in-between, the instant a spatula first nudges the intact yolk. Preserve reference 1's cropped silhouette, the cream egg white footprint, size, placement, shallow front-elevated perspective, warm pencil perimeter and sandy matte texture. Keep the golden yolk dome centered exactly where it is, almost intact and the same scale, but flatten its lower-left rounded edge slightly. Extend only a tiny narrow tail of ochre yolk from that edge toward the left, contained inside the ivory white. It should look like the yolk barely gave way and the white rippled once. The separate reference 2 is the later completed first stir with a more visible yolk trickle; use it only to guide direction and pencil style. Deliver the egg alone, without the carrots from reference 2, because the game already animates those separately. The shape and colors must nearly register with reference 1 when overlaid. Render on clean true transparent alpha, wide enough to retain the whole original footprint. No shell, pan, utensils, curds, bubbles, browning, photographic glare, off-sprite shadow, or text.",
+    "exported": [
+      "assets/fried-rice/food/egg-in-pan-nudged.webp"
+    ],
+    "exportNote": "Align the white and yolk to the original egg footprint at 176 × 81. Use the existing egg silhouette as the alpha edge so the in-between blends without a jump."
+  },
+  "ricePour": {
+    "references": [
+      "assets/pantry/food/rice.webp",
+      "assets/fried-rice/food/fried-rice.webp"
+    ],
+    "prompt": "Use case: illustration-story. Create one transparent two-cell sprite sheet for an existing cozy colored-pencil cooking game. Reference 1 is the exact small cream ceramic bowl with two soft sage-green stripes and cooked rice inside. Reference 2 is the game's cooked fried rice art, for pencil treatment, perspective, and grain scale only. The LEFT cell is reference 1's actual same bowl from the exact same shallow elevated front view, same cream body, two sage lines, elliptical lip, compact proportions and soft matte pencil texture, now completely empty. Show the softly shadowed ceramic interior and keep the outside silhouette and rim positions identical to reference 1. The RIGHT cell is just a small loose low mound of warm ivory cooked rice removed from this bowl. Clearly show many overlapping curled short individual rice grains, some small soft clumps, gently irregular tapered edges, shallow elevated front view, a low oval about 2.2 times wider than tall, tone matching the plain grains in reference 1. No carrots, eggs, seasoning, bowl, cooker, utensils, hands, or background in the right cell. Matte sandy colored-pencil tooth, light warm umber graphite linework, creamy beige soft shading, no glossy food photography. Each object is fully visible, centered in its half of a wide horizontal canvas with generous padding and a wide fully transparent gutter. True transparent alpha, no paper surface, shadows off the objects, text or checkerboard pixels.",
+    "exported": [
+      "assets/fried-rice/tools/empty-rice-bowl.webp",
+      "assets/fried-rice/food/plain-rice.webp"
+    ],
+    "exportNote": "Align and blend the generated ceramic interior onto the full bowl artwork to preserve the original outline and stripes at 384 × 320. Export the loose rice separately at 360 × 172, with source alpha."
+  },
+  "riceMixStages": {
+    "references": [
+      "assets/fried-rice/food/plain-rice.webp",
+      "assets/fried-rice/food/egg-carrot-scrambled.webp",
+      "assets/fried-rice/food/fried-rice.webp"
+    ],
+    "prompt": "Use case: illustration-story. Create ONE transparent three-frame horizontal sprite sheet for the exact colored-pencil cooking game food in the references. Reference 1 is the exact pale plain short-grain rice mound. Reference 2 is the exact golden egg and finely diced orange carrot. Reference 3 is the exact finished fried rice and is the final frame that already exists in the game. Draw three intermediate stages using only these ingredients, same serving and exact shallow front-elevated perspective, grain sizes, matte sandy pencil grain, thin warm graphite edge, warm ivory and golden colors. Match reference 3's height, width and rounded footprint as closely as practical to avoid jumps. LEFT FRAME: first spatula stroke has nudged the centered mound of pale plain rice to spread it slightly, but a small pale mound remains above a very distinct low layer of golden egg and carrot. Only a few curds and little orange cubes have come up onto the rice at the near-right edge. CENTER FRAME: about halfway folded, several small visibly PALER clumps are still separate within a cream-golden low mound, with tiny diced carrots and small yellow egg curds more scattered through both sides. RIGHT FRAME: nearly mixed, one loose low mound; pale rice pockets are now small, most grains are warm cream with golden flecks, egg curds and orange dice nearly evenly distributed. The final shape and color closely approach reference 3. Stable portion size, no added or disappearing food. Exactly one uncluttered sprite per cell, three equally spaced cells with wide completely transparent gutters and margins. No pan, bowl, utensils, vegetables beyond carrot, hands, garnish, steam, cast shadows on a surface, labels, text or drawn checkerboard. The pencil marks and muted warm palette should look like existing references, no gloss or oversaturation.",
+    "exported": [
+      "assets/fried-rice/food/rice-mix-first-fold.webp",
+      "assets/fried-rice/food/rice-mix-partly-folded.webp",
+      "assets/fried-rice/food/rice-mix-nearly-done.webp"
+    ],
+    "exportNote": "Keep the same 360 × 207 canvas and baseline as the finished fried rice. Preserve the sprite edges and clear isolated near-transparent gutter pixels."
+  },
+  "riceMixInBetweens": {
+    "references": [
+      "assets/fried-rice/food/plain-rice.webp",
+      "assets/fried-rice/food/rice-mix-first-fold.webp",
+      "assets/fried-rice/food/rice-mix-partly-folded.webp",
+      "assets/fried-rice/food/rice-mix-nearly-done.webp",
+      "assets/fried-rice/food/fried-rice.webp"
+    ],
+    "prompt": "Use case: illustration-story. Draw one transparent horizontal sprite sheet with exactly THREE evenly spaced cooking-in-between frames for the supplied original colored-pencil fried rice game. Read supplied refs in order: (1) the centered pile of plain rice, (2) first fold with solid pale cap and orange/golden base, (3) halfway mixture with pale pockets, (4) near-finished evenly mixed rice, and (5) the existing golden final dish. Give every new frame the same shallow front-elevated perspective, width, low rounded mound silhouette and baseline as refs 2–5. Match the matte sandy pencil shading, fine irregular warm outlines, separated warm ivory grains, small yolk-yellow curds and finely diced dusty-orange carrot of the references. LEFT frame goes just before ref 2: an almost intact pale rice mound has been nudged across the golden egg and carrot underneath. A thin strip at the front and sides exposes a few scattered yellow curds and tiny orange dice, with very few grains trickling at one side. CENTER frame goes between refs 2 and 3: a mostly pale mound with the top cap clearly breaking into two pale clumps split by a small, soft diagonal sheet of egg and carrot raked through the center. RIGHT frame goes between refs 3 and 4: the remaining separate pale clumps have broken into a few small pockets and egg and carrot are visible across most of the surface, with the same restrained warm tones as refs 3 and 4. Keep the volume, perspective, color shifts, grain size, and ingredient amount consistent through all three stages. True transparent background and wide clean transparent gutter between the frames. Draw only food without pan, plate, bowl, hands, spatula, steam, garnish, surface, off-object shadows, words or grid lines; no checkerboard drawn into pixels.",
+    "exported": [
+      "assets/fried-rice/food/rice-mix-nudged.webp",
+      "assets/fried-rice/food/rice-mix-loosened.webp",
+      "assets/fried-rice/food/rice-mix-distributed.webp"
+    ],
+    "exportNote": "Keep the food centered on matching 360 × 207 canvases, with the base on the existing rice mixing baseline. Preserve alpha around the ingredients and remove isolated near-transparent pixels in the gutters."
   },
   "doors": {
     "references": [

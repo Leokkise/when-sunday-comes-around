@@ -33,8 +33,8 @@ export function DicedCarrot({ className, style, ref, label, arriving, doneness =
         '--fried-rice-dice-turn': `${cluster.angle + stirOffset * 24}deg`,
         '--fried-rice-dice-lag': `${cluster.lag}ms`,
       } as CSSProperties}>
-        <img src={base} alt="" className="block w-full" />
-        {stirring && <img src={softenedDice} alt="" className={ui('fried-rice-sweep-texture')} />}
+        <img src={base} alt="" className={base === softenedDice ? ui('block w-full fried-rice-softened-dice') : 'block w-full'} />
+        {stirring && <img src={softenedDice} alt="" className={ui('fried-rice-sweep-texture fried-rice-softened-dice')} />}
       </span>)}
     </span>
   </span>

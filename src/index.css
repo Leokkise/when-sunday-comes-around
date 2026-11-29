@@ -8,27 +8,58 @@
 @source "../go-grow-glow/index.html";
 @source "../fried-rice/index.html";
 
-@keyframes rice-stir {
-  50% { transform: translateY(-6%) rotate(-7deg); }
-}
-
 @keyframes rice-chop {
   0%, 100% { scale: 1; }
   43%, 52% { scale: .91; }
 }
 
+@keyframes rice-knife-trace {
+  from { left: var(--fried-rice-cut-start-x); top: var(--fried-rice-cut-start-y); }
+  to { left: var(--fried-rice-cut-end-x); top: var(--fried-rice-cut-end-y); }
+}
+
 @keyframes rice-cut-before {
   from { opacity: 1; }
-  45%, to { opacity: 0; }
+  82%, to { opacity: 0; }
 }
 
 @keyframes rice-cut-after {
   from { opacity: 0; }
-  45%, to { opacity: 1; }
+  82%, to { opacity: 1; }
+}
+
+@keyframes rice-carrot-seam {
+  from { width: 0; }
+}
+
+@keyframes rice-carrot-split {
+  from, 82% {
+    transform: translateY(var(--fried-rice-opening-offset));
+    animation-timing-function: ease-out;
+  }
+  to { transform: translateY(0); }
 }
 
 @keyframes rice-clear-counter {
   to { opacity: 0; visibility: hidden; }
+}
+
+@keyframes rice-serve-pan {
+  0%, 10%, 94%, 100% { rotate: 0deg; translate: 0 0; }
+  40%, 57% { rotate: 13deg; translate: 2% -9%; }
+}
+
+@keyframes rice-serve-transfer {
+  0%, 16% {
+    transform: translate(var(--fried-rice-serve-x), var(--fried-rice-serve-y)) scale(var(--fried-rice-serve-scale-x), var(--fried-rice-serve-scale-y));
+    opacity: 1;
+  }
+  42% {
+    transform: translate(calc(var(--fried-rice-serve-x) * .66), calc(var(--fried-rice-serve-y) * .66 - 20%)) rotate(10deg);
+  }
+  64% { transform: translate(calc(var(--fried-rice-serve-x) * .19), calc(var(--fried-rice-serve-y) * .19 - 12%)) rotate(4deg); }
+  80% { transform: scale(1.025, .97); }
+  100% { transform: none; opacity: 1; }
 }
 
 @keyframes rice-oil-bottle {
@@ -36,6 +67,10 @@
   18% { opacity: 1; }
   28%, 72% { rotate: -112deg; opacity: 1; }
   100% { rotate: -25deg; opacity: 0; }
+}
+
+@keyframes rice-dial-orbit {
+  to { rotate: 1turn; }
 }
 
 @keyframes rice-oil-stream {
@@ -48,6 +83,68 @@
   0%, 30% { scale: .08; opacity: 0; }
   40% { opacity: 1; }
   78%, 100% { scale: 1; opacity: 1; }
+}
+
+@keyframes rice-seasoning-flight {
+  from {
+    transform: translate(var(--fried-rice-shaker-from-x, 0px), var(--fried-rice-shaker-from-y, 0px)) scale(var(--fried-rice-shaker-from-scale, 1));
+    opacity: 1;
+  }
+  22%, 77% { transform: none; opacity: 1; }
+  to { transform: translate(70%, -26%) scale(.88); opacity: 0; }
+}
+
+@keyframes rice-seasoning-shake {
+  0%, 17% { rotate: -4deg; translate: 0 0; }
+  31%, 43%, 55%, 67% { rotate: -145deg; translate: 0 3%; }
+  37%, 49%, 61%, 73% { rotate: -152deg; translate: 0 -3%; }
+  100% { rotate: 0deg; translate: 0 0; }
+}
+
+@keyframes rice-seasoning-grain {
+  0% { translate: var(--fried-rice-grain-start) 0; opacity: 0; }
+  16%, 76% { opacity: 1; }
+  100% { translate: var(--fried-rice-grain-end-x) var(--fried-rice-grain-end-y); opacity: 0; }
+}
+
+@keyframes rice-bowl-flight {
+  0% {
+    transform: translate(var(--fried-rice-bowl-from-x, 0px), var(--fried-rice-bowl-from-y, 0px)) scale(var(--fried-rice-bowl-from-scale, 1));
+    opacity: 1;
+  }
+  24%, 78% { transform: none; opacity: 1; }
+  100% { transform: translate(31%, -47%); opacity: 0; }
+}
+
+@keyframes rice-bowl-tip {
+  0%, 23% { rotate: 0deg; }
+  38%, 58% { rotate: -112deg; }
+  66% { rotate: -120deg; }
+  74% { rotate: -102deg; }
+  94%, 100% { rotate: 0deg; }
+}
+
+@keyframes rice-bowl-full {
+  0%, 38% { opacity: 1; }
+  57%, 100% { opacity: 0; }
+}
+
+@keyframes rice-bowl-empty {
+  0%, 38% { opacity: 0; }
+  57%, 100% { opacity: 1; }
+}
+
+@keyframes rice-clump-fall {
+  0% { translate: 0 0; opacity: 0; }
+  18%, 74% { opacity: 1; }
+  100% { translate: var(--fried-rice-rice-fall-x) var(--fried-rice-rice-fall-y); opacity: 0; }
+}
+
+@keyframes rice-mound-land {
+  0%, 51% { scale: .22 .3; opacity: 0; }
+  63% { scale: .55 .62; opacity: .85; }
+  79% { scale: 1.025 .97; opacity: 1; }
+  91%, 100% { scale: 1; opacity: 1; }
 }
 
 @keyframes rice-carrot-drop {
@@ -202,7 +299,7 @@
     59%, 100% { transform: scale(1); }
   }
 
-@keyframes brush-guide-dashes {
+@keyframes guide-dashes {
   to { stroke-dashoffset: -.0625; }
 }
 

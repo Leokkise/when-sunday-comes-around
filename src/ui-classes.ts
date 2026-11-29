@@ -1,10 +1,38 @@
 // Semantic class names keep interaction hooks stable. Tailwind utilities provide the styling.
 const bathDesktopLayout = `[@media(min-width:761px)]:[grid-template-columns:minmax(0,_min(68%,_var(--stage-height)))_minmax(0,_430px)] [@media(min-width:761px)]:justify-center`
 
+const paperProgressBar = [
+  `[&_progress]:[appearance:none] [&_progress]:w-full [&_progress]:[height:13px] [&_progress]:[border:1px_solid_#a69d86] [&_progress]:[border-radius:999px] [&_progress]:overflow-hidden [&_progress]:[background:#e7dfcb]`,
+  `[&_progress::-webkit-progress-bar]:[background:#e7dfcb]`,
+  `[&_progress::-webkit-progress-value]:[background:#547b68]`,
+  `[&_progress::-moz-progress-bar]:[background:#547b68]`,
+].join(" ")
+
 const utilities: Record<string, string> = {
   "activity-type": `[--game-title-size:clamp(1.625rem,_calc(.625rem_+_2.4vw),_3.25rem)] [--game-body-size:clamp(1rem,_calc(.8rem_+_.55vw),_1.375rem)] [--game-label-size:clamp(.875rem,_calc(.78rem_+_.45vw),_1.25rem)]`,
   "fried-rice-title": `mx-[70px] grid h-[46px] place-items-center text-[clamp(18px,3.2vw,32px)] leading-tight text-balance`,
-  "fried-rice-stage": `relative isolate aspect-[3/2] select-none overflow-clip rounded-[clamp(12px,2vw,22px)] bg-[#d3ba9b] [--fried-rice-spatula-size:clamp(53px,15.2cqw,158px)] [--fried-rice-table-line:63.2%] [--fried-rice-backsplash-line:37.5%] [--fried-rice-counter-height:31.15%] [--fried-rice-counter-width:calc(var(--fried-rice-room-left)_+_var(--fried-rice-room-width))] [--fried-rice-room-left:1.6cqw] [--fried-rice-room-width:102.4cqw] @max-[460px]/pantry:aspect-[6/5] @max-[460px]/pantry:[--fried-rice-room-width:98.1cqw] [--fried-rice-grab-cursor:url('/cursors/hand-grabbing.svg')_15_14,_grabbing] data-[grabbing-tool=true]:[cursor:var(--fried-rice-grab-cursor)] [&[data-grabbing-tool=true]_*]:[cursor:inherit]! [@media(hover:hover)]:[&:not(:hover)_.fried-rice-cursor-knife]:invisible [&:has(:focus-visible>.fried-rice-item-label)_:not(:focus-visible)>.fried-rice-item-label]:invisible`,
+  "rice-feeding-scene": `group/meal pointer-events-none absolute inset-0 data-[active=true]:pointer-events-auto data-[active=true]:touch-none [--rice-mouth-y:35.15%] [--rice-cutlery-width:clamp(30px,10.5cqw,105px)] data-[phase=empty]:[cursor:var(--fried-rice-grab-cursor)] data-[phase=loaded]:[cursor:var(--fried-rice-grab-cursor)] [&[data-phase=empty]_*]:[cursor:inherit]! [&[data-phase=loaded]_*]:[cursor:inherit]!`,
+  "rice-eating-character": `pointer-events-none absolute inset-0 z-10`,
+  "rice-eating-frame": `absolute top-[8%] left-1/2 aspect-[460/720] h-[60%] -translate-x-1/2`,
+  "rice-eating-jersey": `absolute top-[50.694%] left-0 w-full`,
+  "rice-eating-face": `absolute top-[3.75%] left-[14.783%] w-[71.739%] [mask-image:linear-gradient(black_97.5%,transparent)]`,
+  "rice-resting-mouth": `absolute top-[45.246%] left-[51.348%] w-[8.217%] -translate-1/2 data-[hidden=true]:opacity-0`,
+  "rice-mouth-pose": `absolute top-[45.246%] left-[51.348%] w-[13.913%] -translate-1/2 opacity-0 data-[shown=true]:opacity-100`,
+  "rice-chewing-pose": `origin-center motion-safe:data-[shown=true]:animate-[rice-chew_410ms_ease-in-out_infinite]`,
+  "rice-mouth-target": `absolute top-[var(--rice-mouth-y)] left-1/2 z-35 h-[10%] min-h-11 w-[9%] min-w-11 -translate-1/2 rounded-full enabled:focus-visible:outline-2 enabled:focus-visible:outline-offset-2 enabled:focus-visible:outline-[#64452f] disabled:pointer-events-none`,
+  "rice-meal-target": `pointer-events-auto absolute inset-0 cursor-pointer touch-manipulation rounded-[50%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#64452f] disabled:pointer-events-none`,
+  "rice-scoop-guide": `pointer-events-none absolute top-[61%] left-1/2 z-10 h-[50%] w-[71%] -translate-1/2 [&_ellipse]:stroke-[3] [&_ellipse]:drop-shadow-[0_1px_1px_#352317]`,
+  "rice-meal-food": `origin-[50%_77%] data-[transferring=true]:origin-center group-data-[active=true]/meal:[scale:var(--rice-portion-scale)] group-data-[active=true]/meal:opacity-[var(--rice-portion-opacity)] motion-safe:group-data-[active=true]/meal:transition-[scale,opacity] motion-safe:group-data-[active=true]/meal:duration-300 motion-safe:group-data-[active=true]/meal:ease-[cubic-bezier(.22,.7,.25,1)]`,
+  "rice-meal-fork": `pointer-events-auto absolute top-[56%] left-[21%] z-10 w-[var(--rice-cutlery-width)] -translate-1/2 rotate-[80deg] cursor-grab touch-none rounded-lg after:absolute after:inset-[-7px] after:min-h-11 after:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#64452f] disabled:pointer-events-none`,
+  "rice-spoon-pickup": `pointer-events-auto absolute top-[56%] left-[79%] z-10 w-[var(--rice-cutlery-width)] -translate-1/2 cursor-grab touch-none rounded-lg rotate-[8deg] after:absolute after:inset-[-7px] after:min-h-11 after:min-w-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#64452f] disabled:pointer-events-none`,
+  "rice-fork-bite": `absolute top-[15%] left-[7%] w-[33%] -rotate-[18deg]`,
+  "rice-feeding-spoon": [
+    `pointer-events-none absolute top-[var(--rice-spoon-y,75%)] left-[var(--rice-spoon-x,57%)] z-40 w-[var(--rice-cutlery-width)] max-w-none -translate-x-[22%] -translate-y-[26%] origin-[22%_26%]`,
+    `motion-safe:group-data-[phase=scooping]/meal:animate-[rice-spoon-scoop_420ms_ease-in-out_both]`,
+    `group-data-[phase=feeding]/meal:top-[var(--rice-mouth-y)] group-data-[phase=feeding]/meal:left-1/2 group-data-[phase=feeding]/meal:scale-[.68] group-data-[phase=feeding]/meal:-rotate-12 motion-safe:group-data-[phase=feeding]/meal:animate-[rice-spoon-feed_720ms_cubic-bezier(.22,.7,.25,1)_both]`,
+    `motion-safe:group-data-[phase=chewing]/meal:animate-[rice-spoon-return_450ms_ease-out_both]`,
+  ].join(' '),
+  "fried-rice-stage": `relative isolate aspect-[3/2] select-none overflow-clip rounded-[clamp(12px,2vw,22px)] bg-[#d3ba9b] [--fried-rice-spatula-size:clamp(48px,14cqw,146px)] [--fried-rice-table-line:63.2%] [--fried-rice-backsplash-line:37.5%] [--fried-rice-counter-height:31.15%] [--fried-rice-counter-width:calc(var(--fried-rice-room-left)_+_var(--fried-rice-room-width))] [--fried-rice-room-left:1.6cqw] [--fried-rice-room-width:102.4cqw] @max-[460px]/pantry:aspect-[6/5] @max-[460px]/pantry:[--fried-rice-room-width:98.1cqw] [--fried-rice-grab-cursor:url('/cursors/hand-grabbing.svg')_15_14,_grabbing] data-[grabbing-tool=true]:[cursor:var(--fried-rice-grab-cursor)] [&[data-grabbing-tool=true]_*]:[cursor:inherit]! [@media(hover:hover)]:[&:not(:hover)_.fried-rice-cursor-knife]:invisible [&:has(:focus-visible>.fried-rice-item-label)_:not(:focus-visible)>.fried-rice-item-label]:invisible`,
   "fried-rice-rear": `absolute inset-0 bg-[image:var(--fried-rice-wall)] bg-[length:400%_var(--fried-rice-table-line)] bg-top-right bg-no-repeat [clip-path:inset(0_0_calc(100%_-_var(--fried-rice-table-line))_0)]`,
   "fried-rice-room-upper": `pointer-events-none absolute top-0 left-[var(--fried-rice-room-left)] h-[var(--fried-rice-backsplash-line)] w-[var(--fried-rice-room-width)] max-w-none object-fill [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]`,
   "fried-rice-room-counter": `pointer-events-none absolute left-0 top-[var(--fried-rice-backsplash-line)] h-[var(--fried-rice-counter-height)] w-[var(--fried-rice-counter-width)] max-w-none object-fill [mask-image:linear-gradient(to_right,black_97%,transparent)]`,
@@ -48,12 +76,13 @@ const utilities: Record<string, string> = {
   "fried-rice-item-highlight": `group-hover/item:brightness-110 group-focus-visible/item:brightness-110 motion-safe:transition-[translate,filter] motion-safe:duration-150 motion-safe:group-hover/item:-translate-y-0.5 motion-safe:group-focus-visible/item:-translate-y-0.5`,
   "fried-rice-item-label": `pointer-events-none invisible absolute top-[var(--fried-rice-label-top,calc(100%_+_1px))] bottom-[var(--fried-rice-label-bottom,auto)] left-1/2 z-20 w-max max-w-[7.5rem] -translate-x-1/2 rounded-sm bg-[#fff3d9] px-1.5 py-0.5 text-center text-[clamp(12px,1.95cqw,16px)] leading-none text-[#4b382b] shadow-[0_1px_3px_#51322238] group-hover/item:visible group-focus-visible/item:visible group-focus-visible/item:outline-1 group-focus-visible/item:outline-[#5b402b]`,
   "fried-rice-wrong": `z-20 [font-size:clamp(28px,6cqw,54px)]! [paint-order:stroke_fill] [-webkit-text-stroke:1px_#fff3dc]`,
-  "fried-rice-worktop": `absolute inset-x-[5%] top-[calc(var(--fried-rice-table-line)_+_3.5%)] bottom-[max(3%,22px)] z-30 grid grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] grid-rows-[minmax(0,1fr)] items-center gap-[clamp(5px,2cqw,22px)] data-[served=true]:grid-cols-1 data-[served=true]:[&_.fried-rice-work-item]:h-full data-[served=true]:[&_.fried-rice-work-item]:w-[min(82%,clamp(112px,26cqw,268px))]`,
+  // Match the carrot plate height using the prep aspect, diced width, chop aspect, and plate height.
+  "fried-rice-worktop": `absolute inset-x-[5%] top-[calc(var(--fried-rice-table-line)_+_3.5%)] bottom-[max(3%,22px)] z-30 grid grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] grid-rows-[minmax(0,1fr)] items-center gap-[clamp(5px,2cqw,22px)] data-[served=true]:grid-cols-1 data-[served=true]:[&_.fried-rice-work-item]:aspect-[360/208] data-[served=true]:[&_.fried-rice-work-item]:h-[calc(100%_*_1.9_*_.55_/_4.2_*_2.44)] data-[served=true]:[&_.fried-rice-work-item]:max-h-none data-[served=true]:[&_.fried-rice-work-item]:w-auto data-[served=true]:[&_.fried-rice-work-item]:p-0`,
   "fried-rice-prep": `group/prep pointer-events-none absolute inset-y-0 left-1/2 z-10 aspect-[1.9] h-full max-w-full -translate-x-1/2`,
-  "fried-rice-prep-board": `pointer-events-auto absolute inset-y-[6%] inset-x-[13%]`,
+  "fried-rice-prep-board": `pointer-events-auto absolute inset-y-[9%] inset-x-[15%]`,
   "fried-rice-board-contact": `motion-safe:transition-opacity motion-safe:duration-[230ms] motion-safe:delay-[140ms] group-data-[set-aside=true]/prep:pointer-events-none group-data-[set-aside=true]/prep:opacity-0`,
   "fried-rice-prep-carrot": `pointer-events-auto absolute top-[47%] left-1/2 h-[40%] w-[49%] -translate-1/2`,
-  "fried-rice-prep-knife": `pointer-events-auto absolute top-[53%] left-[89%] h-[clamp(34px,5cqw,46px)] w-[var(--fried-rice-knife-length)] -translate-y-1/2 rounded-lg [&_img]:pointer-events-none [&_img]:absolute [&_img]:top-1/2 [&_img]:left-1/2 [&_img]:h-[var(--fried-rice-knife-length)] [&_img]:w-auto [&_img]:max-w-none [&_img]:-translate-1/2 [&_img]:-rotate-90 [&_img]:drop-shadow-[0_1px_1px_#65402765]`,
+  "fried-rice-prep-knife": `pointer-events-auto absolute top-[53%] left-[87%] h-[clamp(34px,5cqw,46px)] w-[var(--fried-rice-knife-length)] -translate-y-1/2 rounded-lg [&_img]:pointer-events-none [&_img]:absolute [&_img]:top-1/2 [&_img]:left-1/2 [&_img]:h-[var(--fried-rice-knife-length)] [&_img]:w-auto [&_img]:max-w-none [&_img]:-translate-1/2 [&_img]:-rotate-90 [&_img]:drop-shadow-[0_1px_1px_#65402765]`,
   "fried-rice-knife-pickup": `touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
   "fried-rice-chop-scene": `group/chop pointer-events-none absolute top-[47%] left-1/2 z-10 aspect-[4.2] w-[49%] -translate-1/2 group-data-[set-aside=true]/prep:w-[55%]`,
   "fried-rice-carrot-set-aside": `motion-safe:transition-[translate,scale,opacity] motion-safe:duration-[var(--fried-rice-slide-time)] motion-safe:ease-out group-data-[set-aside=true]/prep:[translate:clamp(76px,33cqw,330px)_clamp(0px,2cqw,22px)]`,
@@ -83,7 +112,7 @@ const utilities: Record<string, string> = {
     `data-[blade-aim=true]:[--fried-rice-cut-blade-span:var(--fried-rice-knife-blade-span)] data-[blade-aim=true]:mt-[var(--fried-rice-knife-blade-offset)] group-data-[along=true]/chop:data-[blade-aim=true]:mt-0 group-data-[along=true]/chop:data-[blade-aim=true]:ml-[var(--fried-rice-knife-blade-offset)]`,
   ].join(" "),
   "fried-rice-pan": [
-    `relative -top-[clamp(3px,0.9cqw,9px)] isolate mx-auto aspect-[1.84] h-full max-w-full`,
+    `relative -top-[clamp(3px,0.9cqw,9px)] isolate mx-auto aspect-[1.84] h-[94%] max-w-full`,
     `data-[plating=true]:absolute data-[plating=true]:left-[23%] data-[plating=true]:max-w-[46%] data-[plating=true]:-translate-x-1/2`,
     `data-[retiring=true]:pointer-events-none data-[retiring=true]:hidden motion-safe:data-[retiring=true]:block motion-safe:data-[retiring=true]:[animation:rice-clear-counter_.24s_ease-out_both]`,
   ].join(" "),
@@ -92,7 +121,7 @@ const utilities: Record<string, string> = {
   "fried-rice-cooker-dial": `group/dial absolute top-[97%] left-[35.5%] z-20 h-[clamp(44px,5cqw,52px)] w-[clamp(44px,7cqw,76px)] -translate-1/2 cursor-pointer touch-manipulation rounded-full focus-visible:outline-2 focus-visible:outline-[#533423] aria-disabled:cursor-wait`,
   "fried-rice-dial-guide": `pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[clamp(28px,5.3cqw,54px)] -translate-1/2 scale-y-[.7] rounded-full group-hover/dial:bg-[#fff0bd30]`,
   "fried-rice-dial-orbit": `absolute inset-0 rounded-full border-[clamp(3px,.48cqw,5px)] border-dashed border-white drop-shadow-[0_1px_1px_#503022] motion-safe:animate-[rice-dial-orbit_6s_linear_infinite]`,
-  "fried-rice-pan-vessel": `absolute inset-x-0 -top-[13%] h-full origin-[36%_58%] motion-safe:data-[serving=true]:[animation:rice-serve-pan_var(--fried-rice-serve-time)_ease-in-out_both]`,
+  "fried-rice-pan-vessel": `absolute inset-x-0 -top-[13%] h-full origin-[36%_51.25%] motion-safe:data-[serving=true]:[animation:rice-serve-pan_var(--fried-rice-serve-time)_ease-in-out_both]`,
   "fried-rice-oil": [
     `pointer-events-none absolute top-[31%] left-[8%] h-[50%] w-[54%] rounded-[50%] bg-[radial-gradient(ellipse_closest-side_at_43%_41%,#eed9a033,transparent_88%),radial-gradient(ellipse_closest-side,#ad914e40_78%,#d9bb7b4d_96%,transparent_100%)] mix-blend-screen`,
     `data-[oil-stage=carrot]:scale-[.98] data-[oil-stage=carrot]:opacity-[.92] data-[oil-stage=egg]:scale-[.95] data-[oil-stage=egg]:opacity-80 data-[oil-stage=rice]:scale-[.92] data-[oil-stage=rice]:opacity-[.68]`,
@@ -137,25 +166,31 @@ const utilities: Record<string, string> = {
   "fried-rice-seasoning-shake": `block size-full object-contain drop-shadow-[1px_2px_2px_#55351c60] motion-safe:[animation:rice-seasoning-shake_var(--fried-rice-seasoning-time)_ease-in-out_both]`,
   "fried-rice-seasoning-fall": `absolute inset-0 opacity-0 motion-safe:[animation:rice-seasoning-grain_.33s_var(--fried-rice-grain-delay)_ease-in_both]`,
   "fried-rice-seasoning-grain": `absolute top-[39%] left-[38.5%] size-[clamp(1px,0.25cqw,2.6px)] rounded-full bg-[#fff1d1] shadow-[0_.5px_1px_#4f352e99] group-data-[seasoning=pepper]/seasoning:bg-[#51392a]`,
-  "fried-rice-work-items": `grid h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center data-[plate-at-side=true]:translate-x-[17cqw] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out`,
+  "fried-rice-work-items": [
+    `grid h-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center data-[plate-at-side=true]:translate-x-[20cqw] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out`,
+    `@max-[460px]/pantry:data-[plate-at-side=true]:translate-x-[25cqw]`,
+  ].join(" "),
   "fried-rice-spatula-spot": `absolute bottom-0 left-full ml-[clamp(6px,1.6cqw,18px)] h-[var(--fried-rice-spatula-size)]`,
-  "fried-rice-resting-spatula": `pointer-events-none w-auto max-w-none object-contain data-[in-use=true]:invisible drop-shadow-[0_1px_1px_#65402755]`,
+  "fried-rice-resting-spatula": `pointer-events-none w-auto max-w-none object-contain data-[in-use=true]:invisible data-[clear-plate=true]:-translate-x-[8.5cqw] motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out drop-shadow-[0_1px_1px_#65402755]`,
   "fried-rice-spatula-pickup": `z-10 aspect-square touch-manipulation rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
   "fried-rice-work-item": `relative grid h-[78%] max-h-[140px] w-[min(82%,clamp(64px,19cqw,190px))] min-h-0 min-w-0 grid-rows-[minmax(0,1fr)] place-items-center rounded-xl p-1 [&_img]:drop-shadow-[0_2px_1px_#845d3b44]`,
   "fried-rice-placement": `group/placement bg-transparent focus-visible:outline-none`,
   "fried-rice-placement-shadow": `pointer-events-none size-full object-contain opacity-20 blur-[.6px] brightness-0 group-hover/placement:opacity-25 group-focus-visible/placement:opacity-35 group-focus-visible/placement:drop-shadow-[0_0_3px_#593920]`,
   "fried-rice-held-art": `pointer-events-none absolute top-[var(--fried-rice-held-y)] left-[var(--fried-rice-held-x)] z-40 h-[clamp(28px,9cqw,94px)] w-[clamp(40px,12cqw,122px)] -translate-x-1/2 -translate-y-[72%] object-contain data-[item=knife]:h-[var(--fried-rice-cut-knife-length,var(--fried-rice-knife-length))] data-[item=knife]:w-auto data-[item=knife]:[translate:-50%_calc(-1_*_var(--fried-rice-knife-handle))] data-[item=spatula]:h-[var(--fried-rice-spatula-size)] data-[item=spatula]:w-auto data-[item=spatula]:[translate:var(--fried-rice-spatula-grip)] drop-shadow-[1px_4px_3px_#50311d75]`,
   "fried-rice-target": `cursor-pointer border border-[#9a7347] bg-[#fff3d166] outline-offset-2 hover:bg-[#fff4d3ba] focus-visible:outline-2 focus-visible:outline-[#4d3a2b]`,
-  "fried-rice-serving-dish": `relative grid size-full min-h-0 place-items-center [container-type:size]`,
-  "fried-rice-serving-plate": `relative aspect-[360/208] w-[min(100cqw,calc(100cqh_*_360_/_208))]`,
-  "fried-rice-served": `pointer-events-none absolute top-[14%] left-[16.5%] aspect-[360/207] w-[67%] object-fill data-[transferring=true]:opacity-0 motion-safe:data-[transferring=true]:data-[transfer-ready=true]:[animation:rice-serve-transfer_var(--fried-rice-serve-time)_ease-in-out_both]`,
-  "fried-rice-guide": `text-[#443326] [&_.pantry-note-heading]:grid [&_.pantry-note-heading]:grid-cols-[minmax(0,1fr)_auto] [&_.pantry-note-heading]:items-start [&_.pantry-title]:text-balance [&_.pantry-step]:bg-[#995745] [&_.pantry-step]:text-[#fff7e5] [&_p]:max-w-[33ch]`,
-  "fried-rice-taps": `h-2.5 w-full max-w-[12rem] accent-[#789165]`,
+  "fried-rice-served": [
+    `pointer-events-none absolute top-[14%] left-[16.5%] aspect-[360/207] w-[67%] object-fill data-[transferring=true]:opacity-0`,
+    `motion-safe:data-[transferring=true]:data-[transfer-ready=true]:[animation:rice-serve-transfer_var(--fried-rice-serve-time)_cubic-bezier(.38,.02,.28,1)_both]`,
+    `[--fried-rice-serve-remaining:calc(1_-_var(--fried-rice-serving-progress))] [--fried-rice-serve-arc:sin(calc(var(--fried-rice-serving-progress)_*_180deg))]`,
+    `data-[transferring=true]:data-[transfer-ready=true]:[translate:calc(var(--fried-rice-serve-x)_*_var(--fried-rice-serve-remaining))_calc(var(--fried-rice-serve-y)_*_var(--fried-rice-serve-remaining)_-_28%_*_var(--fried-rice-serve-arc))]`,
+    `data-[transferring=true]:[rotate:calc(11deg_*_var(--fried-rice-serve-arc))] data-[transferring=true]:data-[transfer-ready=true]:[scale:calc(1_+_(var(--fried-rice-serve-scale-x)_-_1)_*_var(--fried-rice-serve-remaining))_calc(1_+_(var(--fried-rice-serve-scale-y)_-_1)_*_var(--fried-rice-serve-remaining))]`,
+  ].join(" "),
+  "fried-rice-layout": `min-[761px]:[&.pantry-layout]:grid-cols-[minmax(0,min(69%,max(590px,calc((100svh_-_var(--pantry-heading-space)_-_2_*_var(--pantry-gutter))_*_1.5))))_clamp(300px,30vw,430px)]`,
+  "fried-rice-guide-stack": `grid w-full min-w-0 max-w-[430px] justify-self-center gap-2`,
+  "fried-rice-guide": `[&_.pantry-title]:text-balance [&_p]:max-w-[33ch]`,
+  "fried-rice-note-heading": `grid grid-cols-1 gap-2 border-b border-[#cbb38a] pb-3 [&_.pantry-step]:ml-0 [&_.pantry-step]:bg-[#754029]`,
+  "fried-rice-progress": `grid gap-1.5 ${paperProgressBar}`,
   "fried-rice-start-over": `min-h-11 justify-self-start cursor-pointer rounded-md px-2 text-[length:var(--game-label-size)] text-[#65452f] underline decoration-[#b69a77] underline-offset-4 hover:text-[#352418] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
-  "fried-rice-practice-controls": `grid gap-1 border-t border-[#cbb38a] pt-2 text-[length:var(--game-label-size)] [&_p]:px-2`,
-  "fried-rice-practice-menu": `min-w-0 text-[#65452f]`,
-  "fried-rice-practice-summary": `min-h-11 cursor-pointer rounded-md px-2 py-2.5 underline decoration-[#b69a77] underline-offset-4 hover:text-[#352418] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
-  "fried-rice-practice-option": `flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2 py-1 text-left leading-tight hover:bg-[#fff6df] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#533423] disabled:cursor-default disabled:text-[#786b59] disabled:hover:bg-transparent`,
   "fried-rice-retry": `border-t border-dashed border-[#cbb38a] pt-2 text-[length:var(--game-label-size)] text-[#813e30]`,
   "activity-finish": `motion-safe:[animation:activity-finish_.32s_ease-out_both]`,
   "activity-feedback": [
@@ -535,7 +570,7 @@ const utilities: Record<string, string> = {
   "brush-welcome-scene": [
     `grid items-start [gap:clamp(16px,_2vw,_32px)] [margin:auto]`,
     bathDesktopLayout,
-    `[@media(max-width:760px)]:[height:var(--stage-height)] [@media(max-width:760px)]:[grid-template-columns:1fr] [@media(max-width:760px)]:[grid-template-rows:minmax(0,_1fr)_auto] [@media(max-width:760px)]:[gap:20px] [@media(max-width:760px)]:[min-height:0] [@media(max-width:760px)]:[max-width:440px]`,
+    `[@media(max-width:760px)]:[height:var(--stage-height)] [@media(max-width:760px)]:[grid-template-columns:1fr] [@media(max-width:760px)]:[grid-template-rows:auto_minmax(0,_1fr)] [@media(max-width:760px)]:[gap:20px] [@media(max-width:760px)]:[min-height:0] [@media(max-width:760px)]:[max-width:440px]`,
   ].join(" "),
   "brush-zone": [
     `absolute [translate:-50%_-50%] touch-none rounded-lg [&_svg]:block [&_svg]:w-full [&_svg]:h-full [&_svg]:overflow-visible [&_svg]:pointer-events-none`,
@@ -574,9 +609,6 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "dirt-leaf-small": [
     `[--dirt-width:13cqi] [rotate:76deg] [scale:.8]`,
-  ].join(" "),
-  "dirt-scrape": [
-    `[--dirt-width:10cqi] [background-position:50%_100%] [scale:1_.8] [filter:url("#bath-paper-key")_saturate(1.2)_brightness(.92)]`,
   ].join(" "),
   "dirt-scuff": [
     `[background-position:0_100%] [opacity:.82]`,
@@ -628,7 +660,6 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "wash-decoration": [
     `pointer-events-none`,
-    `[&_.wash-supply-bandage]:[width:8.5cqi] [&_.wash-supply-bandage]:[filter:saturate(1.22)_brightness(.94)]`,
   ].join(" "),
   "wash-feedback": [
     `[&_strong]:block [&_strong]:[font-size:1.2em]`,
@@ -699,9 +730,6 @@ const utilities: Record<string, string> = {
     `[&_.wash-supply-shampoo]:[width:17cqi]`,
     `[&_.wash-supply-shower]:[width:50cqi]`,
     `[&_.wash-supply-towel]:[width:20cqi]`,
-    `[&_.wash-supply-bandage]:[width:7.5cqi]`,
-    `[&:hover_.wash-supply-bandage]:[filter:brightness(1.12)_drop-shadow(0_2px_2px_#654a38)]`,
-    `[&:focus-visible_.wash-supply-bandage]:[filter:brightness(1.12)_drop-shadow(0_2px_2px_#654a38)]`,
   ].join(" "),
   "wash-props": [
     `absolute [inset:0] pointer-events-none [z-index:2]`,
@@ -748,9 +776,6 @@ const utilities: Record<string, string> = {
     `[&[data-sponge="true"]::after]:[translate:-30%_-34%]`,
     `[&[data-towel="true"]]:[width:20cqi]`,
     `[&[data-towel="true"]_.wash-supply-art]:[translate:-50%_-50%]`,
-    `[&[data-bandage="true"]]:[width:11cqi]`,
-    `[&[data-bandage="true"]_.wash-supply-art]:[translate:-50%_-50%] [&[data-bandage="true"]_.wash-supply-art]:[rotate:-18deg]`,
-    `[&[data-bandage="true"]::after]:[translate:-18%_-24%]`,
     `[&::after]:[content:''] [&::after]:absolute [&::after]:[left:0] [&::after]:[top:0] [&::after]:[width:26px] [&::after]:aspect-square [&::after]:[translate:-50%_-48%] [&::after]:[background:url('/cursors/hand-grabbing.svg')_center_/_contain_no-repeat]`,
   ].join(" "),
   "wash-shampoo-dab": [
@@ -811,16 +836,10 @@ const utilities: Record<string, string> = {
     `[@media(max-width:760px)]:[margin-block:6px] [@media(max-width:760px)]:[gap:3px]`,
     `grid [gap:6px] [margin-block:16px] [font-size:var(--game-label-size)]`,
     `[&_strong]:[font-size:var(--game-body-size)]`,
-    `[&_progress]:[appearance:none] [&_progress]:w-full [&_progress]:[height:13px] [&_progress]:[border:1px_solid_#a69d86] [&_progress]:[border-radius:999px] [&_progress]:overflow-hidden [&_progress]:[background:#e7dfcb]`,
-    `[&_progress::-webkit-progress-bar]:[background:#e7dfcb]`,
-    `[&_progress::-webkit-progress-value]:[background:#547b68]`,
-    `[&_progress::-moz-progress-bar]:[background:#547b68]`,
+    paperProgressBar,
   ].join(" "),
   "wash-supply-art": [
     `block [width:min(100%,_64px)] aspect-square [background-image:var(--bath-supply-sheet,url('/shared/bath-supplies.webp'))] [background-size:200%_200%] bg-no-repeat pointer-events-none`,
-  ].join(" "),
-  "wash-supply-bandage": [
-    `[background-position:0_100%]`,
   ].join(" "),
   "wash-supply-shampoo": [
     `[--bath-supply-sheet:url('/shared/bath-fixtures.webp')] [background-position:100%_0]`,
@@ -854,7 +873,7 @@ const utilities: Record<string, string> = {
   "pantry-game-title": `pointer-events-none absolute inset-x-0 top-[var(--pantry-gutter)] text-center text-[clamp(22px,2.2vw,32px)] leading-[46px] text-[#4b382b]`,
   "pantry-layout": [
     `mx-auto grid w-full max-w-[1480px] items-center justify-center [--pantry-gap:clamp(20px,2vw,32px)] gap-[var(--pantry-gap)]`,
-    `min-[761px]:grid-cols-[minmax(0,min(69%,calc(100%_-_230px_-_var(--pantry-gap)),max(590px,calc((100svh_-_var(--pantry-heading-space)_-_2_*_var(--pantry-gutter))_*_1.5))))_minmax(230px,1fr)]`,
+    `min-[761px]:grid-cols-[minmax(0,min(69%,calc(100%_-_300px_-_var(--pantry-gap)),max(590px,calc((100svh_-_var(--pantry-heading-space)_-_2_*_var(--pantry-gutter))_*_1.5))))_minmax(300px,1fr)]`,
     `max-[760px]:max-w-[580px] max-[760px]:grid-cols-1`,
   ].join(" "),
   "pantry-frame": `@container/pantry min-w-0 self-start`,
@@ -916,8 +935,8 @@ const utilities: Record<string, string> = {
     `relative isolate grid w-full min-w-0 max-w-[430px] justify-self-center gap-3.5 p-[clamp(16px,2.1vw,28px)] text-[#3f3026] [font-size:var(--game-body-size)] leading-[1.38]`,
     `before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rotate-[.55deg] before:rounded-[2px_3px_5px_2px] before:border before:border-[#cdbd96] before:bg-[#f8f0da] before:bg-[image:var(--pantry-note-paper)] before:bg-cover before:bg-center before:shadow-[2px_5px_11px_#594a2c22]`,
   ].join(" "),
-  "pantry-note-heading": `flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#cbb38a] pb-3 data-[complete=true]:grid data-[complete=true]:grid-cols-1 data-[complete=true]:justify-items-start data-[complete=true]:[&_.pantry-step]:ml-0`,
-  "pantry-step": `ml-auto w-fit rounded-full bg-[#efd8c4] px-2.5 py-1 text-[clamp(13px,1.1vw,16px)] leading-tight whitespace-nowrap text-[#523a2d]`,
+  "pantry-note-heading": `grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-b border-[#cbb38a] pb-3`,
+  "pantry-step": `ml-auto w-fit rounded-full bg-[#ad4d47] px-2.5 py-1 text-[clamp(13px,1.1vw,16px)] leading-tight whitespace-nowrap text-[#fff8ec]`,
   "pantry-title": `text-[clamp(28px,2.2vw,40px)] leading-[1.08]`,
   "pantry-instruction": `grid gap-1 border-t border-dashed border-[#cbb38a] pt-2.5 [font-size:var(--game-label-size)] text-[#665443]`,
   "pantry-feedback": `grid max-w-[34ch] justify-items-start gap-1.5`,

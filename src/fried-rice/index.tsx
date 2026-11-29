@@ -13,7 +13,9 @@ import { EggScramble, eggScrambleArt } from './egg-scramble'
 import { RiceMix, riceMixArt } from './rice-mix'
 import { RicePour, riceBowlLaunch, ricePourArt, ricePourMs } from './rice-pour'
 import { SeasoningSprinkle, seasoningLaunch, seasoningMs, type Seasoning } from './seasoning-sprinkle'
-import { recipe, recipeGroups, riceMixStrokeGoal, stepKey, storage, supplies, type CookingAction, type RecipeGroup, type Storage, type Supply } from './recipe'
+import { FeedingScene, feedingArt } from './feeding'
+import { feedingInstruction, type FeedingPhase } from './feeding-state'
+import { recipe, riceMixStrokeGoal, stepKey, storage, supplies, type CookingAction, type Storage, type Supply } from './recipe'
 import kitchenUpper from '../../assets/fried-rice/scene/kitchen-upper.webp'
 import lowerCounter from '../../assets/fried-rice/scene/lower-counter.webp'
 import table from '../../assets/fried-rice/scene/table.webp'
@@ -32,7 +34,7 @@ const openingArt = [kitchenUpper, lowerCounter, table, cupboardDoor, fridgeBody,
 const carrotPrepArt = [choppingCarrot, dicedCarrotArt.raw, supplies.plate.image]
 const eggPrepArt = eggScrambleArt.sequence
 const ricePrepArt = [ricePourArt.bowl, ricePourArt.mound, ...riceMixArt]
-const knifeLength = { min: 82, max: 269, cqw: 26.5 }
+const knifeLength = { min: 82, max: 247, cqw: 24.3 }
 const bladeTip = 4
 const bladeHeel = 50
 const bladeAnchor = 39
@@ -61,7 +63,7 @@ const panGuide = <svg className={ui('fried-rice-pan-guide')} viewBox="0 0 100 10
 const cookingTargets = {
   chop: 'knife', oil: 'oil', carrots: 'carrots', soften: 'spatula', egg: 'eggs',
   scramble: 'spatula', rice: 'rice', mix: 'spatula', salt: 'salt', pepper: 'pepper', serve: 'plate',
-} as const satisfies Record<Exclude<CookingAction, 'heat'>, Supply>
+} as const satisfies Record<Exclude<CookingAction, 'heat' | 'feed'>, Supply>
 const shelfNames = ['Top shelf', 'Middle shelf', 'Bottom shelf'] as const
 const shelfName = (row: number, shelfCount: number) => shelfNames[row === shelfCount - 1 ? 2 : row]
 const backsplashPatches = Array.from({ length: 15 }, (_, index) => index)
@@ -73,6 +75,7 @@ const eggCrackMs = 1050
 const serveMs = 1120
 const saltStep = recipe.findIndex(step => stepKey(step) === 'get:salt')
 const mixRiceStep = recipe.findIndex(step => stepKey(step) === 'cook:mix')
+const feedStep = recipe.findIndex(step => stepKey(step) === 'cook:feed')
 const panAnimationStyle = {
   '--fried-rice-egg-crack-time': `${eggCrackMs}ms`,
   '--fried-rice-rice-time': `${ricePourMs}ms`,
@@ -87,7 +90,7 @@ function readProgress(): Progress {
   const fresh = { stepIndex: 0, taps: 0 }
   try {
     const saved = JSON.parse(localStorage.getItem(progressKey) ?? 'null')
-    if (saved?.step === 'finished') return { stepIndex: recipe.length, taps: 0 }
+    if (saved?.step === 'finished') return { stepIndex: saved.mealEaten ? recipe.length : feedStep, taps: 0 }
     const legacyMix = saved?.seasonBeforeMix !== true && saved?.step === 'cook:mix'
     const legacySeasoning = saved?.seasonBeforeMix !== true &&
       ['get:salt', 'cook:salt', 'get:pepper', 'cook:pepper'].includes(saved?.step)
@@ -109,6 +112,9 @@ function readProgress(): Progress {
         completedTaps = savedTaps < 3 ? Math.max(0, savedTaps - 1) : savedTaps + 1
       }
     }
+    if ('action' in step && (step.action === 'soften' || step.action === 'scramble') && completedTaps >= step.taps) {
+      return { stepIndex: stepIndex + 1, taps: 0 }
+    }
     const taps = 'taps' in step && completedTaps >= 0 && completedTaps < step.taps ? completedTaps : 0
     const storedMix = legacySeasoning ? riceMixStrokeGoal : legacyMix ? savedTaps : saved?.carriedMixTaps
     const carriedMixTaps = stepIndex >= saltStep && stepIndex < mixRiceStep && Number.isInteger(storedMix)
@@ -125,18 +131,16 @@ function saveProgress({ stepIndex, taps, carriedMixTaps }: Progress) {
     else {
       const step = stepKey(recipe[stepIndex])
       localStorage.setItem(progressKey, JSON.stringify({
-        step, taps, seasonBeforeMix: true, carriedMixTaps, cutTotal: step === 'cook:chop' ? carrotCuts.length : undefined,
+        step, taps, seasonBeforeMix: true, carriedMixTaps, mealEaten: step === 'finished' || undefined,
+        cutTotal: step === 'cook:chop' ? carrotCuts.length : undefined,
       }))
     }
   } catch { /* Storage can be unavailable. */ }
 }
 
-function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
+function FriedRice({ checkpoint, onProgress }: {
   checkpoint: Progress
-  practice: RecipeGroup | null
   onProgress: (progress: Progress) => void
-  onPractice: (group: RecipeGroup) => void
-  onReturn: () => void
 }) {
   const [stepIndex, setStepIndex] = useState(checkpoint.stepIndex)
   const [openStorage, setOpenStorage] = useState<Storage | null>(null)
@@ -149,6 +153,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
   const [warmingOil, setWarmingOil] = useState(false)
   const [crackingEgg, setCrackingEgg] = useState(false)
   const [serving, setServing] = useState(false)
+  const [feedingPhase, setFeedingPhase] = useState<FeedingPhase>('rest')
   const [stirStarted, setStirStarted] = useState(false)
   const [cutting, setCutting] = useState(false)
   const [knifeGrip, setKnifeGrip] = useState<{ x: number; y: number } | 'guide' | null>(null)
@@ -168,6 +173,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
   const warmTimer = useRef<number | undefined>(undefined)
   const eggTimer = useRef<number | undefined>(undefined)
   const serveTimer = useRef<number | undefined>(undefined)
+  const mealRequest = useRef(false)
   const runVersion = useRef(0)
   useEffect(() => () => {
     runVersion.current += 1
@@ -190,10 +196,11 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
     plated.dataset.transferReady = 'true'
   }, [serving])
   const step = recipe[stepIndex]
-  const practiceComplete = practice !== null && stepIndex === practice.end
-  const gathering = !practiceComplete && step && 'item' in step ? step : null
-  const cooking = !practiceComplete && step && 'action' in step ? step : null
+  const gathering = step && 'item' in step ? step : null
+  const cooking = step && 'action' in step ? step : null
   const complete = !step
+  const eating = stepIndex >= feedStep
+  const mealServed = stepIndex >= feedStep
   const holdingSpatula = held?.item === 'spatula'
   const holdingEgg = held?.item === 'eggs'
   const holdingRice = held?.item === 'rice'
@@ -208,7 +215,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
   const sweepingEgg = scramblingEgg && stirStarted
   const sweepingRice = mixingRice && stirStarted
   const sweepingSpatula = sweepingCarrot || sweepingEgg || sweepingRice
-  const target = cooking && cooking.action !== 'heat' ? cookingTargets[cooking.action] : null
+  const target = cooking && cooking.action !== 'heat' && cooking.action !== 'feed' ? cookingTargets[cooking.action] : null
   const tapGoal = cooking && 'taps' in cooking ? cooking.taps : 1
   const slidingCarrot = cooking?.action === 'chop' && taps === carrotCuts.length
   const cut = carrotCuts[Math.min(taps, carrotCuts.length - 1)]
@@ -216,50 +223,46 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
   const cutLength = cut.to - cut.from
   const cutStart = along ? { x: cut.from, y: cut.position + cut.offset } : { x: cut.position, y: cut.from }
   const cutEnd = along ? { x: cut.to, y: cutStart.y } : { x: cut.position, y: cut.to }
-  let instruction = 'Rice for Go, egg for Grow, and carrot for Glow. Time to eat!'
-  if (practiceComplete) {
-    instruction = 'Try this group again or go back to your recipe.'
-  } else if (serving) {
-    instruction = 'Sliding the fried rice onto the plate…'
+  let instruction = ''
+  if (serving) {
+    instruction = 'The rice is sliding onto the plate…'
   } else if (pouringOil) {
-    instruction = 'A little oil goes into the pan.'
+    instruction = 'The oil is going into the pan.'
   } else if (pouringRice) {
-    instruction = 'The rice tumbles into the pan.'
+    instruction = 'The rice is going into the pan.'
   } else if (sprinkling) {
     instruction = `Sprinkling ${sprinkling} over the rice…`
   } else if (warmingOil) {
-    instruction = 'Wait a moment for the oil to warm up.'
+    instruction = 'Wait for the oil to get warm.'
   } else if (crackingEgg) {
     instruction = 'The egg drops into the pan.'
   } else if (sweepingSpatula) {
-    instruction = sweepingRice ? 'Follow the arrow to mix the seasonings through the rice, egg, and carrot.' : sweepingEgg
-      ? 'Follow the arrow to fold the egg and carrot together.'
-      : 'Sweep from the dot to the arrow tip. Then sweep back.'
+    instruction = 'Move the spatula left and right. Keep going!'
   } else if (held) {
-    instruction = held.item === 'oil' ? 'Tap the pan to pour a little oil.' :
-      holdingRice ? 'Tap the pan to pour in the rice.' :
-      holdingEgg ? 'Tap the pan to crack the egg.' :
-      seasoning ? `Tap the pan to sprinkle ${seasoning} over the rice.` :
+    instruction = held.item === 'oil' ? 'Tap the pan to add the oil.' :
+      holdingRice ? 'Tap the pan to add the rice.' :
+      holdingEgg ? 'Tap the pan to crack the egg into it.' :
+      seasoning ? `Tap the pan to add ${seasoning}.` :
       holdingSpatula ? 'Tap the pan to start stirring.' :
-      held.item === 'plate' ? 'Tap the shadow to put down the plate and serve the rice.' :
       cooking?.action === 'carrots' ? 'Tap the pan to add the carrot.' :
-      held.item === 'pan' ? 'Tap the shadow to put the pan on the cooker.' : 'Tap the shadow to put it down.'
+      held.item === 'pan' ? 'Tap the pan’s shadow to put it on the cooker.' :
+      `Tap the ${supplies[held.item].label.toLowerCase()}’s shadow to put it down.`
   } else if (gathering) {
     const { label, shelves } = storage[gathering.area]
     const row = shelves.findIndex(items => items.some(item => item === gathering.item))
     const shelf = shelfName(row, shelves.length).toLowerCase()
     instruction = openStorage === gathering.area
-      ? `Tap it on the ${shelf}.`
-      : `Open the ${label.toLowerCase()} and look on the ${shelf}.`
+      ? `Pick up the ${supplies[gathering.item].label.toLowerCase()} from the ${shelf}.`
+      : `Open the ${label.toLowerCase()}. Look on the ${shelf}.`
   } else if (cooking && 'instruction' in cooking) {
     instruction = cooking.instruction
   } else if (target) {
     instruction = `Tap the ${supplies[target].label.toLowerCase()} ${tapGoal} times.`
   }
   if (slidingCarrot) {
-    instruction = 'The diced carrot is ready for the pan.'
+    instruction = 'The carrot pieces are ready to cook.'
   } else if (knifeReady) {
-    instruction = cursorKnife ? 'Aim the blade near the dashed line, then click to cut.' : 'Tap near the dashed line to cut.'
+    instruction = cursorKnife ? 'Move the knife to the line. Click to cut.' : 'Tap near the line to cut.'
   }
   const completedSteps = recipe.slice(0, stepIndex)
   const gathered = (item: Supply) => completedSteps.some(previous => 'item' in previous && previous.item === item)
@@ -274,7 +277,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
     const mixAlreadyDone = enteringMix && carriedMixTaps === riceMixStrokeGoal
     const index = mixAlreadyDone ? next + 1 : next
     const nextTaps = enteringMix && !mixAlreadyDone ? carriedMixTaps : 0
-    if (!practice) onProgress({ stepIndex: index, taps: nextTaps, carriedMixTaps: enteringMix ? undefined : carriedMixTaps || undefined })
+    onProgress({ stepIndex: index, taps: nextTaps, carriedMixTaps: enteringMix ? undefined : carriedMixTaps || undefined })
     if (enteringMix) setCarriedMixTaps(0)
     setStepIndex(index)
     setTaps(nextTaps)
@@ -282,11 +285,27 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
   }
 
   function advance() {
-    if (!practiceComplete) goToStep(stepIndex + 1)
+    goToStep(stepIndex + 1)
   }
 
-  function serveRice(serveStep: number, keyboard: boolean) {
-    if (serveTimer.current !== undefined) return
+  async function serveRice(serveStep: number, keyboard: boolean) {
+    if (serveTimer.current !== undefined || mealRequest.current) return
+    const version = runVersion.current
+    mealRequest.current = true
+    setSupplyArt('loading')
+    try {
+      await loadImages(feedingArt)
+      if (version !== runVersion.current) return
+      setSupplyArt(null)
+    } catch {
+      if (version === runVersion.current) {
+        setSupplyArt('error')
+        if (keyboard) focusNext()
+      }
+      return
+    } finally {
+      if (version === runVersion.current) mealRequest.current = false
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       goToStep(serveStep + 1)
       if (keyboard) focusNext()
@@ -363,7 +382,11 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
     const next = recipe[stepIndex + 1]
     if (!next || !('area' in next) || next.area !== gathering.area) setOpenStorage(null)
     setHeld(null)
-    if (held.item === 'plate' && next && 'action' in next && next.action === 'serve') return serveRice(stepIndex + 1, keyboard)
+    if (held.item === 'plate' && next && 'action' in next && next.action === 'serve') {
+      goToStep(stepIndex + 1)
+      void serveRice(stepIndex + 1, keyboard)
+      return
+    }
     advance()
     if (keyboard) focusNext()
   }
@@ -399,7 +422,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
 
   function cook(keyboard: boolean) {
     if (taps + 1 < tapGoal) {
-      if (!practice) onProgress({ stepIndex, taps: taps + 1 })
+      onProgress({ stepIndex, taps: taps + 1 })
       setTaps(taps + 1)
       return
     }
@@ -483,6 +506,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
     warmTimer.current = undefined
     eggTimer.current = undefined
     serveTimer.current = undefined
+    mealRequest.current = false
     setStepIndex(0)
     setOpenStorage(null)
     setVisitedStorage({})
@@ -495,6 +519,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
     setWarmingOil(false)
     setCrackingEgg(false)
     setServing(false)
+    setFeedingPhase('rest')
     setStirStarted(false)
     setCutting(false)
     setKnifeGrip(null)
@@ -505,9 +530,11 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
   const cookerOnTable = gathered('pan') || held?.item === 'pan'
   const platesLeft = 3 - (carrotSetAside ? 1 : 0) - (gathered('plate') || held?.item === 'plate' ? 1 : 0)
   const plateOnCounter = held?.item === 'plate' || gathered('plate')
+  const clearingSpatula = gathering?.item === 'plate' || plateOnCounter
   const canAddCarrot = cooking?.action === 'carrots'
   const holdingDicedCarrot = canAddCarrot && held?.item === 'carrots'
-  const counterItem = complete ? 'plate' : preparingCarrot || canAddCarrot || sweepingCarrot || grabRestingSpatula || holdingSpatula || held?.item === 'pan' || cooking?.action === 'oil' || cooking?.action === 'egg' || cooking?.action === 'rice' || seasoning ? null : held?.item ?? target
+  const platePlaced = plateOnCounter && held?.item !== 'plate'
+  const counterItem = platePlaced || preparingCarrot || canAddCarrot || sweepingCarrot || grabRestingSpatula || holdingSpatula || held?.item === 'pan' || cooking?.action === 'oil' || cooking?.action === 'egg' || cooking?.action === 'rice' || seasoning ? null : held?.item ?? target
   const keepSpatula = gathered('spatula') && !gathered('plate')
   const heldPosition = cursorKnife ?? held
   const heldStyle = heldPosition ? { '--fried-rice-held-x': `${heldPosition.x}%`, '--fried-rice-held-y': `${heldPosition.y}%` } as CSSProperties : undefined
@@ -516,29 +543,24 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
 
   function itemOnShelf(item: Supply) {
     if (item === 'plate') return platesLeft > 0
+    if (item === 'eggs' && gathered(item)) return true
     if (held?.item === item || pouring?.item === item) return false
     return !gathered(item) || ((item === 'oil' || item === 'salt' || item === 'pepper') && finished(item))
   }
 
   function counterSupply(item: Supply) {
     if (held?.item === item) return placement(item, 'fried-rice-work-item')
-    const label = complete ? 'Plate of egg and carrot fried rice' : supplies[item].label
-    const art = item === 'plate' ? <span className={ui('fried-rice-serving-dish')}>
-      <span className={ui('fried-rice-serving-plate')}>
-        <img src={supplies.plate.image} alt="" className="block size-full" />
-        {(serving || complete) && <img ref={plateRice} src={friedRice} alt="" data-transferring={serving || undefined}
-          className={ui('fried-rice-served fried-rice-rice-finish')} />}
-      </span>
-    </span> : <img src={supplies[item].image} alt="" className={ui('size-full object-contain fried-rice-item-highlight')} />
+    const label = supplies[item].label
+    const art = <img src={supplies[item].image} alt="" className={ui('size-full object-contain fried-rice-item-highlight')} />
     return target === item && !serving
       ? <button type="button" className={ui('fried-rice-work-item fried-rice-target group/item')} data-next="true"
-        aria-label={step.title} onClick={event => cooking?.action === 'serve' ? serveRice(stepIndex, event.detail === 0) : cook(event.detail === 0)}>
+        aria-label={step.title} onClick={event => cook(event.detail === 0)}>
         <span className="grid size-full min-h-0 grid-rows-[minmax(0,1fr)] place-items-center">{art}</span>
         <span aria-hidden="true" className={ui('fried-rice-item-label')}>{label}</span>
       </button>
       : <span className={ui('fried-rice-work-item group/item')} role="img" aria-label={label}>
         {art}
-        <span aria-hidden="true" className={ui('fried-rice-item-label')}>{complete ? 'Fried rice' : label}</span>
+        <span aria-hidden="true" className={ui('fried-rice-item-label')}>{label}</span>
       </span>
   }
 
@@ -555,14 +577,14 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
     <InkFilters />
     <ActivityBackLink />
     <h1 className={ui('pantry-game-title fried-rice-title')}>Egg &amp; Carrot Fried Rice</h1>
-    <div className={ui('pantry-layout')}>
+    <div className={ui('pantry-layout fried-rice-layout')}>
       <div className={ui('pantry-frame')}>
         <section ref={kitchen} aria-label="Kitchen" className={ui('fried-rice-stage')}
-          style={knifeReady && !along ? uprightKnifeStyle : kitchenStyle} inert={practiceComplete}
+          style={knifeReady && !along ? uprightKnifeStyle : kitchenStyle}
           data-grabbing-tool={knifeReady || sweepingSpatula || !!held || undefined}
           onClick={holdingSpatula ? tapWithSpatula : undefined}
           onPointerMove={held || cursorKnife ? moveHeld : undefined}>
-          <div className={ui('fried-rice-rear')}>
+          <div className={ui('fried-rice-rear')} inert={eating}>
             <img src={kitchenUpper} className={ui('fried-rice-room-upper')} alt="" />
             <img src={lowerCounter} className={ui('fried-rice-room-counter')} alt="" />
             {!cookerOnTable && <img src={electricCooker} className={ui('fried-rice-parked-cooker')}
@@ -596,13 +618,14 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
                     aria-label={shelfName(row, shelves.length)} data-count={items.length}
                     className={ui(area === 'fridge' && row === shelves.length - 1 ? 'fried-rice-shelf-row fried-rice-fridge-floor' : 'fried-rice-shelf-row')}>
                     {items.map(item => <div key={item} className="relative min-h-0 min-w-0">
-                      {item === 'eggs' && gathered(item) ? <EggArt variant="shelf-pair" className={ui('fried-rice-shelf-eggs')} /> :
-                      itemOnShelf(item) && <button type="button" className={ui('fried-rice-supply group/item')} aria-label={supplies[item].label}
+                      {itemOnShelf(item) && <button type="button" className={ui('fried-rice-supply group/item')} aria-label={supplies[item].label}
                         data-item={item} data-next={isOpen && isNext && gathering?.item === item || undefined}
-                        onClick={event => void pickUp(item, event)} disabled={!gathering || !!held || gathered(item) || supplyArt === 'loading'}>
-                        {Array.from({ length: item === 'plate' ? platesLeft : 1 }, (_, layer) => <img key={layer}
-                          src={supplies[item].image} alt="" className={ui('fried-rice-supply-art fried-rice-item-highlight')}
-                          style={item === 'plate' ? { '--fried-rice-plate-offset': `${(platesLeft - 1 - layer) * 9}%` } as CSSProperties : undefined} />)}
+                        onClick={event => void pickUp(item, event)} disabled={!gathering || !!held || supplyArt === 'loading'}>
+                        {item === 'eggs' && gathered(item)
+                          ? <EggArt variant="shelf-pair" className={ui('fried-rice-shelf-eggs fried-rice-item-highlight')} />
+                          : Array.from({ length: item === 'plate' ? platesLeft : 1 }, (_, layer) => <img key={layer}
+                            src={supplies[item].image} alt="" className={ui('fried-rice-supply-art fried-rice-item-highlight')}
+                            style={item === 'plate' ? { '--fried-rice-plate-offset': `${(platesLeft - 1 - layer) * 9}%` } as CSSProperties : undefined} />)}
                         <span aria-hidden="true" className={ui('fried-rice-item-label')}>{supplies[item].label}</span>
                         {mistake?.item === item && <b key={mistake.attempt} className={ui('activity-tool-x fried-rice-wrong')} aria-hidden="true">×</b>}
                       </button>}
@@ -613,8 +636,7 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
             })}
           </div>
           <img src={table} className={ui('fried-rice-table-art')} alt="" />
-          <div className={ui('fried-rice-worktop')} data-served={plateOnCounter || undefined} aria-busy={serving || undefined}
-            style={serving ? { '--fried-rice-serve-time': `${serveMs}ms` } as CSSProperties : undefined} aria-label="Cooking counter">
+          <div className={ui('fried-rice-worktop')} hidden={eating} data-served={plateOnCounter || undefined} aria-label="Cooking counter">
             {(!finished('carrots') || previousAction === 'carrots') && <div className={ui('fried-rice-prep')} data-set-aside={carrotSetAside || undefined}
               style={{ '--fried-rice-slide-time': `${carrotSlideMs}ms` } as CSSProperties}>
               {preparingCarrot && (gathered('board') ? <span className={ui('fried-rice-prep-board fried-rice-board-contact group/item')}>
@@ -760,7 +782,8 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
                   if (keyboard) focusNext()
                 }} />}
               {keepSpatula && <img ref={restingSpatula} src={supplies.spatula.image} className={ui('fried-rice-spatula-spot fried-rice-resting-spatula')}
-                alt={grabRestingSpatula ? '' : 'Spatula set aside'} data-in-use={sweepingSpatula || holdingSpatula || undefined} />}
+                alt={grabRestingSpatula ? '' : 'Spatula set aside'} data-in-use={sweepingSpatula || holdingSpatula || undefined}
+                data-clear-plate={clearingSpatula || undefined} />}
             </div>}
             {counterItem && <div className={ui('fried-rice-work-items')} data-plate-at-side={plateOnCounter && !complete || undefined}>{counterSupply(counterItem)}</div>}
           </div>
@@ -773,54 +796,39 @@ function FriedRice({ checkpoint, practice, onProgress, onPractice, onReturn }: {
             </span> :
             <img src={supplies[held.item].image} alt="" aria-hidden="true" data-item={held.item}
               className={ui('fried-rice-held-art')} style={heldStyle} ref={node => { heldArt.current = node }} />)}
+          {platePlaced && <FeedingScene active={eating} served={mealServed} serving={serving} serveMs={serveMs}
+            riceRef={plateRice} onServe={cooking?.action === 'serve' && !serving ? keyboard => void serveRice(stepIndex, keyboard) : undefined}
+            bites={taps} done={complete} onBite={cook} onPhase={setFeedingPhase} />}
         </section>
       </div>
-      <aside aria-label="Cooking guide" className={ui('pantry-panel fried-rice-guide')} style={guideStyle}>
-        <div aria-live="polite" className="grid gap-3.5">
-          <header className={ui('pantry-note-heading')}>
-            <h2 className={ui('pantry-title ink-wiggle')}>{practiceComplete ? 'Practice complete' : complete ? 'Fried rice is ready!' : step.title}</h2>
-            <p className={ui('pantry-step')}>{practiceComplete ? 'Practice' : complete ? 'Meal ready' : `Step ${stepIndex + 1} of ${recipe.length}`}</p>
-          </header>
-          <p>{instruction}</p>
-          {tapGoal > 1 && <div className="grid gap-1.5">
-            <progress className={ui('fried-rice-taps')} value={taps} max={tapGoal} aria-label={`${step.title} progress`} />
-            {(sweepingCarrot || grabRestingSpatula) && <p className="text-sm">{taps} of {tapGoal} strokes
-              {sweepingCarrot && (taps === 0 ? ' · Firm' : taps < tapGoal / 2 ? ' · Starting to soften' : ' · Softening')}
-            </p>}
-          </div>}
-        </div>
-        <p role="status" className={mistake || supplyArt ? ui('fried-rice-retry') : 'sr-only'}>
-          {supplyArt === 'loading' && gathering ? `Getting the ${supplies[gathering.item].label.toLowerCase()} ready…` :
-            supplyArt === 'error' && gathering ? `Couldn’t load. Tap the ${supplies[gathering.item].label.toLowerCase()} to try again.` :
-            mistake && gathering ? `Try the ${supplies[gathering.item].label.toLowerCase()}.` : ''}
-        </p>
-        {practice ? <div className={ui('fried-rice-practice-controls')}>
-          <p>Practice · {practice.title}</p>
-          <div className="flex flex-wrap gap-x-2">
-            <button type="button" className={ui('fried-rice-start-over')} onClick={() => onPractice(practice)}>Try again</button>
-            <button type="button" className={ui('fried-rice-start-over')} data-next={practiceComplete || undefined} onClick={onReturn}>Back to recipe</button>
+      <div className={ui('fried-rice-guide-stack')}>
+        <aside aria-label="Cooking guide" className={ui('pantry-panel fried-rice-guide')} style={guideStyle}>
+          <div aria-live="polite" className="grid gap-3.5">
+            <header className={ui('fried-rice-note-heading')}>
+              <p className={ui('pantry-step')}>{complete ? 'Meal enjoyed' : `Step ${stepIndex + 1} of ${recipe.length}`}</p>
+              <h2 className={ui('pantry-title ink-wiggle')}>
+                {complete ? 'Yum! All finished!' : step.title}
+              </h2>
+            </header>
+            <p>{eating ? complete ? 'A happy tummy! You cooked and shared a lovely meal.' : feedingInstruction[feedingPhase] : instruction}</p>
+            {tapGoal > 1 && <div className={ui('fried-rice-progress')}>
+              <p>{taps} of {tapGoal} {cooking?.action === 'chop' ? 'cuts made' : eating ? 'bites eaten' : 'stirs done'}</p>
+              <progress value={taps} max={tapGoal} aria-label={`${step.title} progress`} />
+            </div>}
           </div>
-        </div> : <div className={ui('fried-rice-practice-controls')}>
-          <details className={ui('fried-rice-practice-menu')}>
-            <summary className={ui('fried-rice-practice-summary')}>Try again</summary>
-            <ul className="grid gap-1 pb-2">
-              {recipeGroups.map(group => <li key={group.step}>
-                <button type="button" className={ui('fried-rice-practice-option')}
-                  disabled={group.start > stepIndex} onClick={() => onPractice(group)}>
-                  <span>{group.title}</span>
-                  <span className="text-sm whitespace-nowrap">{group.start + 1 === group.end ? `Step ${group.end}` : `Steps ${group.start + 1}–${group.end}`}</span>
-                </button>
-              </li>)}
-            </ul>
-          </details>
-          {!complete && <button type="button" className={ui('fried-rice-start-over')}
-            onClick={() => { reset(); focusNext() }}>Start over</button>}
-          {complete && <button type="button" className={ui('cta pantry-continue justify-self-start')} data-next="true"
-            onClick={event => { reset(); if (event.detail === 0) focusNext() }}>
-            Play again
-          </button>}
-        </div>}
-      </aside>
+          <p role="status" className={supplyArt ? ui('fried-rice-retry') : 'sr-only'}>
+            {supplyArt && cooking?.action === 'serve' ? supplyArt === 'loading' ? 'Getting ready to eat…' : 'Couldn’t load the mealtime artwork. Tap the plate to try again.' :
+              supplyArt === 'loading' && gathering ? `Getting the ${supplies[gathering.item].label.toLowerCase()} ready…` :
+              supplyArt === 'error' && gathering ? `Couldn’t load. Tap the ${supplies[gathering.item].label.toLowerCase()} to try again.` :
+              mistake && gathering ? `Try the ${supplies[gathering.item].label.toLowerCase()}.` : ''}
+          </p>
+        </aside>
+        {complete ? <button type="button" className={ui('cta pantry-continue justify-self-start')} data-next="true"
+          onClick={event => { reset(); if (event.detail === 0) focusNext() }}>
+          Play again
+        </button> : <button type="button" className={ui('fried-rice-start-over')}
+          onClick={() => { reset(); focusNext() }}>Start over</button>}
+      </div>
     </div>
   </main>
 }
@@ -836,36 +844,18 @@ const mixRiceEntryArt = [...layeredRiceEntryArt, ...riceMixArt]
 const plateEntryArt = [...openingArt, supplies.pan.image, supplies.plate.image, friedRice]
 
 function FriedRiceGame() {
-  const mainProgress = useRef(initialProgress)
-  const game = useRef<HTMLDivElement>(null)
-  const [entry, setEntry] = useState({ checkpoint: initialProgress, practice: null as RecipeGroup | null, version: 0 })
-  const entryStep = entry.checkpoint.stepIndex
+  const entryStep = initialProgress.stepIndex
   const assets = stepKey(recipe[entryStep]) === 'cook:chop' ? chopEntryArt :
     entryStep === scrambleStep ? scrambleEntryArt :
+    entryStep >= feedStep ? [...openingArt, ...feedingArt] :
     entryStep >= plateStep ? plateEntryArt :
-    entryStep === mixRiceStep || entry.checkpoint.carriedMixTaps ? mixRiceEntryArt :
+    entryStep === mixRiceStep || initialProgress.carriedMixTaps ? mixRiceEntryArt :
     entryStep >= saltStep ? layeredRiceEntryArt :
     entryStep > scrambleStep && entryStep < mixRiceStep ? cookedEggEntryArt : openingArt
 
-  function returnToRecipe() {
-    setEntry(current => ({
-      checkpoint: mainProgress.current, practice: null, version: current.version + 1,
-    }))
-  }
-
-  return <div ref={game} className="contents">
-    <ActivityEntry key={entry.version} assets={assets} label="Setting up the kitchen…" errorMessage="The kitchen couldn’t load. Please try again."
-      onReady={entry.version ? () => game.current?.querySelector<HTMLButtonElement>('[data-next=true]')?.focus() : undefined}
-      cancel={entry.practice ? { label: 'Back to recipe', onClick: returnToRecipe } : undefined}>
-      <FriedRice checkpoint={entry.checkpoint} practice={entry.practice}
-        onProgress={progress => {
-          mainProgress.current = progress
-          saveProgress(progress)
-        }} onPractice={group => setEntry(current => ({
-          checkpoint: { stepIndex: group.start, taps: 0 }, practice: group, version: current.version + 1,
-        }))} onReturn={returnToRecipe} />
-    </ActivityEntry>
-  </div>
+  return <ActivityEntry assets={assets} label="Setting up the kitchen…" errorMessage="The kitchen couldn’t load. Please try again.">
+    <FriedRice checkpoint={initialProgress} onProgress={saveProgress} />
+  </ActivityEntry>
 }
 
 createRoot(document.getElementById('root')!).render(<FriedRiceGame />)

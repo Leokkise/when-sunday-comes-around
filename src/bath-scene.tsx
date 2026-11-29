@@ -9,16 +9,8 @@ export const bathTools = [
   { name: 'Sponge', x: 87.9, y: 25, width: 8, height: 6 },
   { name: 'Soap', x: 81.7, y: 25.7, width: 6, height: 5 },
   { name: 'Shower', x: 16, y: 30.5, width: 24, height: 50 },
-  { name: 'Bandage', x: 19, y: 66.8, width: 12, height: 7 },
   { name: 'Towel', x: 85, y: 44.5, width: 16, height: 17 },
 ] as const
-
-export const bathScrapes = [
-  { name: 'right knee', x: 56, y: 74, angle: -30 },
-  { name: 'left forearm', x: 36.5, y: 51, angle: -38 },
-  { name: 'left shin', x: 44, y: 77, angle: -29 },
-  { name: 'right shoulder', x: 59.5, y: 32, angle: -36 },
-]
 
 export function ToolArt({ tool }: { tool: typeof bathTools[number] }) {
   return <i className={ui('wash-supply-art wash-supply-' + tool.name.toLowerCase())} aria-hidden="true" />
@@ -52,14 +44,6 @@ export function SmilingCharacterArt({ bodyMask }: { bodyMask?: string } = {}) {
     <img src={brushFinishMouth} alt="" width="112" height="64" draggable={false}
       className="absolute [left:49.8%] [top:23.02%] w-[4.2%]! -translate-x-1/2 -translate-y-1/2" />
   </>
-}
-
-export function BathBandages({ hidden = [] }: { hidden?: readonly string[] } = {}) {
-  return bathScrapes.filter(({ name }) => !hidden.includes(name)).map(({ name, x, y, angle }) => (
-    <span key={name} className={ui('wash-spot wash-decoration')} style={{ left: x + '%', top: y + '%' }}>
-      <i className={ui('wash-supply-art wash-supply-bandage')} style={{ rotate: angle + 'deg' }} />
-    </span>
-  ))
 }
 
 export function CleanBathScene({ smile }: { smile: 'before-brushing' | 'after-brushing' }) {
@@ -97,7 +81,6 @@ export function CleanBathScene({ smile }: { smile: 'before-brushing' | 'after-br
       </svg>}
       <HairShine />
       <BodyShine />
-      <BathBandages />
     </div>
   </div>
 }

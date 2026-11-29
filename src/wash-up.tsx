@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { InkFilters } from './ink-filters'
 import { ActivityEntry } from './activity-loading'
 import { HairShine, BodyShine } from './character-shine'
-import { bathScrapes as scrapes, bathSprite, bathTools as tools, BathSupplies, ToolArt } from './bath-scene'
+import { bathSprite, bathTools as tools, BathSupplies, ToolArt } from './bath-scene'
+import { restoreWashPhase } from './wash-up-progress'
 import { advanceHairRinse, advanceHairSweep } from './hair-wetting'
 import { addShampooRub, restoreShampooProgress, shampooAreaAt, shampooAreas, shampooMoves, shampooRubsPerArea, type ShampooArea, type ShampooProgress } from './shampoo-progress'
 
@@ -107,7 +108,6 @@ const bodyWaterAccents = [
   { name: 'left knee', x: 43.5, y: 87 },
   { name: 'right knee', x: 56, y: 86 },
 ]
-const scrapeSpots = scrapes.map(scrape => ({ ...scrape, kind: 'scrape' }))
 const washStepArtwork = {
   Leaf: { href: '/bath/bath-dirt.webp', width: 750, height: 500, crop: '80 57 115 145' },
   Shower: { href: '/bath/handheld-shower.webp', width: 384, height: 384, crop: '21 22 151 145' },
@@ -115,7 +115,6 @@ const washStepArtwork = {
   Soap: { href: '/shared/bath-supplies.webp', width: 640, height: 640, crop: '366 119 207 132' },
   Sponge: { href: '/shared/bath-supplies.webp', width: 640, height: 640, crop: '48 87 275 196' },
   Towel: { href: '/shared/bath-fixtures.webp', width: 768, height: 768, crop: '51 427 282 317' },
-  Bandage: { href: '/shared/bath-supplies.webp', width: 640, height: 640, crop: '45 402 269 114' },
 }
 
 function WashStepArtwork({ tool }: { tool?: Tool }) {
@@ -136,7 +135,6 @@ const steps: { title: string; hint: string; tool?: Tool; spots: typeof dirtSpots
   { title: 'Scrub off the dirt', hint: 'Pick the sponge. Scrub up and down.', tool: 'Sponge', spots: dirtSpots.filter(spot => !spot.kind.startsWith('leaf')) },
   { title: 'Rinse off', hint: 'Use the shower to rinse the arms, chest, knees, and feet.', tool: 'Shower', spots: bodyWetSpots },
   { title: 'Dry off', hint: 'Pick up the towel.', tool: 'Towel', spots: [...hair, ...bodyWetSpots] },
-  { title: 'Put on bandages', hint: 'Pick up a bandage from the shelf.', tool: 'Bandage', spots: scrapeSpots },
 ]
 
 const checkpointKey = 'when-sunday-comes-around.wash-up.v1'
@@ -144,21 +142,19 @@ const checkpointKey = 'when-sunday-comes-around.wash-up.v1'
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey) ?? 'null')
-    if (!saved || !Number.isInteger(saved.phase) || saved.phase < 0) return
+    if (!saved) return
+    const phase = restoreWashPhase(saved, steps.length)
+    if (phase === undefined) return
     const hadSeparateBodyStep = saved.hasBodyWetting === true && saved.combinedShower !== true
-    const previousPhase: number = hadSeparateBodyStep && saved.phase >= 4 ? saved.phase - 1 : saved.phase
-    const skippedScrapeStep = saved.directBandaging !== true && (previousPhase === 8 || previousPhase === 9)
-    const phase = saved.directBandaging === true || previousPhase < 8 ? previousPhase : Math.max(8, previousPhase - 2)
-    if (phase > steps.length) return
     const step = steps[phase]
     return {
       phase,
-      cleaned: skippedScrapeStep ? [] : step?.spots.filter(spot => (hadSeparateBodyStep && saved.phase === 4 && spot.name === 'hair')
+      cleaned: step?.spots.filter(spot => (hadSeparateBodyStep && saved.phase === 4 && spot.name === 'hair')
         || (Array.isArray(saved.cleaned) && (saved.cleaned.includes(spot.name)
           || (step.tool === 'Soap' && saved.soapChestPasses !== true && spot.name.endsWith('chest') && saved.cleaned.includes('body'))
           || (phase === 6 && saved.bodyRinseTargets !== true && saved.cleaned.includes('body'))
           || (phase === dryPhase && saved.guidedDrying !== true && saved.cleaned.includes('body'))))).map(spot => spot.name) ?? [],
-      selected: skippedScrapeStep ? undefined : tools.find(item => item.name === saved.selected)?.name,
+      selected: step ? tools.find(item => item.name === saved.selected)?.name : undefined,
       shampooProgress: step?.tool === 'Shampoo' ? restoreShampooProgress(saved.shampooProgress) : [0, 0, 0] as ShampooProgress,
       shampooApplied: step?.tool === 'Shampoo' && (saved.shampooApplied === true || saved.massages > 0
         || restoreShampooProgress(saved.shampooProgress).some(count => count > 0)),
@@ -234,8 +230,6 @@ function WashUp() {
   const holdingSoap = soaping && ready && !done
   const holdingSponge = sponging && ready && !done
   const holdingTowel = drying && ready && !done
-  const bandaging = step?.tool === 'Bandage'
-  const holdingBandage = bandaging && ready && !done
   const soapStart = useRef<string | null>(null)
   const towelStrokeStart = useRef<{ spot: string; y: number } | null>(null)
   const [soapDownSpots, setSoapDownSpots] = useState<string[]>([])
@@ -257,10 +251,6 @@ function WashUp() {
   function useOn(names: string[]) {
     if (!ready || done || !names.length) return
     setCleaned(previous => [...new Set([...previous, ...names])])
-    if (bandaging) {
-      setSelected(undefined)
-      setShampooCursor(undefined)
-    }
   }
 
   function rinseHairTo(progress: number) {
@@ -288,9 +278,7 @@ function WashUp() {
     const starting = event.type === 'pointerdown'
     const prop = event.target instanceof Element ? event.target.closest('.wash-prop') : null
     const pickingTowel = drying && !done && starting && prop?.getAttribute('aria-label') === 'Towel'
-    const pickingBandage = bandaging && !done && starting && prop?.getAttribute('aria-label') === 'Bandage'
-    const pickingTool = pickingTowel || pickingBandage
-    if ((holdingShampoo || holdingSoap || holdingSponge || holdingTowel || holdingBandage || pickingTool) && (!starting || pickingTool)) {
+    if ((holdingShampoo || holdingSoap || holdingSponge || holdingTowel || pickingTowel) && (!starting || pickingTowel)) {
       const bounds = stage.getBoundingClientRect()
       const x = event.clientX - bounds.left
       const y = event.clientY - bounds.top
@@ -373,16 +361,14 @@ function WashUp() {
         wrong && event.target instanceof Element && !event.target.closest('.wash-prop')) {
       setSelected(undefined)
     }
-    if ((!ready && !pickingTool) || done) return
+    if ((!ready && !pickingTowel) || done) return
     if (event.type === 'pointerdown') {
-      if (event.button !== 0 || !event.isPrimary || (prop && !pickingTool)) return
+      if (event.button !== 0 || !event.isPrimary || (prop && !pickingTowel)) return
       event.preventDefault()
       stage.setPointerCapture(event.pointerId)
       if (pickingTowel) setSelected('Towel')
-      if (pickingBandage) setSelected('Bandage')
       if (phase === 0 || rubbingShampoo) setGrabbing(true)
     } else if (!stage.hasPointerCapture(event.pointerId)) return
-    if (bandaging) return
 
     const { clientX, clientY } = event
     if (shampooing) {
@@ -553,7 +539,6 @@ function WashUp() {
                 ? ['Scrub up and down on the arms.', 'Scrub up and down on the left side of the chest.', 'Now scrub up and down in the middle.', 'Scrub up and down on the right side of the chest.', 'Scrub up and down from the knees to the feet.'][spongeLane]
                 : holdingTowel
                   ? ['Touch the circle on the hair with the towel.', 'Wipe down, then up on both shoulders.', 'Wipe down, then up on the chest.', 'Wipe down, then up on both thighs.', 'Wipe down, then up on both feet.'][dryGroup]
-                : holdingBandage ? 'Drag the bandage onto a cut.'
                   : step?.hint}</p>
           {!finishedBath && step && (!shampooing || (shampooApplied && !pouring)) && <div className={ui("wash-step-progress")}>
             {shampooing ? <div className={ui('wash-shampoo-progress')} role="group" aria-label="Hair coverage">
@@ -565,7 +550,7 @@ function WashUp() {
               <span className="sr-only" aria-live="polite">{massages} of {shampooMoves} rubs</span>
             </div> : <>
               <div className={ui("wash-progress-row")} aria-live="polite">
-                <strong>{phase === 0 ? `${progress} of ${progressMax} leaves removed` : wettingHair ? `${progress} of ${progressMax} moves` : `${progress} / ${progressMax} ${step.tool === 'Sponge' ? 'spots cleaned' : step.tool === 'Bandage' ? 'cuts covered' : 'done'}`}</strong>
+                <strong>{phase === 0 ? `${progress} of ${progressMax} leaves removed` : wettingHair ? `${progress} of ${progressMax} moves` : `${progress} / ${progressMax} ${step.tool === 'Sponge' ? 'spots cleaned' : 'done'}`}</strong>
                 {wettingHair && wettingDirection && <span className={ui("wash-next-sweep")}>Move {wettingDirection} <span aria-hidden="true">{wettingDirection === 'right' ? '→' : '←'}</span></span>}
               </div>
               <progress aria-label={step.title} value={progress} max={progressMax} />
@@ -592,16 +577,9 @@ function WashUp() {
             setSpray(null)
             sprayPosition.current = null
           }
-        }} data-sponge={ready && selected === 'Sponge'} onPointerDown={scrub} onPointerMove={scrub} onPointerUp={event => {
-          if (!holdingBandage || !event.currentTarget.hasPointerCapture(event.pointerId)) return
-          const scrape = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[data-bandage-target]')].find(target => {
-            const rect = target.getBoundingClientRect()
-            return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom
-          })
-          if (scrape?.dataset.bandageTarget) useOn([scrape.dataset.bandageTarget])
-        }}>
+        }} data-sponge={ready && selected === 'Sponge'} onPointerDown={scrub} onPointerMove={scrub}>
           <BathSupplies selected={selected} wrong={wrong} disabled={!step || done} onSelect={finishedBath ? undefined : setSelected} />
-          {(holdingShampoo || holdingSoap || holdingSponge || holdingTowel || holdingBandage) && shampooCursor && <span ref={heldToolCursor} className={ui("wash-shampoo-cursor")} data-soap={holdingSoap} data-sponge={holdingSponge} data-towel={holdingTowel} data-bandage={holdingBandage} data-pointer-type={shampooCursor.pointerType} style={{ transform: `translate(${shampooCursor.x}px, ${shampooCursor.y}px)` }} aria-hidden="true"><i className={ui('wash-supply-art wash-supply-' + (holdingBandage ? 'bandage' : holdingTowel ? 'towel' : holdingSponge ? 'sponge' : holdingSoap ? 'soap' : 'shampoo'))} /></span>}
+          {(holdingShampoo || holdingSoap || holdingSponge || holdingTowel) && shampooCursor && <span ref={heldToolCursor} className={ui("wash-shampoo-cursor")} data-soap={holdingSoap} data-sponge={holdingSponge} data-towel={holdingTowel} data-pointer-type={shampooCursor.pointerType} style={{ transform: `translate(${shampooCursor.x}px, ${shampooCursor.y}px)` }} aria-hidden="true"><i className={ui('wash-supply-art wash-supply-' + (holdingTowel ? 'towel' : holdingSponge ? 'sponge' : holdingSoap ? 'soap' : 'shampoo'))} /></span>}
           <div className={ui("wash-stage-controls")}>
             {tool && phase !== 0 && !finishedBath && <div className={ui("wash-held")} data-wrong={wrong}><ToolArt tool={tool} />{tool.name}</div>}
           </div>
@@ -714,21 +692,6 @@ function WashUp() {
             {holdingShampoo && <button type="button" className={ui("wash-spot wash-target wash-sponge-guide")} data-shower-target="true" data-spot="hair"
               style={{ left: hair[0].x + '%', top: hair[0].y + '%' }} aria-label="Add shampoo to the hair"
               onClick={event => { if (event.detail === 0) applyShampoo() }} />}
-            {scrapes.map(scrape => {
-              const style = { left: scrape.x + '%', top: scrape.y + '%' }
-              const finished = cleaned.includes(scrape.name)
-              const covered = !step || (bandaging && finished)
-              if (bandaging && !finished) {
-                return <button key={scrape.name} className={ui("wash-spot")} type="button" style={style} data-bandage-target={scrape.name}
-                  disabled={!ready} aria-label={'Cover the cut on the ' + scrape.name} onClick={() => useOn([scrape.name])}>
-                  <i className={ui("dirt dirt-scrape")} aria-hidden="true" />
-                </button>
-              }
-              return <span key={scrape.name} className={ui("wash-spot wash-decoration")} style={style} role="img"
-                aria-label={(covered ? 'Bandage' : 'Small cut') + ' on the ' + scrape.name}>
-                <i className={ui(covered ? 'wash-supply-art wash-supply-bandage' : 'dirt dirt-scrape')} style={covered ? { rotate: scrape.angle + 'deg' } : undefined} />
-              </span>
-            })}
             {dirtSpots.map(spot => {
               const isLeaf = spot.kind.startsWith('leaf')
               const active = isLeaf ? phase === 0 : sponging && spongeSection(spot) === spongeLane

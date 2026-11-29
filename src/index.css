@@ -8,6 +8,33 @@
 @source "../go-grow-glow/index.html";
 @source "../fried-rice/index.html";
 
+@keyframes rice-spoon-scoop {
+  0% { left: var(--rice-flight-x,57%); top: var(--rice-flight-y,75%); rotate: 0deg; }
+  45% { left: var(--rice-scoop-x,49%); top: var(--rice-scoop-y,80%); rotate: 18deg; }
+  100% { left: 57%; top: 75%; rotate: 0deg; }
+}
+
+@keyframes rice-spoon-feed {
+  0% { left: var(--rice-flight-x,57%); top: var(--rice-flight-y,75%); scale: 1; rotate: 0deg; }
+  100% { left: 50%; top: var(--rice-mouth-y); scale: .68; rotate: -12deg; }
+}
+
+@keyframes rice-spoon-return {
+  from { left: 50%; top: var(--rice-mouth-y); scale: .68; rotate: -12deg; }
+  to { left: 57%; top: 75%; scale: 1; rotate: 0deg; }
+}
+
+@property --rice-cutlery-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 27px;
+}
+
+@keyframes rice-chew {
+  0%, 100% { scale: 1; }
+  50% { scale: .95 1.06; rotate: 1deg; }
+}
+
 @keyframes rice-chop {
   0%, 100% { scale: 1; }
   43%, 52% { scale: .91; }
@@ -45,21 +72,19 @@
 }
 
 @keyframes rice-serve-pan {
-  0%, 10%, 94%, 100% { rotate: 0deg; translate: 0 0; }
-  40%, 57% { rotate: 13deg; translate: 2% -9%; }
+  0%, 8%, 89%, 100% { rotate: 0deg; }
+  34%, 51% { rotate: 15deg; }
+}
+
+@property --fried-rice-serving-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
 @keyframes rice-serve-transfer {
-  0%, 16% {
-    transform: translate(var(--fried-rice-serve-x), var(--fried-rice-serve-y)) scale(var(--fried-rice-serve-scale-x), var(--fried-rice-serve-scale-y));
-    opacity: 1;
-  }
-  42% {
-    transform: translate(calc(var(--fried-rice-serve-x) * .66), calc(var(--fried-rice-serve-y) * .66 - 20%)) rotate(10deg);
-  }
-  64% { transform: translate(calc(var(--fried-rice-serve-x) * .19), calc(var(--fried-rice-serve-y) * .19 - 12%)) rotate(4deg); }
-  80% { transform: scale(1.025, .97); }
-  100% { transform: none; opacity: 1; }
+  0%, 12% { --fried-rice-serving-progress: 0; opacity: 1; }
+  83%, 100% { --fried-rice-serving-progress: 1; opacity: 1; }
 }
 
 @keyframes rice-oil-bottle {

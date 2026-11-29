@@ -131,9 +131,14 @@
     "exportNote": "Keep the existing intact and nudged egg sprites. Crop cells 2–8 to the main cutouts with aligned widths and baselines. Preserve the soft alpha edge and export as 360 × 150 WebP."
   },
   "eggYolkSize": {
-    "references": ["Previous cracked egg sprite"],
+    "references": [
+      "Previous cracked egg sprite"
+    ],
     "prompt": "Use case: precise-object-edit. Edit this exact colored-pencil cooking game sprite. Make only the domed gold yolk about 12% smaller in width and height around its current base center. Reveal the surrounding existing pale egg white. Preserve the egg-white outline, total framing, pencil grain, warm color palette, lighting direction, perspective, and soft drawn edges. One isolated raw cracked egg only. Actual transparent background around the egg. No floor, shadow outside the existing egg, lettering, or other objects. Preserve the existing silhouette and sprite placement closely for an animation.",
-    "exported": ["assets/fried-rice/food/egg-in-pan.webp", "assets/fried-rice/food/egg-in-pan-nudged.webp"],
+    "exported": [
+      "assets/fried-rice/food/egg-in-pan.webp",
+      "assets/fried-rice/food/egg-in-pan-nudged.webp"
+    ],
     "exportNote": "Use the edited yolk and nearby white as a feathered patch over the original sprites. Register both exports at 176 by 81 pixels and retain the surrounding egg-white footprint. The revised crop makes the golden dome about one fifth narrower than the original. Shift and flatten the yolk slightly in the nudge frame."
   },
   "eggYolkNudge": {
@@ -267,5 +272,75 @@
       "assets/fried-rice/food/whole-carrot.webp"
     ],
     "exportNote": "The first row supplies the whole carrot. In the game, clipped pieces reveal the cuts progressively."
+  },
+  "feeding": {
+    "tool": "Built-in ImageGen",
+    "character": {
+      "references": [
+        "public/shared/bath-sprite.webp",
+        "public/shared/brush-finish-mouth.webp",
+        "User front-facing bedroom character screenshot",
+        "Existing colored-pencil basketball jersey and eating poses"
+      ],
+      "fitting": "Reuse the original Bedtime face, hair, eyes and neck pixels. Align the jersey at the neck. Layer the character behind the foreground table. Resting uses the original small mouth crop. Register the generated open and chewing poses to the same center and fit their pencil strokes to the resting mouth width.",
+      "exported": {
+        "assets/fried-rice/character/eating-face.webp": "Exact 330 × 352 crop of bath-sprite.webp from x280, y12.",
+        "assets/fried-rice/character/eating-jersey.webp": "Exact 460 × 355 crop of the basketball torso from y365.",
+        "assets/fried-rice/character/eating-mouth-open.webp": "64 × 54 overlay with a 30 × 15 dark warm-graphite open mouth with visible upper teeth and a small tongue.",
+        "assets/fried-rice/character/eating-mouth-chew.webp": "64 × 54 overlay with a 30 × 8 softly creased closed mouth."
+      },
+      "encoding": "Lossless WebP. The two expression overlays blend with a small feathered skin sample from the original face.",
+      "expressionPrompts": {
+        "open": "Use case: precise-object-edit. Produce a single isolated colored-pencil mouth sprite for a children's cooking game. Reference 1 is the exact current open mouth: preserve that shallow oval outline, fine contour thickness, tooth strip size and width, small muted-peach tongue and graphite grain. Make only the graphite shade a little darker: small tonal adjustment toward the warmer dark charcoal-brown of the character's tiny resting mouth line in reference 2. Deepen the rim and shaded interior slightly while keeping pencil texture, the same subtle warm undertone, and exactly the same visible warm-ivory upper teeth and peach tongue. Avoid a heavy black border, strong contrast jumps, new features or a change in outline, width or expression. Render only one open mouth, centered at a generous size on genuine transparent alpha, without skin, backdrop, other facial elements, shadows outside the mouth or text.",
+        "chew": "Use case: precise-object-edit. Asset type: one transparent closed chewing mouth overlay for the same tiny front-facing colored-pencil child. Reference image 1 determines the precise thin gray-brown graphite stroke, hand-drawn pencil grain and natural soft edges. Reference image 2 determines the almost-flat closed chewing pose. Draw a short, shallow, slightly irregular lip seam, softly tapered, with very faint short corner creases as in image 2. Give the middle line the same pencil weight and tone as the interior line in image 1. Keep the soft corner creases lighter than the main seam, with no tall bracket shapes, no smiles, no outlined lips, no opening, no skin, no other facial features. One centered mouth only, hand-drawn colored-pencil graphite on genuinely transparent alpha, large for precise downsampling."
+      },
+      "expressionReferences": {
+        "open": "Approved open-mouth crop for shape, teeth and tongue, with the user-provided portrait for its slightly darker charcoal-brown line.",
+        "chew": "Approved resting mouth for graphite tone and line weight, with the prior closed chewing mouth as a shape reference."
+      }
+    },
+    "cutlery": {
+      "references": [
+        "assets/basketball/character/player-shot-atlas.webp"
+      ],
+      "prompt": "Use case: illustration-story. Asset type: one transparent utensil sprite atlas for a colored-pencil children's fried rice cooking game. Input image defines the exact traditional pencil illustration and muted palette. Make a horizontal three-cell atlas with THREE isolated sprites on TRUE transparent alpha, each in its own equal-width cell with generous clear gutters. Cell 1: a simple small silver metal dining spoon, empty. Cell 2: the EXACT SAME spoon, now carrying one modest spoonful of toasted ivory fried rice, pale yellow egg curds and tiny orange carrot dice in its oval bowl. Cell 3: matching simple four-tine silver metal dining fork. Orient ALL utensils diagonally, working end (bowl or tines) at UPPER LEFT and long handle at LOWER RIGHT, at about 40 degrees below horizontal. Show enough of the inside of spoon bowl to see the food. Spoon 1 and 2 are IDENTICAL aligned shape, angle, scale, bowl position and handle. Delicate charcoal outlines, visible short pencil hatching, softly layered gray silver muted pigment, subtle warm cream highlights, matte paper grain inside the silhouette, restrained hand-drawn shading. No hands, plate, extra grains outside bowl, table, shadows, labels, text, backdrop, glows, white outline or residue. Clean alpha edges. All sprites fully inside their cells.",
+      "transparencyPrompt": "Edit the supplied utensil sprite atlas only to REMOVE every pale white/gray fringe, white glow and backdrop residue around the metal and food. Preserve all three utensil designs, EXACT object contours, size, angle, arrangement and pencil rendering. All pixels outside the actual utensil or food silhouettes must be fully transparent alpha zero, including the spaces between fork tines. No drop shadows or soft halo. Crisp naturally antialiased charcoal edge touching transparency directly. Keep internal colored-pencil paper texture. Do not add a background. Same 3-cell atlas with empty spoon, rice-loaded spoon and fork.",
+      "exported": [
+        "assets/fried-rice/tools/spoon.webp",
+        "assets/fried-rice/tools/spoon-rice.webp",
+        "assets/fried-rice/tools/fork.webp"
+      ],
+      "packing": {
+        "sourceCanvas": [
+          2172,
+          724
+        ],
+        "cells": [
+          [
+            50,
+            70,
+            640,
+            580
+          ],
+          [
+            774,
+            70,
+            640,
+            580
+          ],
+          [
+            1498,
+            70,
+            640,
+            580
+          ]
+        ],
+        "exportSize": [
+          256,
+          232
+        ],
+        "encoding": "Lossless WebP of the resized cutouts, alpha retained."
+      }
+    }
   }
 }

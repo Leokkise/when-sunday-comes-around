@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ActivityEntry } from './activity-loading'
-import { BathBandages, SmilingCharacterArt, bathSprite, brushFinishMouth } from './bath-scene'
+import { SmilingCharacterArt, bathSprite, brushFinishMouth } from './bath-scene'
 import { bedtimeChoices, bedtimeOutfits, GarmentArt, garmentAsset, garmentName, garments, type BedtimeOutfit, type Garment } from './bedtime-outfits'
 import { categoryPreviews, wardrobePreviews } from './wardrobe-previews'
 import { WardrobeThumbnail } from './wardrobe-thumbnail'
@@ -10,7 +10,7 @@ import { InkFilters } from './ink-filters'
 import { ui } from './ui-classes'
 
 const bedroom = '/bedtime/pajama-bedroom.webp'
-const assets = [bedroom, bathSprite, brushFinishMouth, '/shared/bath-supplies.webp', ...Object.values(categoryPreviews),
+const assets = [bedroom, bathSprite, brushFinishMouth, ...Object.values(categoryPreviews),
   ...bedtimeOutfits.slice(0, 3).map(choice => wardrobePreviews[choice.id].sets!)]
 
 type Outfit = Partial<Record<Garment, BedtimeOutfit>>
@@ -62,10 +62,6 @@ function DressUp() {
   const currentSet = bedtimeOutfits.find(choice => matchesSet(outfit, choice))
   const selected = category === 'sets' ? currentSet : outfit[category]
   const choices = category === 'sets' ? bedtimeOutfits : bedtimeChoices.filter(choice => choice.parts.includes(category))
-  const coveredBandages = [
-    ...(outfit.top ? ['right shoulder', 'left forearm'] : []),
-    ...(outfit.pants ? ['right knee', 'left shin'] : []),
-  ]
 
   async function applyOutfit(next: Outfit) {
     const request = ++selectionRequest.current
@@ -144,7 +140,6 @@ function DressUp() {
               <ellipse cx="450" cy="234" rx="150" ry="132" fill={outfit.headwear.hoodLining} />
             </svg>}
             <SmilingCharacterArt bodyMask={`url(#${bodyMask})`} />
-            <BathBandages hidden={coveredBandages} />
             {layers.map(garment => {
               const choice = outfit[garment]
               return choice && <GarmentArt key={garment} garment={garment} outfit={choice} worn />

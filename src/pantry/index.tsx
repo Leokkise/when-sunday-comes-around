@@ -238,7 +238,7 @@ function Pantry() {
         </section>
       </div>
       <aside aria-labelledby="pantry-title" className={ui('pantry-panel')} style={{ '--pantry-note-paper': `url(${notePaper})` } as CSSProperties}>
-        <header className={ui('pantry-note-heading')} data-complete={done || undefined}>
+        <header className={ui('pantry-note-heading')}>
           <h2 id="pantry-title" className={ui('pantry-title ink-wiggle')}>{done ? 'Lunch is packed!' : noteFood?.name}</h2>
           <p className={ui('pantry-step')}>{done ? `${order.length} of ${order.length} matched` : `Food ${sortedCount + (serving ? 1 : 0)} of ${order.length}`}</p>
         </header>

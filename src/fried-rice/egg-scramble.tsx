@@ -19,8 +19,8 @@ const stages = [
   { image: brokenEgg, label: 'Broken yolk spreading through the carrot', stroke: 1.6 },
   { image: eggSettingAtEdges, label: 'Egg beginning to set at the edges', stroke: 4.5 },
   { image: eggRibbons, label: 'Soft ribbons forming in the runny egg', stroke: 7.5 },
-  { image: eggFolds, label: 'Soft egg folds mixing with carrot', stroke: 11 },
-  { image: eggCurds, label: 'Tender curds breaking into smaller pieces', stroke: 14 },
+  { image: eggFolds, label: 'Soft egg folds mixing with carrot', stroke: 9 },
+  { image: eggCurds, label: 'Tender curds breaking into smaller pieces', stroke: 11 },
   { image: cookedEgg, label: 'Scrambled egg mixed with carrot', stroke: scrambleStrokeGoal },
 ]
 const mixtureStages = stages.slice(1)

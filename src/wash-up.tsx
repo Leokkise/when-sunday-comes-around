@@ -755,7 +755,11 @@ function WashUp() {
               const style = { left: spot.x + '%', top: spot.y + '%' }
               const art = <span className={ui('dirt dirt-' + spot.kind)} aria-hidden="true" />
               return active && (isLeaf || !cleared)
-                ? <button className={ui("wash-spot")} type="button" key={spot.name} style={style} data-spot={spot.name} data-falling={isLeaf && cleared} disabled={!ready || cleared} aria-label={'Clean ' + spot.name} onClick={isLeaf ? () => { setSelected(undefined); useOn([spot.name]) } : undefined}>{art}</button>
+                ? <button className={ui("wash-spot")} type="button" key={spot.name} style={style} data-spot={spot.name} data-falling={isLeaf && cleared} disabled={!ready || cleared} aria-label={'Clean ' + spot.name} onClick={isLeaf ? () => {
+                  sounds.play('leaf')
+                  setSelected(undefined)
+                  useOn([spot.name])
+                } : undefined}>{art}</button>
                 : <span className={ui("wash-spot wash-decoration wash-rinse-layer")} data-washed={phase === 6 && cleaned.includes(bodyRinseTarget(spot))} key={spot.name} style={style}>{art}</span>
             })}
             {sponging && ready && !done && spongeGuides.map(spot => {

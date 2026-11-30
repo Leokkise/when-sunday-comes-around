@@ -5,8 +5,10 @@ import lather from '../assets/bath/audio/lather.mp3'
 import scrub from '../assets/bath/audio/scrub.mp3'
 import towel from '../assets/bath/audio/towel.mp3'
 import rinse from '../assets/bath/audio/rinse.mp3'
+import leafRustle from '../assets/bath/audio/leaf-rustle.wav'
 
 const cues = {
+  leaf: [leafRustle, .22],
   water: [rinse, .13],
   pour: [dispenser, .17],
   lather: [lather, .13],
@@ -30,7 +32,7 @@ export function createBathSounds() {
       clips.set(source, clip)
     }
     clip.volume = volume
-    if (clip.paused) {
+    if (clip.paused || cue === 'leaf') {
       clip.currentTime = 0
       void clip.play().catch(() => {})
     }

@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module'
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier.endsWith('.mp3')) {
+    if (/\.(mp3|wav)$/.test(specifier)) {
       return { url: 'data:text/javascript,' + encodeURIComponent('export default ' + JSON.stringify(specifier)), shortCircuit: true }
     }
     return next(specifier === './audio-settings' ? './audio-settings.ts' : specifier, context)
@@ -32,5 +32,12 @@ assert.equal(clips[0].paused, true)
 sounds.play('soap')
 sounds.play('lather')
 assert.equal(clips.length, 3, 'rapid lathering shares one recording')
+sounds.play('leaf')
+const leaf = clips.at(-1)
+assert.match(leaf.source, /leaf-rustle\.wav$/)
+assert.ok(leaf.volume > 0 && !leaf.paused)
+leaf.currentTime = .05
+sounds.play('leaf')
+assert.equal(leaf.currentTime, 0, 'rapid leaf removals replay the cue')
 sounds.stop()
 assert.ok(clips.every(clip => clip.paused))

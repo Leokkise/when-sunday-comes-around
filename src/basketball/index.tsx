@@ -281,14 +281,14 @@ function Basketball() {
   const breathing = started && dribbleTime === null && (phase === 'ready' || phase === 'aiming'
     || (phase === 'watch' && characterIndex === shotTicks.length - 1))
 
-  return <main className={ui('hoops-page')} data-zoomed={Boolean(viewport) || undefined} style={viewport ? {
+  return <main className={ui('hoops-page activity-title-layout')} data-zoomed={Boolean(viewport) || undefined} style={viewport ? {
     '--hoops-zoom': viewport.zoom,
     '--hoops-vw': `${viewport.width / 100}px`,
     '--hoops-vh': `${viewport.height / 100}px`,
   } as CSSProperties : undefined}>
     <InkFilters />
     <ActivityBackLink />
-    <ActivityTitle>After-School Hoops</ActivityTitle>
+    <ActivityTitle>Sunday Hoops</ActivityTitle>
     <dialog ref={tutorial} className={ui('hoops-panel hoops-tutorial')} aria-labelledby="hoops-tutorial-title"
       onCancel={event => { if (!started) event.preventDefault() }} onClose={() => setStarted(true)}>
       <h2 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title')}>How to play</h2>

@@ -565,7 +565,7 @@ function FriedRice({ checkpoint, onProgress }: {
       </span>
   }
 
-  return <main className={ui('activity-type pantry-page')} ref={page} onKeyDown={event => {
+  return <main className={ui('activity-type pantry-page activity-title-layout')} ref={page} onKeyDown={event => {
     if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
     if (event.key !== 'Escape' || chopTimer.current !== undefined || pourTimer.current !== undefined || (!held && !knifeReady) || supplyArt === 'loading') return
     event.preventDefault()
@@ -577,7 +577,7 @@ function FriedRice({ checkpoint, onProgress }: {
   }}>
     <InkFilters />
     <ActivityBackLink />
-    <ActivityTitle>Egg &amp; Carrot Fried Rice</ActivityTitle>
+    <ActivityTitle>Fried Rice with Egg and Carrot</ActivityTitle>
     <div className={ui('pantry-layout fried-rice-layout')}>
       <div className={ui('pantry-frame')}>
         <section ref={kitchen} aria-label="Kitchen" className={ui('fried-rice-stage')}

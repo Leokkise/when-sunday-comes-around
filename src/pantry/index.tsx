@@ -165,7 +165,7 @@ function Pantry() {
     event.currentTarget.style.transform = `translate(${dx}px,${dy}px) rotate(-4deg)`
     event.currentTarget.style.zIndex = '10'
   }
-  return <main className={ui('pantry-page activity-type')}>
+  return <main className={ui('pantry-page activity-type activity-title-layout')}>
     <InkFilters />
     <ActivityBackLink />
     <ActivityTitle>Go, Grow, Glow!</ActivityTitle>

@@ -11,8 +11,8 @@ import riceArt from '../assets/home/home-fried-rice.webp'
 
 const games = [
   { name: 'Go, Grow, Glow!', href: '/go-grow-glow/', art: pantryArt, hint: 'Match foods to their trays.', paper: '#fff9e4' },
-  { name: 'Egg & Carrot Fried Rice', href: '/fried-rice/', art: riceArt, hint: 'Cook a plate of rice and share it.', paper: '#f8e8d3' },
-  { name: 'After-School Hoops', href: '/basketball/', art: hoopsArt, hint: 'Aim for the hoop and take a shot.', paper: '#fff3cc' },
+  { name: 'Fried Rice with Egg and Carrot', href: '/fried-rice/', art: riceArt, hint: 'Cook a plate of rice and share it.', paper: '#f8e8d3' },
+  { name: 'Sunday Hoops', href: '/basketball/', art: hoopsArt, hint: 'Aim for the hoop and take a shot.', paper: '#fff3cc' },
   { name: 'Wash Up', href: '/wash-up/', art: washArt, hint: 'Wash, rinse, and dry.', paper: '#fff3cc' },
   { name: 'Brush Up', href: '/brush-teeth/', art: brushArt, hint: 'Brush away the food bits.', paper: '#fff9e4' },
   { name: 'Bedtime', href: '/dress-up/', art: bedtimeArt, hint: 'Find a cozy pair of pajamas.', paper: '#f8e8d3' },

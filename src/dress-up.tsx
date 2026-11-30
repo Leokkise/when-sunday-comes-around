@@ -115,21 +115,15 @@ function DressUp() {
     options.current?.scrollTo({ top: 0 })
   }
 
-  return <main className={ui('dress-page activity-type')}>
+  return <main className={ui('dress-page activity-type activity-title-layout')}>
     <InkFilters />
     <a href="/brush-teeth/" className={ui('wash-back dress-back')} aria-label="Back to Brush Teeth">
       <svg className={ui('ink-wiggle')} viewBox="0 0 36 36" fill="none" aria-hidden="true">
         <path d="M29 18c-5 1-14 0-22 0m0 0 8-8m-8 8 8 8" />
       </svg>
     </a>
+    <ActivityTitle>Bedtime!</ActivityTitle>
     <div className={ui('dress-layout')}>
-      <header className={ui('dress-header')}>
-        <ActivityTitle className="relative mx-auto max-w-full">Bedtime!</ActivityTitle>
-        <p className={finished ? 'mt-2 [font-size:var(--game-body-size)] leading-snug' : 'sr-only'} role="status">
-          {finished ? 'Snug and ready for bed. Good night!' : currentSet
-            ? `${currentSet.name} pajamas picked!` : worn.length > 0 && `Your mix: ${worn.join(', ')}.`}
-        </p>
-      </header>
       <div className={ui('dress-preview')}>
         <div className="absolute inset-0 grid [place-items:end_center]" role="img" aria-label={worn.length
           ? `Your friend in the bedroom wearing ${worn.join(', ')}`
@@ -165,9 +159,13 @@ function DressUp() {
         </section>}
       </div>
       <section className={ui('dress-panel')} aria-label="Outfit choices" aria-busy={loading}>
+        <p className={finished ? '[font-size:var(--game-body-size)] leading-snug' : 'sr-only'} role="status">
+          {finished ? 'Snug and ready for bed. Good night!' : currentSet
+            ? `${currentSet.name} pajamas picked!` : worn.length > 0 && `Your mix: ${worn.join(', ')}.`}
+        </p>
         <div className={ui('dress-picker')} hidden={finished}>
           <div className={ui('dress-picker-heading')}>
-            <h2 id="pajama-category-title" className="text-center [font-size:var(--game-body-size)] leading-tight">{categories[category].label}</h2>
+            <h2 id="pajama-category-title" className="text-center text-[length:calc(var(--game-body-size)_+_2px)] leading-tight">{categories[category].label}</h2>
             <div className="grid auto-cols-fr grid-flow-col gap-1" role="group" aria-label="Clothing categories">
               {categoryNames.map(name => (
                 <button key={name} type="button" className={ui('dress-category')}

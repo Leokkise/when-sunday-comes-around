@@ -491,7 +491,7 @@ function BrushTeeth() {
     {introWipe}
   </main>
 
-  return <main className={ui("brush-page brush-activity activity-type")} inert={intro === 'reveal'}>
+  return <main className={ui("brush-page brush-activity activity-type activity-title-layout")} inert={intro === 'reveal'}>
     <InkFilters />
     <a href="/" className={ui("brush-back")} aria-label="Back to home"><svg className={ui("ink-wiggle")} viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 18c-5 1-14 0-22 0m0 0 8-8m-8 8 8 8" /></svg></a>
     <ActivityTitle>Brush Up</ActivityTitle>

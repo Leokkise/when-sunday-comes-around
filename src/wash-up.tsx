@@ -531,7 +531,7 @@ function WashUp() {
     : actionHint
 
   return (
-    <main className={ui("wash-page activity-type relative")}>
+    <main className={ui("wash-page wash-activity activity-type activity-title-layout")}>
       <InkFilters />
       <svg className={ui("ink-filters")} width="0" height="0" aria-hidden="true">
         <filter id="bath-paper-key" colorInterpolationFilters="sRGB">

@@ -1,4 +1,5 @@
 import { ui } from './ui-classes'
+import './index.css'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { InkFilters } from './ink-filters'
@@ -197,6 +198,18 @@ function WashUp() {
   const sprayPosition = useRef<typeof spray>(null)
   const sprayElement = useRef<HTMLDivElement>(null)
   const showerPointer = useRef<number | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const stage = stageRef.current
+    const layout = stage?.parentElement
+    if (!stage || !layout) return
+
+    const observer = new ResizeObserver(([entry]) => {
+      layout.style.setProperty('--wash-scene-width', entry.contentRect.width + 'px')
+    })
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
   const resetDialog = useRef<HTMLDialogElement>(null)
   const wettingSweepStart = useRef<number | null>(null)
   const massageStart = useRef<{ x: number; y: number; area: ShampooArea } | null>(null)
@@ -570,12 +583,13 @@ function WashUp() {
           </div>}
           <p className="sr-only" role="status">{!done && wrong ? (rubbingShampoo ? 'Use your hands to rub the hair.' : requiredTool ? `Find the ${requiredTool.toLowerCase()}.` : 'Use your hands to pick up the leaves.') : ''}</p>
 
-          {done && <div className={ui("wash-actions mt-3")}>
+          {(done || phase > 0 || cleaned.length > 0 || selected) && <div className={ui("wash-actions mt-3")}>
             {finishedBath && <a className={ui("cta cta-brush")} href="/brush-teeth/?start=1">Let’s brush our teeth</a>}
-            <button className={ui("cta")} type="button" onClick={() => goTo(finishedBath ? 0 : phase + 1)}>{finishedBath ? 'Play again' : 'Next step'}</button>
+            {done && <button className={ui("cta")} type="button" onClick={() => goTo(finishedBath ? 0 : phase + 1)}>{finishedBath ? 'Play again' : 'Next step'}</button>}
+            {!finishedBath && (phase > 0 || cleaned.length > 0 || selected) && <button className={ui("wash-reset")} type="button" onClick={() => resetDialog.current?.showModal()}>Start over</button>}
           </div>}
         </div>
-        <div className={ui("wash-stage")} data-wetting-hair={wettingHair} data-grabbing={grabbing && !finishedBath} onPointerLeave={() => setShampooCursor(undefined)} onLostPointerCapture={event => {
+        <div ref={stageRef} className={ui("wash-stage")} data-wetting-hair={wettingHair} data-grabbing={grabbing && !finishedBath} onPointerLeave={() => setShampooCursor(undefined)} onLostPointerCapture={event => {
           massageStart.current = null
           soapStart.current = null
           towelStrokeStart.current = null
@@ -757,7 +771,6 @@ function WashUp() {
             ))}
           </div>
         </div>
-        {!finishedBath && (phase > 0 || cleaned.length > 0 || selected) && <button className={ui("wash-reset")} type="button" onClick={() => resetDialog.current?.showModal()}>Start over</button>}
       </section>
       <dialog ref={resetDialog} className={ui("wash-reset-dialog")} aria-labelledby="wash-reset-title" aria-describedby="wash-reset-description">
         <h2 id="wash-reset-title" className={ui("ink-wiggle")}>Start over?</h2>

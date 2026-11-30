@@ -1,3 +1,4 @@
+import './index.css'
 import { useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ActivityEntry } from './activity-loading'
@@ -115,7 +116,7 @@ function DressUp() {
     options.current?.scrollTo({ top: 0 })
   }
 
-  return <main className={ui('dress-page activity-type activity-title-layout')}>
+  return <main className={ui('dress-page dress-responsive activity-type activity-title-layout')}>
     <InkFilters />
     <a href="/brush-teeth/" className={ui('wash-back dress-back')} aria-label="Back to Brush Teeth">
       <svg className={ui('ink-wiggle')} viewBox="0 0 36 36" fill="none" aria-hidden="true">

@@ -1,3 +1,4 @@
+import './index.css'
 import { ui } from './ui-classes'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -467,7 +468,7 @@ function BrushTeeth() {
 
   const introWipe = (intro === 'cover' || intro === 'reveal') && <ToothpasteTransition revealing={intro === 'reveal'} />
 
-  if (intro === 'face' || intro === 'cover' || finished) return <main className={ui("wash-page activity-type")} inert={intro === 'cover'}>
+  if (intro === 'face' || intro === 'cover' || finished) return <main className={ui("wash-page wash-activity activity-type")} inert={intro === 'cover'}>
     <InkFilters />
     <a href="/" className={ui("wash-back")} aria-label="Back to home"><svg className={ui("ink-wiggle")} viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 18c-5 1-14 0-22 0m0 0 8-8m-8 8 8 8" /></svg></a>
     <div className={ui(finished ? "brush-welcome-scene activity-finish" : "brush-welcome-scene")}>
@@ -600,11 +601,9 @@ function BrushTeeth() {
               <span>Home tip</span>
             </button>}
           </>}
+          <button className={ui("brush-reset")} disabled={applyingPaste || spitting} onClick={() => reset.current?.showModal()}>Start over</button>
         </div>
       </section>
-      <div className={ui("brush-activity-footer")}>
-        <button className={ui("brush-reset")} disabled={applyingPaste || spitting} onClick={() => reset.current?.showModal()}>Start over</button>
-      </div>
     </div>
     <dialog ref={reset} className={ui("wash-reset-dialog")} aria-labelledby="brush-reset-title" aria-describedby="brush-reset-description">
       <h2 id="brush-reset-title" className={ui("ink-wiggle")}>Start over?</h2>

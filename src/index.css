@@ -426,7 +426,9 @@
 @keyframes pantry-still { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hoops-progress-fill {
   0% { transform: translateY(2px) scale(.85) rotate(-12deg); }
-  55% { transform: translateY(-2px) scale(1.08) rotate(5deg); }
+  35% { transform: translateY(-4px) scale(1.15) rotate(14deg); }
+  60% { transform: translateY(-1px) scale(1.06) rotate(-10deg); }
+  80% { transform: translateY(-2px) scale(1.03) rotate(6deg); }
   100% { transform: translateY(0) scale(1) rotate(0); }
 }
 
@@ -437,5 +439,7 @@
 
 @keyframes hoops-progress-idle {
   0%, 70%, 100% { transform: none; }
-  35% { transform: translateY(-1.5px) rotate(3deg); }
+  22% { transform: translateY(-3px) rotate(-10deg); }
+  40% { transform: translateY(-2px) rotate(10deg); }
+  54% { transform: translateY(-1px) rotate(-5deg); }
 }

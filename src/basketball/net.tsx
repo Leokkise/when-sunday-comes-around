@@ -39,7 +39,7 @@ export const BasketballNet = memo(function BasketballNet({ frame, front }: { fra
   })).join(' ')
 
   return <svg className={ui(front ? 'hoops-net hoops-net-front' : 'hoops-net hoops-net-back')}
-    viewBox={`0 0 ${courtSize.width} ${courtSize.height}`} aria-hidden="true" data-net-front={front}
+    viewBox={`0 0 ${courtSize.width} ${courtSize.height}`} preserveAspectRatio="none" aria-hidden="true" data-net-front={front}
     data-stretch={stretch} data-sway={sway} fill="none" strokeLinecap="round" strokeLinejoin="round">
     <path d={paths} stroke={front ? '#76634f' : '#92826c'} strokeWidth={front ? 5 : 3.4} />
     <path d={paths} stroke={front ? '#fff1d6' : '#dfd3b9'} strokeWidth={front ? 2.6 : 1.6} />

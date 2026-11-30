@@ -267,8 +267,11 @@
 }
 
 @keyframes hoops-pull-thumb {
-  0%, 22% { transform: translateY(0); }
-  75%, 100% { transform: translateY(12px); }
+  0%, 18% { transform: translate(0, 0); opacity: 1; }
+  65%, 77% { transform: translate(9px, 17px); opacity: 1; }
+  86% { transform: translate(9px, 17px); opacity: 0; }
+  87% { transform: translate(0, 0); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
 }
 
 @keyframes hoops-leaf-drift {

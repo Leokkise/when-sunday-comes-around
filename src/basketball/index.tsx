@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
+import '../index.css'
 import { ActivityEntry } from '../activity-loading'
 import { ActivityBackLink } from '../activity-back-link'
 import { ActivityTitle } from '../activity-title'
@@ -40,8 +41,8 @@ const touchPullThreshold = 10
 const frontRim = hoopPoint(660, 390)
 const tutorialSteps = [
   { label: 'Aim above the hoop.', art: hoopArt },
-  { label: 'Click to shoot.', touchLabel: 'Drag down to aim. Release to shoot.', art: null },
-  { label: 'Make 10 baskets. Keep trying!', art: ballArt },
+  { label: 'Click to shoot.', touchLabel: 'Drag to aim and set power. Release to shoot.', art: null },
+  { label: 'Make 10 baskets.', art: ballArt },
 ]
 const leaves = Array.from({ length: 7 }, (_, index) => {
   const duration = 11 + index % 5
@@ -122,12 +123,23 @@ function Basketball() {
   }
 
   function pullAim(event: PointerEvent<HTMLButtonElement>, start: Point) {
-    const bounds = event.currentTarget.getBoundingClientRect()
+    const bounds = court.current!.getBoundingClientRect()
     const startingX = rim.right + (playerX - rim.right) * .22
     return aimFromPointer(
       startingX - (event.clientX - start.x) / bounds.width * courtSize.width,
       rim.y + 120 - (event.clientY - start.y) / bounds.height * courtSize.height,
     )
+  }
+
+  function releasePull(event: PointerEvent<HTMLButtonElement>, start: Point, tappedBall = false) {
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) < touchPullThreshold) {
+      if (tappedBall) dribble()
+      return
+    }
+    const target = pullAim(event, start)
+    if (canAimForward(target, playerX)) setLearnedTouchPull(true)
+    setAim(target)
+    void shoot(target)
   }
 
   function dribble() {
@@ -293,7 +305,7 @@ function Basketball() {
   const breathing = started && dribbleTime === null && (phase === 'ready' || phase === 'aiming'
     || (phase === 'watch' && characterIndex === shotTicks.length - 1))
 
-  return <main className={ui('hoops-page activity-title-layout')} data-zoomed={Boolean(viewport) || undefined} style={viewport ? {
+  return <main className={ui('hoops-page hoops-short-landscape activity-title-layout')} data-zoomed={Boolean(viewport) || undefined} style={viewport ? {
     '--hoops-zoom': viewport.zoom,
     '--hoops-vw': `${viewport.width / 100}px`,
     '--hoops-vh': `${viewport.height / 100}px`,
@@ -327,145 +339,166 @@ function Basketball() {
         <button type="submit" className={ui('cta')}>Let’s play</button>
       </form>
     </dialog>
-    <div className={ui('hoops-challenge')}>
-      <BasketballProgress baskets={Math.min(basketGoal, basketsShown)} goal={basketGoal} idle={canShoot} />
-      <button ref={court} type="button" className={ui('hoops-stage')} aria-label="Aim and shoot the basketball"
-        aria-describedby="hoops-hint" aria-disabled={!canShoot || !forwardAim} tabIndex={complete ? -1 : 0} data-phase={phase}
-        onPointerMove={event => {
-          if (!canShoot) return
-          if (event.pointerType === 'touch') {
+    <div className={ui('hoops-play-layout')}>
+      <div className={ui('hoops-challenge')}>
+        <BasketballProgress baskets={Math.min(basketGoal, basketsShown)} goal={basketGoal} idle={canShoot} />
+        <button ref={court} type="button" className={ui('hoops-stage')} aria-label="Aim and shoot the basketball"
+          aria-describedby="hoops-hint" aria-disabled={!canShoot || !forwardAim} tabIndex={complete ? -1 : 0} data-phase={phase}
+          onPointerMove={event => {
+            if (!canShoot) return
             const pull = touchPull.current
-            if (pull?.pointerId === event.pointerId) setAim(pullAim(event, pull.start))
-            return
-          }
-          setPhase('aiming')
-          setAim(pointerAim(event))
-        }}
-        onPointerLeave={() => { if (phase === 'aiming') setPhase('ready') }}
+            if (pull?.pointerId === event.pointerId) {
+              setAim(pullAim(event, pull.start))
+              return
+            }
+            if (event.pointerType === 'touch') return
+            setPhase('aiming')
+            setAim(pointerAim(event))
+          }}
+          onPointerLeave={() => { if (phase === 'aiming') setPhase('ready') }}
+          onPointerDown={event => {
+            if (!canShoot || !event.isPrimary || event.button !== 0) return
+            setPhase('aiming')
+            const point = pointerAim(event)
+            const bounds = event.currentTarget.getBoundingClientRect()
+            const radius = Math.max(ballRadius, 16 * courtSize.width / bounds.width)
+            ballPointer.current = Math.hypot(point.x - ball.x, point.y - ball.y) <= radius ? event.pointerId : null
+            if (event.pointerType === 'touch' || window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches) {
+              const start = { x: event.clientX, y: event.clientY }
+              touchPull.current = { pointerId: event.pointerId, start }
+              setAim(pullAim(event, start))
+            } else setAim(point)
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerUp={event => {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+            const pull = touchPull.current
+            touchPull.current = null
+            const tappedBall = ballPointer.current === event.pointerId
+            ballPointer.current = null
+            event.currentTarget.releasePointerCapture(event.pointerId)
+            if (!canShoot) return
+            if (pull?.pointerId === event.pointerId) {
+              releasePull(event, pull.start, tappedBall)
+              return
+            }
+            if (tappedBall) { dribble(); return }
+            const target = pointerAim(event)
+            setAim(target)
+            void shoot(target)
+          }}
+          onLostPointerCapture={event => {
+            if (touchPull.current?.pointerId === event.pointerId) touchPull.current = null
+            if (ballPointer.current === event.pointerId) ballPointer.current = null
+            if (!busy.current) setPhase('ready')
+          }}
+          onClick={event => { if (canShoot && event.detail === 0) void shoot(aim) }}
+          onKeyDown={event => {
+            if (event.key.toLowerCase() === 'd' && !event.repeat) { dribble(); return }
+            const offsets: Record<string, Point> = { ArrowLeft: { x: -10, y: 0 }, ArrowRight: { x: 10, y: 0 }, ArrowUp: { x: 0, y: -10 }, ArrowDown: { x: 0, y: 10 } }
+            const offset = offsets[event.key]
+            if (!offset) return
+            event.preventDefault()
+            if (canShoot) {
+              setPhase('aiming')
+              setAim(current => aimFromPointer(current.x + offset.x, current.y + offset.y))
+            }
+          }}>
+          <img src={courtArt} alt="" width="1672" height="941" className={ui('hoops-court-art')} draggable={false} />
+          <span className={ui('hoops-leaves')} aria-hidden="true">
+            {leaves.map((style, index) => <img key={index} src={dryLeafArt} alt="" className={ui('hoops-leaf')} style={style} draggable={false} />)}
+          </span>
+          <img src={hoopArt} alt="" className={ui('hoops-sprite z-[2]')} style={{
+            ...position(hoopPlacement.x, hoopPlacement.y, hoopPlacement.width),
+            height: (hoopPlacement.height / courtSize.height * 100) + '%',
+          }} draggable={false} />
+          <BasketballNet frame={netFrame} front={false} />
+          <span className={ui('hoops-player')}
+            style={position(drawX + playerSpriteXOffset, playerPosition.y + playerSpriteYOffset, playerSpriteWidth)}
+            data-pose={phase} data-breathing={breathing} data-facing-right={(phase === 'moving' && walkingRight) || undefined}>
+            <BasketballPlayer walking={phase === 'moving'} frame={characterIndex} started={started} />
+          </span>
+          {(flight || dribbleTime !== null) && <span className={ui('hoops-shadow')} style={{ ...position(ball.x, floorY + 35, 82), opacity: .08 + .14 * Math.max(0, 1 - (floorY - ball.y) / 500) }} aria-hidden="true" />}
+          {!holding && phase !== 'moving' && <span className={ui('hoops-sprite hoops-ball')} data-ball data-in-net={flight?.inNet || undefined}
+            style={position(ball.x, ball.y, 84)}>
+            <img src={ballArt} alt="" className="block size-full" style={{ rotate: (flight?.rotation ?? bounce * 60) + 'deg' }} draggable={false} />
+          </span>}
+          <BasketballNet frame={netFrame} front />
+          {madeBasket && <span className={ui('hoops-swish')} style={position((rim.left + rim.right) / 2, rim.y, 250)} aria-hidden="true">
+            <img src={swishArt} alt="" draggable={false} />
+            <span>Basket!</span>
+          </span>}
+          <svg className={ui('hoops-rim-front')} viewBox="660 390 340 55" preserveAspectRatio="none" style={{
+            ...position(frontRim.x, frontRim.y, 340 / 1024 * hoopPlacement.width),
+            height: (55 / 1536 * hoopPlacement.height / courtSize.height * 100) + '%',
+          }} aria-hidden="true">
+            <image href={hoopArt} width="1024" height="1536" />
+          </svg>
+          {canShoot && <>
+            <svg className={ui('hoops-aim-curve')}
+              viewBox={`0 0 ${courtSize.width} ${courtSize.height}`} preserveAspectRatio="none" aria-hidden="true"
+              style={{ '--hoops-aim-x': aimPosition.left, '--hoops-aim-y': aimPosition.top } as CSSProperties}>
+              <path d={`M${curve.start.x} ${curve.start.y} Q${curve.control.x} ${curve.control.y} ${curve.finish.x} ${curve.finish.y}`}
+                fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {dots.map((dot, index) => <span key={index} className={ui('hoops-dot')} style={position(dot.x, dot.y, 18)} aria-hidden="true" />)}
+            <span className={ui('hoops-dot hoops-aim-ring')} data-invalid={!forwardAim} style={aimPosition} aria-hidden="true">
+              {!forwardAim && <svg className={ui('hoops-aim-block')} viewBox="0 0 20 20" fill="none">
+                <path d="M5 10h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </svg>}
+            </span>
+          </>}
+          {characterLoad && <span className={ui('hoops-hint')} role="status">
+            {characterLoad === 'loading' ? 'Getting your shot ready…' : 'Tap or click to retry loading the character'}
+          </span>}
+          {!characterLoad && !round.shots && canShoot && <span className={ui('hoops-hint')} aria-hidden="true">
+            <span className={ui('hoops-mouse-copy')}>Aim high, then click</span>
+          </span>}
+          {!learnedTouchPull && canShoot && <span className={ui('hoops-landscape-aim-tip')} aria-hidden="true">Drag to guide the dotted line. Let go to shoot.</span>}
+        </button>
+        {complete && <div className={ui('hoops-result')}>
+          <div className={ui('hoops-panel hoops-result-card')} aria-labelledby="hoops-complete-title">
+            <h2 ref={completionTitle} tabIndex={-1} id="hoops-complete-title" className={ui('ink-wiggle hoops-panel-title')}>Challenge complete!</h2>
+            <p className={ui('hoops-panel-copy')}>You made all ten baskets!</p>
+            <div className={ui('hoops-panel-actions')}>
+              <button type="button" className={ui('cta')} onClick={restart}>Play again</button>
+            </div>
+          </div>
+        </div>}
+      </div>
+      <button type="button" className={ui('hoops-pull-pad')} aria-label="Drag to aim and set power. Release to shoot." tabIndex={-1} disabled={!canShoot}
         onPointerDown={event => {
           if (!canShoot || !event.isPrimary || event.button !== 0) return
-          setPhase('aiming')
-          const point = pointerAim(event)
-          const bounds = event.currentTarget.getBoundingClientRect()
-          const radius = Math.max(ballRadius, 16 * courtSize.width / bounds.width)
-          ballPointer.current = Math.hypot(point.x - ball.x, point.y - ball.y) <= radius ? event.pointerId : null
-          if (event.pointerType === 'touch') {
-            const start = { x: event.clientX, y: event.clientY }
-            touchPull.current = { pointerId: event.pointerId, start }
-            setAim(pullAim(event, start))
-          } else setAim(point)
+          const start = { x: event.clientX, y: event.clientY }
+          touchPull.current = { pointerId: event.pointerId, start }
           event.currentTarget.setPointerCapture(event.pointerId)
+          setPhase('aiming')
+          setAim(pullAim(event, start))
+        }}
+        onPointerMove={event => {
+          const pull = touchPull.current
+          if (canShoot && pull?.pointerId === event.pointerId) setAim(pullAim(event, pull.start))
         }}
         onPointerUp={event => {
-          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
           const pull = touchPull.current
+          if (pull?.pointerId !== event.pointerId) return
           touchPull.current = null
-          const tappedBall = ballPointer.current === event.pointerId
-          ballPointer.current = null
-          event.currentTarget.releasePointerCapture(event.pointerId)
-          if (!canShoot) return
-          if (pull?.pointerId === event.pointerId) {
-            const distance = Math.hypot(event.clientX - pull.start.x, event.clientY - pull.start.y)
-            if (distance >= touchPullThreshold) {
-              const target = pullAim(event, pull.start)
-              if (canAimForward(target, playerX)) setLearnedTouchPull(true)
-              setAim(target)
-              void shoot(target)
-            } else if (tappedBall) dribble()
-            return
-          }
-          if (tappedBall) { dribble(); return }
-          const target = pointerAim(event)
-          setAim(target)
-          void shoot(target)
+          if (canShoot) releasePull(event, pull.start)
         }}
         onLostPointerCapture={event => {
           if (touchPull.current?.pointerId === event.pointerId) touchPull.current = null
-          if (ballPointer.current === event.pointerId) ballPointer.current = null
           if (!busy.current) setPhase('ready')
-        }}
-        onClick={event => { if (canShoot && event.detail === 0) void shoot(aim) }}
-        onKeyDown={event => {
-          if (event.key.toLowerCase() === 'd' && !event.repeat) { dribble(); return }
-          const offsets: Record<string, Point> = { ArrowLeft: { x: -10, y: 0 }, ArrowRight: { x: 10, y: 0 }, ArrowUp: { x: 0, y: -10 }, ArrowDown: { x: 0, y: 10 } }
-          const offset = offsets[event.key]
-          if (!offset) return
-          event.preventDefault()
-          if (canShoot) {
-            setPhase('aiming')
-            setAim(current => aimFromPointer(current.x + offset.x, current.y + offset.y))
-          }
         }}>
-        <img src={courtArt} alt="" width="1672" height="941" className={ui('hoops-court-art')} draggable={false} />
-        <span className={ui('hoops-leaves')} aria-hidden="true">
-          {leaves.map((style, index) => <img key={index} src={dryLeafArt} alt="" className={ui('hoops-leaf')} style={style} draggable={false} />)}
-        </span>
-        <img src={hoopArt} alt="" className={ui('hoops-sprite z-[2]')} style={{
-          ...position(hoopPlacement.x, hoopPlacement.y, hoopPlacement.width),
-          height: (hoopPlacement.height / courtSize.height * 100) + '%',
-        }} draggable={false} />
-        <BasketballNet frame={netFrame} front={false} />
-        <span className={ui('hoops-player')}
-          style={position(drawX + playerSpriteXOffset, playerPosition.y + playerSpriteYOffset, playerSpriteWidth)}
-          data-pose={phase} data-breathing={breathing} data-facing-right={(phase === 'moving' && walkingRight) || undefined}>
-          <BasketballPlayer walking={phase === 'moving'} frame={characterIndex} started={started} />
-        </span>
-        {(flight || dribbleTime !== null) && <span className={ui('hoops-shadow')} style={{ ...position(ball.x, floorY + 35, 82), opacity: .08 + .14 * Math.max(0, 1 - (floorY - ball.y) / 500) }} aria-hidden="true" />}
-        {!holding && phase !== 'moving' && <span className={ui('hoops-sprite hoops-ball')} data-ball data-in-net={flight?.inNet || undefined}
-          style={position(ball.x, ball.y, 84)}>
-          <img src={ballArt} alt="" className="block size-full" style={{ rotate: (flight?.rotation ?? bounce * 60) + 'deg' }} draggable={false} />
-        </span>}
-        <BasketballNet frame={netFrame} front />
-        {madeBasket && <span className={ui('hoops-swish')} style={position((rim.left + rim.right) / 2, rim.y, 250)} aria-hidden="true">
-          <img src={swishArt} alt="" draggable={false} />
-          <span>Basket!</span>
-        </span>}
-        <svg className={ui('hoops-rim-front')} viewBox="660 390 340 55" preserveAspectRatio="none" style={{
-          ...position(frontRim.x, frontRim.y, 340 / 1024 * hoopPlacement.width),
-          height: (55 / 1536 * hoopPlacement.height / courtSize.height * 100) + '%',
-        }} aria-hidden="true">
-          <image href={hoopArt} width="1024" height="1536" />
-        </svg>
-        {canShoot && <>
-          <svg className={ui('hoops-aim-curve')}
-            viewBox={`0 0 ${courtSize.width} ${courtSize.height}`} aria-hidden="true"
-            style={{ '--hoops-aim-x': aimPosition.left, '--hoops-aim-y': aimPosition.top } as CSSProperties}>
-            <path d={`M${curve.start.x} ${curve.start.y} Q${curve.control.x} ${curve.control.y} ${curve.finish.x} ${curve.finish.y}`}
-              fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {dots.map((dot, index) => <span key={index} className={ui('hoops-dot')} style={position(dot.x, dot.y, 18)} aria-hidden="true" />)}
-          <span className={ui('hoops-dot hoops-aim-ring')} data-invalid={!forwardAim} style={aimPosition} aria-hidden="true">
-            {!forwardAim && <svg className={ui('hoops-aim-block')} viewBox="0 0 20 20" fill="none">
-              <path d="M5 10h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            </svg>}
-          </span>
-        </>}
-        {characterLoad && <span className={ui('hoops-hint')} role="status">
-          {characterLoad === 'loading' ? 'Getting your shot ready…' : 'Tap or click to retry loading the character'}
-        </span>}
-        {!characterLoad && !round.shots && canShoot && <span className={ui('hoops-hint')} aria-hidden="true">
-          <span className={ui('hoops-mouse-copy')}>Aim high, then click</span>
-        </span>}
-        {started && !learnedTouchPull && <span className={ui('hoops-pull-guide')} aria-hidden="true">
-          <svg viewBox="0 0 44 52" className="h-10 w-8 shrink-0 sm:h-12 sm:w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M35 15v22m-4-4 4 4 4-4" />
-            <path className={ui('hoops-pull-thumb')} fill="#fff3d9"
-              d="M12 20v-9a3 3 0 1 1 6 0v7l2-1a3 3 0 0 1 4 2 3 3 0 0 1 5 2v5c0 6-3 8-7 8h-4c-3 0-5-2-7-5l-4-6a3 3 0 0 1 5-3Z" />
-          </svg>
-          <span>Pull down<br />and release</span>
-        </span>}
+            <svg aria-hidden="true" viewBox="0 0 48 56" className="h-14 w-12 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M32 12l9 30m-7-3 7 3 3-7" strokeDasharray="3 3" />
+              <circle cx="15" cy="10" r="8" stroke="#a17744" opacity=".55" />
+              <path className={started && !learnedTouchPull ? ui('hoops-pull-thumb') : undefined} fill="#fff3d9"
+                d="M12 20v-9a3 3 0 1 1 6 0v7l2-1a3 3 0 0 1 4 2 3 3 0 0 1 5 2v5c0 6-3 8-7 8h-4c-3 0-5-2-7-5l-4-6a3 3 0 0 1 5-3Z" />
+            </svg>
+            <span>Drag to aim.<br />Release to shoot.</span>
       </button>
-      {complete && <div className={ui('hoops-result')}>
-        <div className={ui('hoops-panel hoops-result-card')} aria-labelledby="hoops-complete-title">
-          <h2 ref={completionTitle} tabIndex={-1} id="hoops-complete-title" className={ui('ink-wiggle hoops-panel-title')}>Challenge complete!</h2>
-          <p className={ui('hoops-panel-copy')}>You made all ten baskets!</p>
-          <div className={ui('hoops-panel-actions')}>
-            <button type="button" className={ui('cta')} onClick={restart}>Play again</button>
-          </div>
-        </div>
-      </div>}
     </div>
-    <p id="hoops-hint" className="sr-only">Tap the ball or press D to dribble. On a touchscreen, drag down and sideways to aim, then release to shoot. With a mouse, aim above the basket and click to shoot. A red aim circle means that direction is blocked. Use the arrow keys to aim and Enter or Space to shoot.</p>
+    <p id="hoops-hint" className="sr-only">Tap the ball or press D to dribble. Drag on the court or use the shooting pad in portrait. Move sideways to steer and change how far you pull to adjust the shot’s power. Release to shoot. With a mouse, aim above the basket and click to shoot. A red aim circle means that direction is blocked. Use the arrow keys to aim and Enter or Space to shoot.</p>
     <p className="sr-only" role="status">{message}</p>
   </main>
 }

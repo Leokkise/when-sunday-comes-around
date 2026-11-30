@@ -67,6 +67,7 @@ function Basketball() {
   const [aim, setAim] = useState(defaultAim)
   const [phase, setPhase] = useState<'ready' | 'aiming' | 'windup' | 'release' | 'watch' | 'moving'>('ready')
   const [started, setStarted] = useState(false)
+  const [learnedTouchPull, setLearnedTouchPull] = useState(false)
   const [animationFrame, setAnimationFrame] = useState(0)
   const [walkingRight, setWalkingRight] = useState(false)
   const [characterLoad, setCharacterLoad] = useState<'loading' | 'error' | null>(null)
@@ -367,6 +368,7 @@ function Basketball() {
             const distance = Math.hypot(event.clientX - pull.start.x, event.clientY - pull.start.y)
             if (distance >= touchPullThreshold) {
               const target = pullAim(event, pull.start)
+              if (canAimForward(target, playerX)) setLearnedTouchPull(true)
               setAim(target)
               void shoot(target)
             } else if (tappedBall) dribble()
@@ -443,7 +445,14 @@ function Basketball() {
         </span>}
         {!characterLoad && !round.shots && canShoot && <span className={ui('hoops-hint')} aria-hidden="true">
           <span className={ui('hoops-mouse-copy')}>Aim high, then click</span>
-          <span className={ui('hoops-touch-copy')}>Pull down and release to shoot</span>
+        </span>}
+        {started && !learnedTouchPull && <span className={ui('hoops-pull-guide')} aria-hidden="true">
+          <svg viewBox="0 0 44 52" className="h-10 w-8 shrink-0 sm:h-12 sm:w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M35 15v22m-4-4 4 4 4-4" />
+            <path className={ui('hoops-pull-thumb')} fill="#fff3d9"
+              d="M12 20v-9a3 3 0 1 1 6 0v7l2-1a3 3 0 0 1 4 2 3 3 0 0 1 5 2v5c0 6-3 8-7 8h-4c-3 0-5-2-7-5l-4-6a3 3 0 0 1 5-3Z" />
+          </svg>
+          <span>Pull down<br />and release</span>
         </span>}
       </button>
       {complete && <div className={ui('hoops-result')}>

@@ -266,6 +266,11 @@
   45%, 80% { rotate: 90deg; }
 }
 
+@keyframes hoops-pull-thumb {
+  0%, 22% { transform: translateY(0); }
+  75%, 100% { transform: translateY(12px); }
+}
+
 @keyframes hoops-leaf-drift {
     0% { opacity: 0; transform: translate(0, 0) rotate(-30deg); }
     12% { opacity: .8; }

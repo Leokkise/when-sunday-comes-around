@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { createRoot } from 'react-dom/client'
 import { ActivityEntry } from '../activity-loading'
 import { ActivityBackLink } from '../activity-back-link'
+import { ActivityTitle } from '../activity-title'
 import { InkFilters } from '../ink-filters'
 import { loadImage } from '../image-loading'
 import { ui } from '../ui-classes'
@@ -167,7 +168,7 @@ function Pantry() {
   return <main className={ui('pantry-page activity-type')}>
     <InkFilters />
     <ActivityBackLink />
-    <h1 className={ui('pantry-game-title')}>Go, Grow, Glow!</h1>
+    <ActivityTitle>Go, Grow, Glow!</ActivityTitle>
     <div className={ui('pantry-layout')}>
       <div className={ui('pantry-frame')}>
         <section ref={stageRoot} className={ui('pantry-stage')} aria-label="Food matching game">

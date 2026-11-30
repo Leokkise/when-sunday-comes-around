@@ -24,14 +24,12 @@ function Home() {
     <section id="games" className={ui('home-games')} aria-labelledby="games-title">
       <div className={ui('home-games-layout')}>
         <header className={ui('home-games-copy')}>
+          <svg className={ui('home-games-stitching')} aria-hidden="true">
+            <rect width="100%" height="100%" rx="17" />
+          </svg>
           <h1 id="games-title" className={ui('home-games-heading ink-wiggle')}>Pick a game</h1>
-          <p className={ui('home-games-welcome')}>Welcome to When Sunday Comes Around! You can play the games in any order.</p>
-          <dl className={ui('home-games-topics')}>
-            <div><dt>Play with food</dt><dd>Match foods to their trays or make fried rice.</dd></div>
-            <div><dt>Shoot hoops</dt><dd>Aim the basketball and try to score.</dd></div>
-            <div><dt>Get ready for bed</dt><dd>Take a bath, brush your teeth, or pick pajamas.</dd></div>
-          </dl>
-          <p className={ui('home-games-hint')}><strong>Ready to play?</strong> Scroll to find a game. Tap its card to start.</p>
+          <p>Match foods, cook fried rice, shoot hoops, or get ready for bed with a bath, a brush, and cozy pajamas.</p>
+          <p className={ui('home-games-hint')}>Scroll to see all six games. Pick any card to play.</p>
         </header>
         <ul className={ui('home-game-stack')}>
           {games.map(({ name, href, art, hint, paper }, index) =>

@@ -3,11 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { createRoot } from 'react-dom/client'
 import { InkFilters } from './ink-filters'
 import { ActivityEntry } from './activity-loading'
+import { ActivityTitle } from './activity-title'
 import { HairShine, BodyShine } from './character-shine'
 import { bathSprite, bathTools as tools, BathSupplies, ToolArt } from './bath-scene'
 import { restoreWashPhase } from './wash-up-progress'
 import { advanceHairRinse, advanceHairSweep } from './hair-wetting'
 import { addShampooRub, restoreShampooProgress, shampooAreaAt, shampooAreas, shampooMoves, shampooRubsPerArea, type ShampooArea, type ShampooProgress } from './shampoo-progress'
+import notePaper from '../assets/pantry/scene/note-paper.webp'
 
 const dirtSpots = [
   { name: 'leaf in the hair', x: 41, y: 9, kind: 'leaf' },
@@ -129,12 +131,12 @@ const wettingDirections = ['right', 'left', 'right', 'left', 'right'] as const
 const steps: { title: string; hint: string; tool?: Tool; spots: typeof dirtSpots }[] = [
   { title: 'Pick out the leaves', hint: 'Tap each leaf to take it out of the hair.', spots: dirtSpots.filter(spot => spot.kind.startsWith('leaf')) },
   { title: 'Wet the hair', hint: 'Move the shower over the hair from left to right.', tool: 'Shower', spots: hair },
-  { title: 'Shampoo the hair', hint: 'Pick up the shampoo.', tool: 'Shampoo', spots: hair },
+  { title: 'Shampoo the hair', hint: 'Pick up the shampoo and tap the hair.', tool: 'Shampoo', spots: hair },
   { title: 'Rinse and wet', hint: 'Rinse the bubbles out of the hair. Then wet each circle on the body with the shower.', tool: 'Shower', spots: [...hair, ...bodyWetSpots] },
-  { title: 'Soap up', hint: 'Pick up the soap.', tool: 'Soap', spots: soapSpots },
-  { title: 'Scrub off the dirt', hint: 'Pick the sponge. Scrub up and down.', tool: 'Sponge', spots: dirtSpots.filter(spot => !spot.kind.startsWith('leaf')) },
+  { title: 'Soap up', hint: 'Pick up the soap and rub it up and down on the arms.', tool: 'Soap', spots: soapSpots },
+  { title: 'Scrub off the dirt', hint: 'Pick up the sponge and scrub up and down.', tool: 'Sponge', spots: dirtSpots.filter(spot => !spot.kind.startsWith('leaf')) },
   { title: 'Rinse off', hint: 'Use the shower to rinse the arms, chest, knees, and feet.', tool: 'Shower', spots: bodyWetSpots },
-  { title: 'Dry off', hint: 'Pick up the towel.', tool: 'Towel', spots: [...hair, ...bodyWetSpots] },
+  { title: 'Dry off', hint: 'Pick up the towel and touch it to the circle on the hair.', tool: 'Towel', spots: [...hair, ...bodyWetSpots] },
 ]
 
 const checkpointKey = 'when-sunday-comes-around.wash-up.v1'
@@ -508,8 +510,28 @@ function WashUp() {
     setCleaned([])
   }
 
+  const actionHint = finishedBath ? 'All clean and dry!' : shampooing && ready
+    ? done ? 'Now wash off the bubbles.'
+      : pouring ? 'Adding shampoo…'
+      : shampooApplied ? 'Rub each part of the hair.'
+      : 'Tap the hair to add shampoo.'
+    : phase === rinseHairPhase && !hairRinsed ? 'Move the shower over the hair from left to right.'
+    : soaping && ready && !done
+      ? soapArea === 'arms' ? 'Follow the arrows. Rub down, then up on each arm.'
+        : soapArea === 'body' ? `Rub down, then up ${soapChest?.name === 'body' ? 'in the middle of the chest' : soapChest?.name === 'left chest' ? 'on the left side of the chest' : 'on the right side of the chest'}.`
+        : 'Follow the arrows. Rub down, then up on the knees and feet.'
+      : sponging && ready && !done
+        ? ['Scrub up and down on the arms.', 'Scrub up and down on the left side of the chest.', 'Now scrub up and down in the middle.', 'Scrub up and down on the right side of the chest.', 'Scrub up and down from the knees to the feet.'][spongeLane]
+        : holdingTowel
+          ? ['Touch the circle on the hair with the towel.', 'Wipe down, then up on both shoulders.', 'Wipe down, then up on the chest.', 'Wipe down, then up on both thighs.', 'Wipe down, then up on both feet.'][dryGroup]
+          : step?.hint ?? ''
+  const nextAction = actionHint.replace(/^Move the shower\b/, 'Move it')
+  const instruction = !ready && requiredTool && !actionHint.startsWith('Pick ')
+    ? `Pick up the ${requiredTool.toLowerCase()} and ${nextAction.charAt(0).toLowerCase()}${nextAction.slice(1)}`
+    : actionHint
+
   return (
-    <main className={ui("wash-page activity-type")}>
+    <main className={ui("wash-page activity-type relative")}>
       <InkFilters />
       <svg className={ui("ink-filters")} width="0" height="0" aria-hidden="true">
         <filter id="bath-paper-key" colorInterpolationFilters="sRGB">
@@ -518,28 +540,18 @@ function WashUp() {
         </filter>
       </svg>
       <a className={ui("wash-back")} href="/" aria-label="Back to When Sunday Comes Around"><svg className={ui("ink-wiggle")} viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 18c-5 1-14 0-22 0m0 0 8-8m-8 8 8 8" /></svg></a>
+      <ActivityTitle>Wash Up</ActivityTitle>
       <section className={ui("wash-layout")} aria-labelledby="wash-title">
-        <div className={ui(finishedBath ? "wash-panel activity-finish" : "wash-panel")} data-wetting-hair={wettingHair}>
-          {!finishedBath && step && <div className={ui("wash-step-number")}>
+        <div className={ui(finishedBath ? "wash-panel activity-finish" : "wash-panel")}
+          style={{ '--pantry-note-paper': `url(${notePaper})` } as CSSProperties}>
+          {!finishedBath && step && <div className={ui("wash-step-number activity-edge-badge")}>
             <WashStepArtwork tool={step.tool} />
             <span>Step <strong>{phase + 1}</strong> of {steps.length}</span>
           </div>}
-          <h1 id="wash-title" className={ui("ink-wiggle")}>{finishedBath ? 'Bath done!' : step?.title}</h1>
-          <p>{finishedBath ? 'All clean and dry. Nice work!' : shampooing && ready
-            ? done ? 'Nice work! Now wash off the bubbles.'
-              : pouring ? 'Adding shampoo…'
-              : shampooApplied ? 'Rub each part of the hair.'
-              : 'Tap the hair to add shampoo.'
-            : phase === rinseHairPhase && !hairRinsed ? 'Move the shower over the hair from left to right.'
-            : soaping && ready && !done
-              ? soapArea === 'arms' ? 'Follow the arrows. Rub down, then up on each arm.'
-                : soapArea === 'body' ? `Rub down, then up ${soapChest?.name === 'body' ? 'in the middle of the chest' : soapChest?.name === 'left chest' ? 'on the left side of the chest' : 'on the right side of the chest'}.`
-                : 'Follow the arrows. Rub down, then up on the knees and feet.'
-              : sponging && ready && !done
-                ? ['Scrub up and down on the arms.', 'Scrub up and down on the left side of the chest.', 'Now scrub up and down in the middle.', 'Scrub up and down on the right side of the chest.', 'Scrub up and down from the knees to the feet.'][spongeLane]
-                : holdingTowel
-                  ? ['Touch the circle on the hair with the towel.', 'Wipe down, then up on both shoulders.', 'Wipe down, then up on the chest.', 'Wipe down, then up on both thighs.', 'Wipe down, then up on both feet.'][dryGroup]
-                  : step?.hint}</p>
+          <header className={ui("activity-note-heading")}>
+            <h2 id="wash-title" className={ui("ink-wiggle")}>{finishedBath ? 'Bath done!' : step?.title}</h2>
+          </header>
+          <p>{instruction}</p>
           {!finishedBath && step && (!shampooing || (shampooApplied && !pouring)) && <div className={ui("wash-step-progress")}>
             {shampooing ? <div className={ui('wash-shampoo-progress')} role="group" aria-label="Hair coverage">
               {shampooAreas.map((area, index) => <div key={area} className={ui('wash-shampoo-section')}
@@ -556,15 +568,12 @@ function WashUp() {
               <progress aria-label={step.title} value={progress} max={progressMax} />
             </>}
           </div>}
-          {!finishedBath && step && (!shampooing || wrong) && <div className={ui("wash-feedback-slot")} data-done={done}>
-            <p className={ui("wash-feedback activity-feedback")} data-wrong={wrong} role="status">{done ? 'Nice work!' : wrong ? (rubbingShampoo ? 'Use your hands to rub the hair.' : requiredTool ? `Find the ${requiredTool.toLowerCase()}.` : 'Use your hands to pick up the leaves.') : !ready && requiredTool && !step.hint.startsWith('Pick ') ? `Pick up the ${requiredTool.toLowerCase()}.` : !wettingHair && step.spots.length === 1 && selected ? `Use the ${selected.toLowerCase()} on the marked spot.` : ''}</p>
-          </div>}
+          <p className="sr-only" role="status">{!done && wrong ? (rubbingShampoo ? 'Use your hands to rub the hair.' : requiredTool ? `Find the ${requiredTool.toLowerCase()}.` : 'Use your hands to pick up the leaves.') : ''}</p>
 
-          <div className={ui("wash-actions")}>
+          {done && <div className={ui("wash-actions mt-3")}>
             {finishedBath && <a className={ui("cta cta-brush")} href="/brush-teeth/?start=1">Let’s brush our teeth</a>}
-            {done && <button className={ui("cta")} type="button" onClick={() => goTo(finishedBath ? 0 : phase + 1)}>{finishedBath ? 'Play again' : 'Next step'}</button>}
-            {done && !finishedBath && <button className={ui("cta wash-retry")} type="button" onClick={() => goTo(phase)}>Try again</button>}
-          </div>
+            <button className={ui("cta")} type="button" onClick={() => goTo(finishedBath ? 0 : phase + 1)}>{finishedBath ? 'Play again' : 'Next step'}</button>
+          </div>}
         </div>
         <div className={ui("wash-stage")} data-wetting-hair={wettingHair} data-grabbing={grabbing && !finishedBath} onPointerLeave={() => setShampooCursor(undefined)} onLostPointerCapture={event => {
           massageStart.current = null
@@ -766,7 +775,7 @@ function WashUp() {
 }
 
 const bathArtwork = [
-  '/shared/bathroom.webp', bathSprite, '/bath/shampoo-bubble-white.webp', '/bath/shower-droplet.svg',
+  '/shared/bathroom.webp', bathSprite, notePaper, '/bath/shampoo-bubble-white.webp', '/bath/shower-droplet.svg',
   ...new Set(Object.values(washStepArtwork).map(art => art.href)),
 ]
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import { createRoot } from 'react-dom/client'
 import { ActivityEntry } from '../activity-loading'
 import { ActivityBackLink } from '../activity-back-link'
+import { ActivityTitle } from '../activity-title'
 import { InkFilters } from '../ink-filters'
 import { BasketballNet } from './net'
 import { BasketballPlayer, characterArt } from './player'
@@ -287,10 +288,10 @@ function Basketball() {
   } as CSSProperties : undefined}>
     <InkFilters />
     <ActivityBackLink />
-    <h1 className="sr-only">After-School Hoops</h1>
+    <ActivityTitle>After-School Hoops</ActivityTitle>
     <dialog ref={tutorial} className={ui('hoops-panel hoops-tutorial')} aria-labelledby="hoops-tutorial-title"
       onCancel={event => { if (!started) event.preventDefault() }} onClose={() => setStarted(true)}>
-      <h1 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title')}>How to play</h1>
+      <h2 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title')}>How to play</h2>
       <ol className={ui('hoops-tutorial-steps')}>
         {tutorialSteps.map(({ label, art }) => <li key={label} className={ui('hoops-tutorial-step')}>
           {art ? <img src={art} alt="" width="84" height="84" />

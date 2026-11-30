@@ -3,12 +3,14 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } fr
 import { createRoot } from 'react-dom/client'
 import { InkFilters } from './ink-filters'
 import { ActivityEntry } from './activity-loading'
+import { ActivityTitle } from './activity-title'
 import { BedtimeLink } from './bedtime-transition'
 import { bathSprite, brushFinishMouth, CleanBathScene } from './bath-scene'
 import { ToothCoating, ToothpasteFoam, ToothRowShine, frontArt } from './tooth-coating'
 import { TongueMouth } from './tongue-mouth'
 import { restoreToothProgress, sectionForTooth, teethPerRow, toothAt, toothCenters, toothSectionBounds } from './brush-sections'
 import { loadImages } from './image-loading'
+import notePaper from '../assets/pantry/scene/note-paper.webp'
 
 type Point = { x: number; y: number }
 type Tool = 'brush' | 'paste' | 'water'
@@ -35,7 +37,7 @@ const rounds: Record<number, Round | undefined> = {
 }
 const organizerArt = '/brush/brush-organizer-caddy.webp'
 const bathImages = ['/shared/bathroom.webp', bathSprite, brushFinishMouth, '/shared/bath-fixtures.webp', '/shared/bath-supplies.webp']
-const gameImages = [frontArt, '/brush/brush-sink-sage.webp', '/brush/step-toothbrush.webp', '/brush/brush-contact.webp', '/brush/brush-paste-dab.svg', organizerArt, ...Object.values(toolArt)]
+const gameImages = [frontArt, notePaper, '/brush/brush-sink-sage.webp', '/brush/step-toothbrush.webp', '/brush/brush-contact.webp', '/brush/brush-paste-dab.svg', organizerArt, ...Object.values(toolArt)]
 const imagesForRound = (step: number) => step === 9 ? bathImages
   : step === 7 ? [...gameImages, '/brush/tongue-source.webp'] : gameImages
 const saveKey = 'when-sunday.brush-teeth.v2'
@@ -193,7 +195,6 @@ function BrushTeeth() {
   const finished = step === 9
   const toolsDisabled = stepDone || finished || applyingPaste || spitting
   const total = amounts.reduce((sum, amount) => sum + amount, 0)
-  const isLoadedBrush = step === 1 && total === 0
   const timePerTarget = toothRound ? timePerTooth : tongueRoundTime
   const roundUnits = (toothRound ? teethPerRow : 1) * spotUnits
   const areaAmounts = toothRound ? amounts.filter((_, tooth) => sectionForTooth(tooth) === spotIndex) : []
@@ -448,7 +449,7 @@ function BrushTeeth() {
         }
       }}>
       <img src={toolArt[tool]} alt="" draggable={false} />
-      {tool === 'brush' && isLoadedBrush && <span className={ui("brush-bristle-tip")} aria-hidden="true">
+      {tool === 'brush' && round && <span className={ui("brush-bristle-tip")} aria-hidden="true">
         <span className={ui("brush-paste-dab")} />
       </span>}
       <span className={ui("brush-tool-label")}>{guided ? (tool === 'brush' ? 'Tap toothbrush' : 'Tap toothpaste') : tool === 'brush' ? 'Toothbrush' : tool === 'paste' ? 'Toothpaste' : 'Water'}</span>
@@ -458,8 +459,8 @@ function BrushTeeth() {
 
   const title = step === 0 ? 'Add toothpaste' : step === 8 ? 'Spit out the toothpaste' : round?.title
   const hint = step === 0 ? applyingPaste ? 'A little toothpaste goes on the brush.' : held === 'paste' ? 'Now tap the toothbrush.' : 'Tap the toothpaste first. Then tap the toothbrush.'
-    : step === 8 ? spitDone ? 'All done! Great brushing.' : spitting ? 'Spit gently into the sink.' : held === 'water' ? 'Tap the mouth to spit out the toothpaste.' : 'Pick up the glass of water.'
-      : picked || complete || toolFeedback ? round?.hint : 'Tap the toothbrush. Then brush where you see the circle.'
+    : step === 8 ? spitDone ? 'All done! Great brushing.' : spitting ? 'Spit gently into the sink.' : held === 'water' ? 'Tap the mouth to spit out the toothpaste.' : 'Pick up the glass of water, then tap the mouth to spit.'
+      : picked || complete ? round?.hint : 'Tap the toothbrush, then brush where you see the circle.'
   const toolHint = requiredTool === 'paste' ? 'Use the toothpaste first.'
     : requiredTool === 'brush' ? 'Pick up the toothbrush to keep brushing.'
       : 'Pick up the glass of water.'
@@ -493,6 +494,7 @@ function BrushTeeth() {
   return <main className={ui("brush-page brush-activity activity-type")} inert={intro === 'reveal'}>
     <InkFilters />
     <a href="/" className={ui("brush-back")} aria-label="Back to home"><svg className={ui("ink-wiggle")} viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 18c-5 1-14 0-22 0m0 0 8-8m-8 8 8 8" /></svg></a>
+    <ActivityTitle>Brush Up</ActivityTitle>
     <div className={ui("brush-layout")}>
       <div className={ui("brush-scene-frame")}>
         <section ref={stage} className={ui("brush-stage brush-sink-stage")} data-applying-paste={applyingPaste} data-spitting={spitting} aria-busy={applyingPaste || spitting} aria-label="Toothbrushing game" onPointerMove={positionTool} onPointerLeave={hideHeldTool}>
@@ -563,26 +565,33 @@ function BrushTeeth() {
 
         </section>
       </div>
-      <section className={ui("brush-panel brush-simple-panel")} aria-labelledby="brush-title">
-        <div className={ui("brush-step-label")}>
+      <section className={ui("brush-panel brush-simple-panel")} aria-labelledby="brush-title"
+        style={{ '--pantry-note-paper': `url(${notePaper})` } as CSSProperties}>
+        <div className={ui("brush-step-label activity-edge-badge")}>
           <img src={step === 0 ? toolArt.paste : step === 8 ? toolArt.water : '/brush/step-toothbrush.webp'} alt="" />
           <span>Step <strong>{stepNumber}</strong> of {stepOrder.length}</span>
         </div>
-        <h1 id="brush-title" ref={stepTitle} tabIndex={-1} className={ui("ink-wiggle")}>{title}</h1>
+        <header className={ui("activity-note-heading")}>
+          <h2 id="brush-title" ref={stepTitle} tabIndex={-1} className={ui("brush-step-title ink-wiggle")}>{title}</h2>
+        </header>
         <p id="brush-technique" className={ui("brush-hint")} aria-live={step === 0 || step === 8 ? 'polite' : undefined}>{hint}</p>
         {round && <div className={ui("brush-progress")}>
-          {spot && toothRound && <span className={ui("brush-current-spot")} role="status">Area {spotIndex + 1} of {round.spots.length} · {spot.label} · {areaAmounts.filter(amount => amount >= spotUnits).length} of {areaAmounts.length} teeth brushed</span>}
+          {spot && toothRound && <span className={ui("brush-current-spot")} role="status">
+            {spot.label} ({spotIndex + 1}/{round.spots.length}) · {areaAmounts.filter(amount => amount >= spotUnits).length}/{areaAmounts.length} teeth brushed
+          </span>}
           <strong>{Math.floor(brushedPercent)}% brushed</strong>
           <progress aria-label={title} value={brushedPercent} max={100} />
         </div>}
-        <p className={ui("brush-status activity-feedback")} data-wrong={Boolean(toolFeedback) || stageLoad === 'error'} data-done={stepDone} role="status">{stageLoad === 'loading' ? 'Getting the pictures ready…' : stageLoad === 'error' ? 'The pictures didn’t load. Please try again.' : toolFeedback ? toolHint : stepDone ? 'Nice work!' : ''}</p>
+        <p className={stageLoad || (toolFeedback && !toolFeedback.tool) ? ui("brush-status activity-feedback") : "sr-only"}
+          data-wrong={stageLoad === 'error' || Boolean(toolFeedback && !toolFeedback.tool)} role="status">
+          {stageLoad === 'loading' ? 'Getting the pictures ready…' : stageLoad === 'error' ? 'The pictures didn’t load. Please try again.' : toolFeedback ? toolHint : ''}
+        </p>
         <div className={ui("brush-actions")}>
           {stepDone && <>
             <button ref={nextButton} className={ui("cta cta-brush")} disabled={stageLoad === 'loading'}
               onPointerEnter={() => { void loadImages(imagesForRound(spitDone ? 9 : stepOrder[stepNumber])).catch(() => {}) }}
               onFocus={() => { void loadImages(imagesForRound(spitDone ? 9 : stepOrder[stepNumber])).catch(() => {}) }}
               onClick={event => { keyboardAdvance.current = event.detail === 0; void go(spitDone ? 9 : stepOrder[stepNumber]) }}>{spitDone ? 'Finish' : 'Next step'}</button>
-            <button className={ui("cta brush-retry")} onClick={event => { keyboardAdvance.current = event.detail === 0; go(step) }}>Try again</button>
             {step === 2 && <button type="button" className={ui("brush-tip-button")} aria-haspopup="dialog" onClick={() => homeTip.current?.showModal()}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
                 <path d="M12 2.5a6.5 6.5 0 0 0-4.7 11c.8.9 1.5 1.8 1.7 3h6c.2-1.2.9-2.1 1.7-3A6.5 6.5 0 0 0 12 2.5Z" />
@@ -611,8 +620,12 @@ function BrushTeeth() {
     </dialog>
     <dialog ref={homeTip} className={ui("wash-reset-dialog brush-tip-dialog")} aria-labelledby="brush-home-tip-title" aria-describedby="brush-home-tip-body">
       <h2 id="brush-home-tip-title">Brush every side</h2>
-      <p id="brush-home-tip-body">Brush the outside and inside of each tooth. Then brush the bumpy parts you chew with.</p>
-      <form method="dialog" className={ui("wash-actions")}>
+      <ul id="brush-home-tip-body" className={ui("brush-tip-list")} role="list">
+        <li>Outside of your teeth</li>
+        <li>Inside of your teeth</li>
+        <li>Bumpy parts you chew with</li>
+      </ul>
+      <form method="dialog" className="flex justify-center">
         <button className={ui("cta cta-brush")} autoFocus>Got it</button>
       </form>
     </dialog>

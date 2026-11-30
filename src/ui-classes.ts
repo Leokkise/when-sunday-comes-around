@@ -8,9 +8,12 @@ const paperProgressBar = [
   `[&_progress::-moz-progress-bar]:[background:#547b68]`,
 ].join(" ")
 
+const notePaper = `before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rotate-[.55deg] before:rounded-[2px_3px_5px_2px] before:border before:border-[#cdbd96] before:bg-[#f8f0da] before:bg-[image:var(--pantry-note-paper)] before:bg-cover before:bg-center before:shadow-[2px_5px_11px_#594a2c22]`
+
 const utilities: Record<string, string> = {
   "activity-type": `[--game-title-size:clamp(1.625rem,_calc(.625rem_+_2.4vw),_3.25rem)] [--game-body-size:clamp(1rem,_calc(.8rem_+_.55vw),_1.375rem)] [--game-label-size:clamp(.875rem,_calc(.78rem_+_.45vw),_1.25rem)]`,
-  "fried-rice-title": `mx-[70px] grid h-[46px] place-items-center text-[clamp(18px,3.2vw,32px)] leading-tight text-balance`,
+  "activity-title": `pointer-events-none flex min-h-[46px] w-max items-center justify-center rounded-xl border border-[#a08058] bg-[#fff3ce] px-[clamp(13px,1.8vw,25px)] py-1.5 text-center text-[clamp(22px,2.25vw,32px)] leading-none text-balance text-[#5b402e] shadow-[0_2px_0_#89674633] before:absolute before:inset-[3px] before:rounded-lg before:border-2 before:border-dashed before:border-[#a08058]`,
+  "activity-top-title": `absolute left-1/2 top-[var(--activity-title-top,clamp(18px,2.6vw,48px))] max-w-[calc(100%_-_136px)] -translate-x-1/2`,
   "rice-feeding-scene": `group/meal pointer-events-none absolute inset-0 data-[active=true]:pointer-events-auto data-[active=true]:touch-none [--rice-mouth-y:35.15%] [--rice-cutlery-width:clamp(30px,10.5cqw,105px)] data-[phase=empty]:[cursor:var(--fried-rice-grab-cursor)] data-[phase=loaded]:[cursor:var(--fried-rice-grab-cursor)] [&[data-phase=empty]_*]:[cursor:inherit]! [&[data-phase=loaded]_*]:[cursor:inherit]!`,
   "rice-eating-character": `pointer-events-none absolute inset-0 z-10`,
   "rice-eating-frame": `absolute top-[8%] left-1/2 aspect-[460/720] h-[60%] -translate-x-1/2`,
@@ -188,7 +191,8 @@ const utilities: Record<string, string> = {
   "fried-rice-layout": `min-[761px]:[&.pantry-layout]:grid-cols-[minmax(0,min(69%,max(590px,calc((100svh_-_var(--pantry-heading-space)_-_2_*_var(--pantry-gutter))_*_1.5))))_clamp(300px,30vw,430px)]`,
   "fried-rice-guide-stack": `grid w-full min-w-0 max-w-[430px] justify-self-center gap-2`,
   "fried-rice-guide": `[&_.pantry-title]:text-balance [&_p]:max-w-[33ch]`,
-  "fried-rice-note-heading": `grid grid-cols-1 gap-2 border-b border-[#cbb38a] pb-3 [&_.pantry-step]:ml-0 [&_.pantry-step]:bg-[#754029]`,
+  "fried-rice-note-heading": `border-b border-[#cbb38a] pt-1 pb-3 [&_.pantry-step]:bg-[#754029]`,
+  "activity-edge-badge": `absolute top-0 left-1/2 -translate-1/2`,
   "fried-rice-progress": `grid gap-1.5 ${paperProgressBar}`,
   "fried-rice-start-over": `min-h-11 justify-self-start cursor-pointer rounded-md px-2 text-[length:var(--game-label-size)] text-[#65452f] underline decoration-[#b69a77] underline-offset-4 hover:text-[#352418] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
   "fried-rice-retry": `border-t border-dashed border-[#cbb38a] pt-2 text-[length:var(--game-label-size)] text-[#813e30]`,
@@ -221,7 +225,7 @@ const utilities: Record<string, string> = {
     `absolute [inset:0] grid [place-items:center] [color:#873326] [font:bold_clamp(28px,_4vw,_46px)_/_1_sans-serif] pointer-events-none`,
     `motion-safe:[animation:tool-x-shake_.55s_ease-in-out]`,
   ].join(" "),
-  "hoops-page": `relative mx-auto grid h-[calc(var(--hoops-vh,1dvh)_*_100)] w-full max-w-[1920px] place-items-center px-[clamp(12px,calc(var(--hoops-vw,1vw)*2),36px)] [--space:clamp(18px,_calc(var(--hoops-vw,1vw)*2.6),_48px)] text-[#4b382b] data-[zoomed=true]:w-[calc(var(--hoops-vw)*100)] data-[zoomed=true]:[zoom:var(--hoops-zoom)]`,
+  "hoops-page": `relative mx-auto grid h-[calc(var(--hoops-vh,1dvh)_*_100)] w-full max-w-[1920px] place-items-center px-[clamp(12px,calc(var(--hoops-vw,1vw)*2),36px)] [--space:clamp(18px,_calc(var(--hoops-vw,1vw)*2.6),_48px)] [--activity-title-top:var(--space)] text-[#4b382b] data-[zoomed=true]:w-[calc(var(--hoops-vw)*100)] data-[zoomed=true]:[zoom:var(--hoops-zoom)]`,
   "hoops-back": `left-[clamp(18px,calc(var(--hoops-vw,1vw)*2.6),48px)]! top-[clamp(18px,calc(var(--hoops-vw,1vw)*2.6),48px)]! [--card:#fffdfa] [--shade:#d8d2c2] [--ink:#4a4947] text-[#4b382b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4a4947]`,
   "hoops-challenge": `relative w-full max-w-[calc((var(--hoops-vh,1dvh)*100_-_var(--space)_*_2_-_68px)_*_61_/_30)]`,
   "hoops-panel": `box-border w-[min(520px,calc(100%-24px))] rounded-[24px_20px_25px_19px] border-0 bg-[#faf3e5] p-6 text-[#3f2c20] shadow-[0_16px_48px_#3d302d55] sm:p-8`,
@@ -263,7 +267,7 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "brush-activity": [
     `[max-width:1920px] [padding-inline:var(--brush-space)]`,
-    `[&_.brush-layout]:[--brush-column-gap:clamp(16px,_2vw,_32px)] [&_.brush-layout]:[grid-template-columns:minmax(0,_min(74%,_calc(100%_-_250px_-_var(--brush-column-gap)),_calc((100dvh_-_62px_-_var(--brush-space)_*_2)_*_1.35)))_minmax(250px,_430px)] [&_.brush-layout]:[grid-template-rows:minmax(0,_1fr)_auto] [&_.brush-layout]:[grid-template-areas:'scene_instructions'_'scene_footer'] [&_.brush-layout]:justify-center [&_.brush-layout]:[gap:12px_var(--brush-column-gap)]`,
+    `[&_.brush-layout]:[--brush-column-gap:clamp(16px,_2vw,_32px)] [&_.brush-layout]:[grid-template-columns:minmax(0,_min(74%,_calc(100%_-_250px_-_var(--brush-column-gap)),_calc((100dvh_-_var(--brush-heading-space)_-_var(--brush-space)_*_2)_*_1.35)))_minmax(250px,_430px)] [&_.brush-layout]:[grid-template-rows:minmax(0,_1fr)_auto] [&_.brush-layout]:[grid-template-areas:'scene_instructions'_'scene_footer'] [&_.brush-layout]:justify-center [&_.brush-layout]:[gap:12px_var(--brush-column-gap)]`,
     `[&_.brush-reset]:[min-height:48px] [&_.brush-reset]:[padding:6px_10px] [&_.brush-reset]:[border-radius:12px] [&_.brush-reset]:[border:1px_solid_var(--shade)] [&_.brush-reset]:[text-decoration:underline] [&_.brush-reset]:[text-underline-offset:4px] [&_.brush-reset]:font-bold [&_.brush-reset]:[background:#fff] [&_.brush-reset]:[color:var(--ink)]`,
     `[&_.brush-reset:is(:hover,_:focus-visible)]:[background:#e9f0e4] [&_.brush-reset:is(:hover,_:focus-visible)]:[border-color:#819177] [&_.brush-reset:is(:hover,_:focus-visible)]:[color:var(--ink)]`,
     `[@media(max-width:760px)]:[&_.brush-layout]:[grid-template-columns:minmax(0,_1fr)] [@media(max-width:760px)]:[&_.brush-layout]:[grid-template-rows:auto_minmax(0,_1fr)_auto] [@media(max-width:760px)]:[&_.brush-layout]:[grid-template-areas:'instructions'_'scene'_'footer'] [@media(max-width:760px)]:[&_.brush-layout]:[gap:8px]`,
@@ -310,9 +314,7 @@ const utilities: Record<string, string> = {
   "brush-counter-water": [
     `[left:75.5%] [width:calc(var(--brush-water-width)_/_.92)] [aspect-ratio:640_/_700] [&.brush-counter-tool]:h-auto [&.brush-counter-tool]:p-0 [&.brush-counter-tool]:[bottom:25%]`,
   ].join(" "),
-  "brush-current-spot": [
-    `[color:#385e50] [font-size:var(--game-label-size)]`,
-  ].join(" "),
+  "brush-current-spot": `text-[#285b41] leading-snug text-nowrap`,
   "brush-food-piece": [
     `motion-safe:[transition:opacity_.28s_ease-out]`,
   ].join(" "),
@@ -350,11 +352,10 @@ const utilities: Record<string, string> = {
     `[z-index:2] [clip-path:inset(34%_0_0)]`,
   ].join(" "),
   "brush-page": [
-    `[--brush-brown:#74563d] [max-width:1360px] [margin:auto] [padding:calc(var(--brush-space)_+_62px)_clamp(20px,_4vw,_48px)_var(--brush-space)] [--brush-space:clamp(18px,_2.6vw,_48px)] [height:100dvh] [min-height:0] box-border overflow-x-hidden overflow-y-auto`,
-    `[@media(max-width:760px)]:[padding:80px_20px_18px]`,
+    `[--brush-brown:#74563d] [--brush-heading-space:74px] [max-width:1360px] [margin:auto] [padding:calc(var(--brush-space)_+_var(--brush-heading-space))_clamp(20px,_4vw,_48px)_var(--brush-space)] [--brush-space:clamp(18px,_2.6vw,_48px)] [height:100dvh] [min-height:0] box-border overflow-x-hidden overflow-y-auto`,
+    `[@media(max-width:760px)]:[padding:calc(var(--brush-space)_+_var(--brush-heading-space))_20px_18px]`,
   ].join(" "),
   "brush-panel": [
-    `[&_h1]:[text-wrap:wrap]`,
     `[@media(max-width:760px)]:[grid-row:auto]`,
     `[min-height:0]`,
   ].join(" "),
@@ -388,11 +389,8 @@ const utilities: Record<string, string> = {
     `[@media(max-width:760px)]:[margin:6px_auto] [@media(max-width:760px)]:[max-height:calc((100dvh_-_160px)_*_.45_-_110px)] [@media(max-width:760px)]:w-auto`,
   ].join(" "),
   "brush-progress": [
-    `grid [gap:8px] [font-size:19px] [font-variant-numeric:tabular-nums]`,
-    `[&_progress]:[appearance:none] [&_progress]:w-full [&_progress]:[height:13px] [&_progress]:[border:1px_solid_#a69d86] [&_progress]:[border-radius:999px] [&_progress]:overflow-hidden [&_progress]:[background:#e7dfcb] [&_progress]:[accent-color:#547b68]`,
-    `[&_progress::-webkit-progress-bar]:[background:#e7dfcb]`,
-    `[&_progress::-webkit-progress-value]:[background:#547b68]`,
-    `[&_progress::-moz-progress-bar]:[background:#547b68]`,
+    `mt-4 grid gap-1.5 border-t-2 border-dashed border-[#a88051] pt-2.5 text-[length:var(--game-label-size)] tabular-nums max-[760px]:mt-2 max-[760px]:gap-1`,
+    paperProgressBar,
   ].join(" "),
   "brush-reset": [
     `[grid-column:2] [justify-self:start] [color:#654630] [font-size:var(--game-label-size)] [text-decoration:underline] [text-underline-offset:4px] [padding:10px_0] [border:0] [border-radius:10px]`,
@@ -401,23 +399,15 @@ const utilities: Record<string, string> = {
     `[@media(max-width:760px)]:[grid-column:1]`,
   ].join(" "),
   "brush-scene-frame": [
-    `[grid-area:scene] [align-self:stretch] [min-height:0] grid [place-items:center] [container-type:size]`,
+    `[grid-area:scene] [align-self:stretch] [min-height:0] grid [place-items:start_center] [container-type:size]`,
   ].join(" "),
   "brush-simple-panel": [
-    `[grid-area:instructions] [align-self:center]`,
-    `[&_h1]:[font-size:var(--game-title-size)]`,
-    `[&_.brush-step-label]:flex [&_.brush-step-label]:items-center [&_.brush-step-label]:[gap:9px] [&_.brush-step-label]:[margin-bottom:8px] [&_.brush-step-label]:[font-size:var(--game-label-size)] [&_.brush-step-label]:[line-height:1.2]`,
-    `[&_.brush-hint]:[max-width:33ch] [&_.brush-hint]:[font-size:var(--game-body-size)] [&_.brush-hint]:[line-height:1.4] [&_.brush-hint]:[margin:14px_0_21px]`,
-    `[&_.brush-progress]:[gap:6px] [&_.brush-progress]:[margin-block:16px] [&_.brush-progress]:[font-size:var(--game-body-size)]`,
-    `[&_.brush-status]:[min-height:0] [&_.brush-status]:[margin:0_0_9px] [&_.brush-status]:[font-size:var(--game-label-size)]`,
-    `[&_.brush-status[data-done='true']]:[color:var(--ink)]`,
-    `[&_.brush-status:empty]:[margin:0]`,
-    `[&_.cta.brush-retry]:[background:var(--card)] [&_.cta.brush-retry]:[color:var(--ink)] [&_.cta.brush-retry]:[border-color:var(--ink)]`,
-    `[&_.cta.brush-retry:hover]:[background:var(--shade)]`,
-    `[@media(max-width:760px)]:[&_.brush-step-label]:[margin-bottom:4px]`,
-    `[@media(max-width:760px)]:[&_.brush-hint]:[margin-block:4px]`,
-    `[@media(max-width:760px)]:[&_.brush-progress]:[gap:3px] [@media(max-width:760px)]:[&_.brush-progress]:[margin-block:6px]`,
+    `relative isolate p-[clamp(16px,2.1vw,28px)] [grid-area:instructions] self-center max-[760px]:mt-2.5`,
+    notePaper,
+    `[&_.brush-hint]:max-w-[33ch] [&_.brush-hint]:text-[length:var(--game-body-size)] [&_.brush-hint]:leading-snug [&_.brush-hint]:mt-3 max-[760px]:[&_.brush-hint]:mt-2`,
+    `[&_.brush-actions:not(:empty)]:mt-3`,
   ].join(" "),
+  "brush-step-title": `text-[clamp(28px,2.2vw,40px)] leading-[1.08] text-wrap`,
   "brush-sink-stage": [
     `[width:min(100cqw,_150cqh)] [aspect-ratio:3_/_2] [border-radius:24px] [background:#e2e8dc_url('/brush/brush-sink-sage.webp')_center_/_100%_100%_no-repeat] overflow-hidden`,
     `[anchor-name:--brush-game-edge] [--brush-water-width:16%]`,
@@ -447,11 +437,10 @@ const utilities: Record<string, string> = {
   "dress-back": `[&:focus-visible]:outline-[#603b24] [@media(max-height:520px)_and_(min-width:761px)]:absolute [@media(max-height:520px)_and_(min-width:761px)]:left-[var(--dress-space)] [@media(max-height:520px)_and_(min-width:761px)]:top-[var(--dress-space)] [@media(max-height:520px)_and_(min-width:761px)]:z-20`,
   "home-games": `relative isolate min-h-svh px-[clamp(24px,7vw,118px)] py-[clamp(40px,10svh,100px)] text-[#493126] before:pointer-events-none before:fixed before:inset-0 before:-z-10 before:bg-[#faeee2] before:[background-image:repeating-linear-gradient(0deg,#ae765524_0_29px,transparent_29px_58px),repeating-linear-gradient(90deg,#ae765524_0_29px,transparent_29px_58px)]`,
   "home-games-layout": `mx-auto grid max-w-[1312px] items-start gap-x-[clamp(28px,5vw,80px)] gap-y-8 md:grid-cols-2`,
-  "home-games-copy": `relative isolate grid gap-[clamp(10px,1.3vw,18px)] rounded-[24px_21px_26px_21px] bg-[#fffdf8] p-[clamp(25px,3vw,46px)] shadow-[inset_0_0_0_12px_#875e47,3px_5px_12px_#7445362e] before:pointer-events-none before:absolute before:inset-[4px] before:rounded-[18px] before:border-[3px] before:border-dashed before:border-[#fffdf8] md:[@media(min-height:740px)]:sticky md:[@media(min-height:740px)]:top-[9svh] [&_p]:text-[clamp(1.05rem,1.65vw,1.4rem)] [&_p]:leading-snug`,
+  "home-games-copy": `relative isolate grid gap-[clamp(12px,1.5vw,22px)] rounded-[26px_23px_27px_25px] bg-[#fffaf0] p-[clamp(27px,3.5vw,52px)] shadow-[2px_4px_10px_#74453618] md:[@media(min-height:740px)]:sticky md:[@media(min-height:740px)]:top-[9svh] [&_p]:max-w-[40ch] [&_p]:text-[clamp(1.05rem,1.65vw,1.4rem)] [&_p]:leading-snug`,
+  "home-games-stitching": `pointer-events-none absolute top-2.5 left-2.5 h-[calc(100%_-_20px)] w-[calc(100%_-_20px)] overflow-visible fill-none stroke-[#875e47] stroke-[5] [stroke-dasharray:23_15] [stroke-linecap:round]`,
   "home-games-heading": `mb-1 text-balance text-[clamp(2.65rem,5.35vw,4.75rem)] leading-[.97] tracking-[-.035em]`,
-  "home-games-welcome": `max-w-[42ch] text-[clamp(1.05rem,1.65vw,1.4rem)] leading-snug`,
-  "home-games-topics": `divide-y divide-[#dfc4a8] border-y border-[#dfc4a8] text-[clamp(1rem,1.4vw,1.2rem)] leading-snug [&>div]:grid [&>div]:gap-1 [&>div]:py-[clamp(8px,1vw,13px)] lg:[&>div]:grid-cols-[minmax(8rem,12ch)_1fr] lg:[&>div]:gap-4 [&_dt]:text-[#6b4533] [&_dt]:[font-size:1.13em] [&_dd]:m-0`,
-  "home-games-hint": `rounded-xl bg-[#faedd5] px-3 py-2.5 text-[#61412f] [&_strong]:block [&_strong]:[font-size:1.1em]`,
+  "home-games-hint": `border-t border-[#dfc4a8] pt-3 text-[#6b4938]`,
   "home-game-stack": `isolate grid w-full max-w-[610px] min-w-0 justify-self-center gap-[clamp(14px,2.4svh,24px)] md:[@media(min-height:650px)]:after:h-[24svh] md:[@media(min-height:650px)]:after:content-['']`,
   "home-game-card": `relative list-none rounded-[22px_18px_24px_18px] bg-[var(--game-paper)] shadow-[3px_5px_13px_#533a2930] md:[@media(min-height:650px)]:sticky md:[@media(min-height:650px)]:top-[calc(8svh_+_var(--game-stack-offset))] focus-within:z-10`,
   "home-game-link": `relative grid overflow-hidden rounded-[inherit] bg-[#875e47] p-3 text-inherit after:pointer-events-none after:absolute after:inset-[4px] after:rounded-[16px_13px_18px_13px] after:border-[3px] after:border-dashed after:border-[#fffdf8] hover:[&_span]:bg-[#704b36] hover:[&_span]:text-[#fff8eb] focus-visible:outline-offset-2`,
@@ -535,20 +524,14 @@ const utilities: Record<string, string> = {
     `[min-height:32px] [margin:12px_0] [color:#873326] [font-size:18px]`,
     `[&:empty]:[min-height:0] [&:empty]:[margin:0]`,
   ].join(" "),
-  "brush-step-label": [
-    `[color:#654630] [font-size:18px] [margin-bottom:18px]`,
-    `[&_strong]:[font-size:1.22em]`,
-    `[&_img]:[width:28px] [&_img]:[height:32px] [&_img]:object-contain`,
-    `[@media(max-width:760px)]:[&_img]:[width:20px] [@media(max-width:760px)]:[&_img]:[height:23px]`,
-  ].join(" "),
+  "brush-step-label": `flex items-center gap-2 whitespace-nowrap rounded-full border border-[#82916d] bg-[#d4dfc5] pl-1 pr-3 py-1 text-[clamp(13px,1.1vw,16px)] leading-tight text-[#35422e] [&_img]:size-[28px] [&_img]:rounded-full [&_img]:bg-[#fffaf0] [&_img]:object-contain [&_img]:p-0.5`,
   "brush-tip-button": [
     `grid justify-items-center content-center [gap:2px] [min-height:48px] [min-width:64px] [padding:4px_8px] [border-radius:12px] [font-size:16px] [line-height:1.15] [color:var(--ink)]`,
     `[&_svg]:[width:22px] [&_svg]:[height:22px]`,
     `[&:is(:hover,_:focus-visible)]:[background:#e9f0e4] [&:is(:hover,_:focus-visible)]:[color:#405338]`,
   ].join(" "),
-  "brush-tip-dialog": [
-    `[&.wash-reset-dialog]:[width:min(460px,_calc(100%_-_32px))] [&.wash-reset-dialog_p]:[line-height:1.4]`,
-  ].join(" "),
+  "brush-tip-dialog": `[&.wash-reset-dialog]:[width:min(460px,_calc(100%_-_32px))]`,
+  "brush-tip-list": `my-4 list-inside list-disc divide-y divide-[#c7d4bf] rounded-xl bg-[#edf2e7] px-3 text-[length:var(--game-body-size)] leading-snug text-[#304429] [&_li]:py-2 [&_li::marker]:text-[#5a7050]`,
   "brush-tool-label": [
     `absolute [z-index:3] [top:calc(100%_+_4px)] [padding:1px_7px] [border-radius:5px] [background:var(--card)] [opacity:0] pointer-events-none whitespace-nowrap`,
   ].join(" "),
@@ -577,8 +560,9 @@ const utilities: Record<string, string> = {
     `[@media(max-width:760px)]:[height:var(--stage-height)] [@media(max-width:760px)]:[grid-template-columns:1fr] [@media(max-width:760px)]:[grid-template-rows:auto_minmax(0,_1fr)] [@media(max-width:760px)]:[gap:20px] [@media(max-width:760px)]:[min-height:0] [@media(max-width:760px)]:[max-width:440px]`,
   ].join(" "),
   "brush-zone": [
-    `absolute [translate:-50%_-50%] touch-none rounded-lg [&_svg]:block [&_svg]:w-full [&_svg]:h-full [&_svg]:overflow-visible [&_svg]:pointer-events-none`,
+    `absolute [translate:-50%_-50%] touch-none focus-visible:outline-hidden [&_svg]:block [&_svg]:w-full [&_svg]:h-full [&_svg]:overflow-visible [&_svg]:pointer-events-none`,
     `[&_svg]:[fill:#fff6d94d] [&_svg]:[stroke:#74563d] [&_svg]:[stroke-width:2] [&_svg]:[stroke-linecap:round]`,
+    `focus-visible:[&_svg]:[stroke:#30271f] focus-visible:[&_svg]:[stroke-width:3]`,
     `[&_svg>*]:[stroke-dasharray:.037_.0255] motion-safe:[&_svg>*]:[animation:guide-dashes_.8s_linear_infinite]`,
     `[&:disabled]:[opacity:1]`,
   ].join(" "),
@@ -665,13 +649,6 @@ const utilities: Record<string, string> = {
   "wash-decoration": [
     `pointer-events-none`,
   ].join(" "),
-  "wash-feedback": [
-    `[&_strong]:block [&_strong]:[font-size:1.2em]`,
-  ].join(" "),
-  "wash-feedback-slot": [
-    `[min-height:calc(2.8em_+_22px)] [margin-block:14px_9px] [font-size:19px]`,
-    `[@media(max-width:760px)]:[margin-block:4px] [@media(max-width:760px)]:[font-size:16px]`,
-  ].join(" "),
   "wash-hair-detail": [
     `absolute [left:-6%] [top:-28%] [width:112%] [height:115%] overflow-visible`,
     `motion-safe:[transition:opacity_.45s_ease-out]`,
@@ -703,17 +680,15 @@ const utilities: Record<string, string> = {
     `[&_.wash-stage:has(.wash-spray)_button]:[cursor:inherit]`,
   ].join(" "),
   "wash-panel": [
-    `[grid-area:1_/_2] [align-self:center]`,
-    `[&_h1]:[font-size:var(--game-title-size)]`,
+    `relative isolate p-[clamp(16px,2.1vw,28px)] [grid-area:1_/_2] [align-self:center]`,
+    notePaper,
+    `[&_h2]:text-[clamp(28px,2.2vw,40px)] [&_h2]:leading-[1.08] [&_h2]:tracking-[-.035em] [@media(max-width:760px)]:mt-2.5`,
     `[&_p]:[margin:14px_0_21px] [&_p]:[max-width:33ch] [&_p]:[font-size:var(--game-body-size)] [&_p]:[line-height:1.4]`,
-    `[&_.wash-feedback]:[width:fit-content] [&_.wash-feedback]:[margin:0] [&_.wash-feedback]:[font-size:inherit]`,
-    `[&[data-wetting-hair="true"]_.wash-feedback-slot]:[margin-block:8px_16px]`,
-    `[&_.wash-feedback-slot[data-done="true"]]:[min-height:0] [&_.wash-feedback-slot[data-done="true"]]:[margin-bottom:8px]`,
     `[&_.wash-actions_.cta]:font-bold`,
     `[@media(max-width:760px)]:[grid-area:auto]`,
     `[@media(max-width:760px)]:[&_p]:[margin-block:4px]`,
-    `[@media(max-width:760px)]:[&_.wash-feedback]:[margin:0] [@media(max-width:760px)]:[&_.wash-feedback]:[font-size:inherit]`,
   ].join(" "),
+  "activity-note-heading": `border-b border-[#a88051] pt-1 pb-3`,
   "wash-progress-row": [
     `flex [align-items:baseline] flex-wrap justify-between [gap:4px_16px]`,
   ].join(" "),
@@ -829,16 +804,9 @@ const utilities: Record<string, string> = {
   "wash-stage-controls": [
     `absolute [z-index:3] [inset:auto_12px_12px] flex items-center pointer-events-none`,
   ].join(" "),
-  "wash-step-number": [
-    `flex items-center [gap:9px] [margin-bottom:8px] [color:#654630] [font-size:var(--game-label-size)] [line-height:1.2]`,
-    `[&_strong]:[font-size:1.22em]`,
-    `[&_svg]:[width:32px] [&_svg]:[height:32px] [&_svg]:shrink-0`,
-    `[@media(max-width:760px)]:[margin-bottom:4px]`,
-    `[@media(max-width:760px)]:[&_svg]:[width:23px] [@media(max-width:760px)]:[&_svg]:[height:23px]`,
-  ].join(" "),
+  "wash-step-number": `flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#4a4947] px-2.5 py-1 text-[clamp(13px,1.1vw,16px)] leading-tight text-[#fff8ec] [&_svg]:size-[18px] [&_svg]:shrink-0`,
   "wash-step-progress": [
-    `[@media(max-width:760px)]:[margin-block:6px] [@media(max-width:760px)]:[gap:3px]`,
-    `grid [gap:6px] [margin-block:16px] [font-size:var(--game-label-size)]`,
+    `mt-4 grid gap-1.5 border-t-2 border-dashed border-[#a88051] pt-2.5 text-[length:var(--game-label-size)] max-[760px]:mt-2 max-[760px]:gap-1`,
     `[&_strong]:[font-size:var(--game-body-size)]`,
     paperProgressBar,
   ].join(" "),
@@ -873,8 +841,7 @@ const utilities: Record<string, string> = {
     `motion-safe:[&[data-soap-guide]_path]:[animation:wash-arm-arrow_1.6s_ease-in-out_infinite]`,
     `[border:2px_dashed_#74563d] [border-radius:50%] [background:#fff6d955]`,
   ].join(" "),
-  "pantry-page": `relative mx-auto grid min-h-svh max-w-[1920px] content-start px-[var(--pantry-gutter)] pt-[calc(var(--pantry-gutter)_+_var(--pantry-heading-space))] pb-[var(--pantry-gutter)] [--pantry-gutter:clamp(18px,2.6vw,48px)] [--pantry-heading-space:clamp(54px,4vw,77px)] font-[Schoolbell,cursive] text-[var(--ink)] [--ink:#4a4947] [--card:#fffdfa] [--shade:#d8d2c2]`,
-  "pantry-game-title": `pointer-events-none absolute inset-x-0 top-[var(--pantry-gutter)] text-center text-[clamp(22px,2.2vw,32px)] leading-[46px] text-[#4b382b]`,
+  "pantry-page": `relative mx-auto grid min-h-svh max-w-[1920px] content-start px-[var(--pantry-gutter)] pt-[calc(var(--pantry-gutter)_+_var(--pantry-heading-space))] pb-[var(--pantry-gutter)] [--pantry-gutter:clamp(18px,2.6vw,48px)] [--pantry-heading-space:clamp(54px,4vw,77px)] max-[460px]:[--pantry-heading-space:66px] font-[Schoolbell,cursive] text-[var(--ink)] [--ink:#4a4947] [--card:#fffdfa] [--shade:#d8d2c2]`,
   "pantry-layout": [
     `mx-auto grid w-full max-w-[1480px] items-center justify-center [--pantry-gap:clamp(20px,2vw,32px)] gap-[var(--pantry-gap)]`,
     `min-[761px]:grid-cols-[minmax(0,min(69%,calc(100%_-_300px_-_var(--pantry-gap)),max(590px,calc((100svh_-_var(--pantry-heading-space)_-_2_*_var(--pantry-gutter))_*_1.5))))_minmax(300px,1fr)]`,
@@ -937,12 +904,12 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "pantry-panel": [
     `relative isolate grid w-full min-w-0 max-w-[430px] justify-self-center gap-3.5 p-[clamp(16px,2.1vw,28px)] text-[#3f3026] [font-size:var(--game-body-size)] leading-[1.38]`,
-    `before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rotate-[.55deg] before:rounded-[2px_3px_5px_2px] before:border before:border-[#cdbd96] before:bg-[#f8f0da] before:bg-[image:var(--pantry-note-paper)] before:bg-cover before:bg-center before:shadow-[2px_5px_11px_#594a2c22]`,
+    notePaper,
   ].join(" "),
-  "pantry-note-heading": `grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-b border-[#cbb38a] pb-3`,
+  "pantry-note-heading": `grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 border-b border-[#a88051] pb-3`,
   "pantry-step": `ml-auto w-fit rounded-full bg-[#ad4d47] px-2.5 py-1 text-[clamp(13px,1.1vw,16px)] leading-tight whitespace-nowrap text-[#fff8ec]`,
   "pantry-title": `text-[clamp(28px,2.2vw,40px)] leading-[1.08]`,
-  "pantry-instruction": `grid gap-1 border-t border-dashed border-[#cbb38a] pt-2.5 [font-size:var(--game-label-size)] text-[#665443]`,
+  "pantry-instruction": `grid gap-1 border-t-2 border-dashed border-[#a88051] pt-2.5 [font-size:var(--game-label-size)] text-[#665443]`,
   "pantry-feedback": `grid max-w-[34ch] justify-items-start gap-1.5`,
   "pantry-actions": `flex flex-wrap items-center gap-2.5`,
   "pantry-continue": [

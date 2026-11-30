@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ActivityBackLink } from '../activity-back-link'
+import { ActivityTitle } from '../activity-title'
 import { ActivityEntry } from '../activity-loading'
 import { loadImages } from '../image-loading'
 import { InkFilters } from '../ink-filters'
@@ -576,7 +577,7 @@ function FriedRice({ checkpoint, onProgress }: {
   }}>
     <InkFilters />
     <ActivityBackLink />
-    <h1 className={ui('pantry-game-title fried-rice-title')}>Egg &amp; Carrot Fried Rice</h1>
+    <ActivityTitle>Egg &amp; Carrot Fried Rice</ActivityTitle>
     <div className={ui('pantry-layout fried-rice-layout')}>
       <div className={ui('pantry-frame')}>
         <section ref={kitchen} aria-label="Kitchen" className={ui('fried-rice-stage')}
@@ -805,7 +806,7 @@ function FriedRice({ checkpoint, onProgress }: {
         <aside aria-label="Cooking guide" className={ui('pantry-panel fried-rice-guide')} style={guideStyle}>
           <div aria-live="polite" className="grid gap-3.5">
             <header className={ui('fried-rice-note-heading')}>
-              <p className={ui('pantry-step')}>{complete ? 'Meal enjoyed' : `Step ${stepIndex + 1} of ${recipe.length}`}</p>
+              <p className={ui('pantry-step activity-edge-badge')}>{complete ? 'Meal enjoyed' : `Step ${stepIndex + 1} of ${recipe.length}`}</p>
               <h2 className={ui('pantry-title ink-wiggle')}>
                 {complete ? 'Yum! All finished!' : step.title}
               </h2>

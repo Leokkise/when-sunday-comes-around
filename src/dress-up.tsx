@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ActivityEntry } from './activity-loading'
+import { ActivityTitle } from './activity-title'
 import { SmilingCharacterArt, bathSprite, brushFinishMouth } from './bath-scene'
 import { bedtimeChoices, bedtimeOutfits, GarmentArt, garmentAsset, garmentName, garments, type BedtimeOutfit, type Garment } from './bedtime-outfits'
 import { categoryPreviews, wardrobePreviews } from './wardrobe-previews'
@@ -123,7 +124,7 @@ function DressUp() {
     </a>
     <div className={ui('dress-layout')}>
       <header className={ui('dress-header')}>
-        <h1 className={ui('ink-wiggle [font-size:clamp(2rem,calc(1.4rem_+_2.5vw),3.375rem)]')}>Bedtime!</h1>
+        <ActivityTitle className="relative mx-auto max-w-full">Bedtime!</ActivityTitle>
         <p className={finished ? 'mt-2 [font-size:var(--game-body-size)] leading-snug' : 'sr-only'} role="status">
           {finished ? 'Snug and ready for bed. Good night!' : currentSet
             ? `${currentSet.name} pajamas picked!` : worn.length > 0 && `Your mix: ${worn.join(', ')}.`}

@@ -261,6 +261,11 @@
   100% { opacity: 0; }
 }
 
+@keyframes hoops-turn-device {
+  0%, 20%, 100% { rotate: 0deg; }
+  45%, 80% { rotate: 90deg; }
+}
+
 @keyframes hoops-leaf-drift {
     0% { opacity: 0; transform: translate(0, 0) rotate(-30deg); }
     12% { opacity: .8; }

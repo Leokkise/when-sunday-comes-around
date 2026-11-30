@@ -299,6 +299,16 @@ function Basketball() {
           <p className={ui('hoops-panel-copy')}>{label}</p>
         </li>)}
       </ol>
+      <p className={ui('hoops-rotation-tip')}>
+        <svg aria-hidden="true" viewBox="0 0 48 48" className="size-10 shrink-0 sm:size-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M26 5a18 18 0 0 1 16 15m-6-3 6 4 3-6" />
+          <g className={ui('hoops-rotation-device')}>
+            <rect x="16" y="10" width="16" height="28" rx="3" fill="#fff9ea" />
+            <path d="M22 34h4" />
+          </g>
+        </svg>
+        <span><strong>Turn your device sideways</strong> for a bigger court.</span>
+      </p>
       <form method="dialog" className={ui('hoops-panel-actions')}>
         <button type="submit" className={ui('cta')}>Let’s play</button>
       </form>

@@ -566,7 +566,7 @@ function FriedRice({ checkpoint, onProgress }: {
       </span>
   }
 
-  return <main className={ui('activity-type pantry-page activity-title-layout max-[760px]:grid-cols-1')} ref={page} onKeyDown={event => {
+  return <main className={ui('activity-type pantry-page activity-title-layout fried-rice-compact-phone max-[760px]:grid-cols-1')} ref={page} onKeyDown={event => {
     if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
     if (event.key !== 'Escape' || chopTimer.current !== undefined || pourTimer.current !== undefined || (!held && !knifeReady) || supplyArt === 'loading') return
     event.preventDefault()

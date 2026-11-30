@@ -36,10 +36,11 @@ function playCue(name: keyof typeof sounds, volume = .42) {
 const openingArt = [courtArt, hoopArt, ballArt, characterArt[0]]
 const [, idleBallX, idleBallY] = heldBallKeyframes[0]
 const basketGoal = 10
+const touchPullThreshold = 10
 const frontRim = hoopPoint(660, 390)
 const tutorialSteps = [
   { label: 'Aim above the hoop.', art: hoopArt },
-  { label: 'Tap or click to shoot.', art: null },
+  { label: 'Click to shoot.', touchLabel: 'Drag down to aim. Release to shoot.', art: null },
   { label: 'Make 10 baskets. Keep trying!', art: ballArt },
 ]
 const leaves = Array.from({ length: 7 }, (_, index) => {
@@ -76,6 +77,7 @@ function Basketball() {
   const [madeBasket, setMadeBasket] = useState(false)
   const [dribbleTime, setDribbleTime] = useState<number | null>(null)
   const ballPointer = useRef<number | null>(null)
+  const touchPull = useRef<{ pointerId: number; start: Point } | null>(null)
   const busy = useRef(false)
   const frameId = useRef(0)
   const court = useRef<HTMLButtonElement>(null)
@@ -116,6 +118,15 @@ function Basketball() {
     const bounds = event.currentTarget.getBoundingClientRect()
     return aimFromPointer((event.clientX - bounds.left) / bounds.width * courtSize.width,
       (event.clientY - bounds.top) / bounds.height * courtSize.height)
+  }
+
+  function pullAim(event: PointerEvent<HTMLButtonElement>, start: Point) {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const startingX = rim.right + (playerX - rim.right) * .22
+    return aimFromPointer(
+      startingX - (event.clientX - start.x) / bounds.width * courtSize.width,
+      rim.y + 120 - (event.clientY - start.y) / bounds.height * courtSize.height,
+    )
   }
 
   function dribble() {
@@ -293,10 +304,12 @@ function Basketball() {
       onCancel={event => { if (!started) event.preventDefault() }} onClose={() => setStarted(true)}>
       <h2 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title')}>How to play</h2>
       <ol className={ui('hoops-tutorial-steps')}>
-        {tutorialSteps.map(({ label, art }) => <li key={label} className={ui('hoops-tutorial-step')}>
+        {tutorialSteps.map(({ label, touchLabel, art }) => <li key={label} className={ui('hoops-tutorial-step')}>
           {art ? <img src={art} alt="" width="84" height="84" />
             : <span className={ui('hoops-tutorial-player')}><BasketballPlayer walking={false} frame={2} started={false} /></span>}
-          <p className={ui('hoops-panel-copy')}>{label}</p>
+          <p className={ui('hoops-panel-copy')}>
+            {touchLabel ? <><span className={ui('hoops-mouse-copy')}>{label}</span><span className={ui('hoops-touch-copy')}>{touchLabel}</span></> : label}
+          </p>
         </li>)}
       </ol>
       <p className={ui('hoops-rotation-tip')}>
@@ -319,6 +332,11 @@ function Basketball() {
         aria-describedby="hoops-hint" aria-disabled={!canShoot || !forwardAim} tabIndex={complete ? -1 : 0} data-phase={phase}
         onPointerMove={event => {
           if (!canShoot) return
+          if (event.pointerType === 'touch') {
+            const pull = touchPull.current
+            if (pull?.pointerId === event.pointerId) setAim(pullAim(event, pull.start))
+            return
+          }
           setPhase('aiming')
           setAim(pointerAim(event))
         }}
@@ -330,23 +348,40 @@ function Basketball() {
           const bounds = event.currentTarget.getBoundingClientRect()
           const radius = Math.max(ballRadius, 16 * courtSize.width / bounds.width)
           ballPointer.current = Math.hypot(point.x - ball.x, point.y - ball.y) <= radius ? event.pointerId : null
-          setAim(point)
+          if (event.pointerType === 'touch') {
+            const start = { x: event.clientX, y: event.clientY }
+            touchPull.current = { pointerId: event.pointerId, start }
+            setAim(pullAim(event, start))
+          } else setAim(point)
           event.currentTarget.setPointerCapture(event.pointerId)
         }}
         onPointerUp={event => {
           if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+          const pull = touchPull.current
+          touchPull.current = null
+          const tappedBall = ballPointer.current === event.pointerId
+          ballPointer.current = null
           event.currentTarget.releasePointerCapture(event.pointerId)
           if (!canShoot) return
-          if (ballPointer.current === event.pointerId) {
-            ballPointer.current = null
-            dribble()
+          if (pull?.pointerId === event.pointerId) {
+            const distance = Math.hypot(event.clientX - pull.start.x, event.clientY - pull.start.y)
+            if (distance >= touchPullThreshold) {
+              const target = pullAim(event, pull.start)
+              setAim(target)
+              void shoot(target)
+            } else if (tappedBall) dribble()
             return
           }
+          if (tappedBall) { dribble(); return }
           const target = pointerAim(event)
           setAim(target)
           void shoot(target)
         }}
-        onLostPointerCapture={() => { if (!busy.current) setPhase('ready') }}
+        onLostPointerCapture={event => {
+          if (touchPull.current?.pointerId === event.pointerId) touchPull.current = null
+          if (ballPointer.current === event.pointerId) ballPointer.current = null
+          if (!busy.current) setPhase('ready')
+        }}
         onClick={event => { if (canShoot && event.detail === 0) void shoot(aim) }}
         onKeyDown={event => {
           if (event.key.toLowerCase() === 'd' && !event.repeat) { dribble(); return }
@@ -406,7 +441,10 @@ function Basketball() {
         {characterLoad && <span className={ui('hoops-hint')} role="status">
           {characterLoad === 'loading' ? 'Getting your shot ready…' : 'Tap or click to retry loading the character'}
         </span>}
-        {!characterLoad && !round.shots && canShoot && <span className={ui('hoops-hint')} aria-hidden="true">Aim high, then tap or click</span>}
+        {!characterLoad && !round.shots && canShoot && <span className={ui('hoops-hint')} aria-hidden="true">
+          <span className={ui('hoops-mouse-copy')}>Aim high, then click</span>
+          <span className={ui('hoops-touch-copy')}>Pull down and release to shoot</span>
+        </span>}
       </button>
       {complete && <div className={ui('hoops-result')}>
         <div className={ui('hoops-panel hoops-result-card')} aria-labelledby="hoops-complete-title">
@@ -418,7 +456,7 @@ function Basketball() {
         </div>
       </div>}
     </div>
-    <p id="hoops-hint" className="sr-only">Tap the ball or press D to dribble. Aim the circle above the basket, then click or tap to shoot. A red aim circle means that direction is blocked. Use the arrow keys to aim and Enter or Space to shoot.</p>
+    <p id="hoops-hint" className="sr-only">Tap the ball or press D to dribble. On a touchscreen, drag down and sideways to aim, then release to shoot. With a mouse, aim above the basket and click to shoot. A red aim circle means that direction is blocked. Use the arrow keys to aim and Enter or Space to shoot.</p>
     <p className="sr-only" role="status">{message}</p>
   </main>
 }

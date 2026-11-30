@@ -241,6 +241,8 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "hoops-panel-title": `focus:outline-none! mb-6 text-center text-[32px]/[1.15] text-[#3f2c20] sm:text-[36px]`,
   "hoops-tutorial-steps": `grid list-none gap-4 p-0`,
+  "hoops-mouse-copy": `[@media(pointer:coarse)]:hidden`,
+  "hoops-touch-copy": `hidden [@media(pointer:coarse)]:inline`,
   "hoops-rotation-tip": `hidden [@media(orientation:portrait)_and_(max-width:1100px)]:flex mt-3 items-center gap-2 rounded-xl border border-[#c69e61] bg-[#f9e6b8] px-2 py-1.5 text-base leading-tight text-[#513721] sm:gap-3 sm:px-3 sm:py-2 sm:text-lg`,
   "hoops-rotation-device": `origin-center [transform-box:view-box] rotate-90 motion-safe:[animation:hoops-turn-device_3s_ease-in-out_infinite]`,
   "hoops-tutorial-step": `grid min-h-16 grid-cols-[56px_1fr] items-center gap-4 sm:grid-cols-[64px_1fr] sm:gap-5 [&>img]:mx-auto [&>img]:size-14 [&>img]:object-contain sm:[&>img]:size-16`,

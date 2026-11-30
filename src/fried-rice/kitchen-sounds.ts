@@ -3,10 +3,10 @@ import bite from '../../assets/fried-rice/audio/bite.mp3'
 import cabinetClose from '../../assets/fried-rice/audio/cabinet-close.mp3'
 import cabinetOpen from '../../assets/fried-rice/audio/cabinet-open.mp3'
 import chop from '../../assets/fried-rice/audio/carrot-cut.mp3'
-import place from '../../assets/fried-rice/audio/dish-set-down.mp3'
-import crack from '../../assets/fried-rice/audio/egg-crack.mp3'
-import pour from '../../assets/fried-rice/audio/liquid-pour.mp3'
-import heat from '../../assets/fried-rice/audio/pan-sizzle.mp3'
+import place from '../../assets/fried-rice/audio/soft-table-tap.wav'
+import crack from '../../assets/fried-rice/audio/eggshell-crack.wav'
+import pour from '../../assets/fried-rice/audio/oil-pour.wav'
+import sizzle from '../../assets/fried-rice/audio/pan-sizzle-loop.wav'
 import pickup from '../../assets/fried-rice/audio/utensil-pickup.mp3'
 import stir from '../../assets/fried-rice/audio/utensil-scrape.mp3'
 import scoop from '../../assets/fried-rice/audio/spoon-scoop.mp3'
@@ -20,7 +20,6 @@ const sounds = {
   place,
   chop,
   pour,
-  heat,
   crack,
   stir,
   scoop,
@@ -31,8 +30,44 @@ const sounds = {
 
 const audioBySource = new Map<string, HTMLAudioElement>()
 
-export function playKitchenSound(cue: keyof typeof sounds, loop = false) {
-  const level = cue === 'heat' ? (loop ? .32 : .40) : cue === 'scoop' || cue === 'bite' ? .72 : .50
+export function fryingSound() {
+  const volume = effectVolume(.24)
+  let context: AudioContext | undefined
+  let loading: Promise<void> | undefined
+  return {
+    play() {
+      if (!volume) return
+      const audio = context ??= new AudioContext()
+      if (audio.state !== 'running') void audio.resume().catch(() => {})
+      loading ??= fetch(sizzle)
+        .then(response => {
+          if (!response.ok) throw new Error('Could not load the cooking sizzle')
+          return response.arrayBuffer()
+        })
+        .then(bytes => audio.decodeAudioData(bytes))
+        .then(buffer => {
+          if (audio.state === 'closed') return
+          const loop = audio.createBufferSource()
+          const gain = audio.createGain()
+          gain.gain.value = volume
+          loop.buffer = buffer
+          loop.loop = true
+          loop.connect(gain).connect(audio.destination)
+          loop.start()
+        })
+        .catch(() => { loading = undefined })
+    },
+    pause() {
+      if (context) void context.suspend().catch(() => {})
+    },
+    dispose() {
+      if (context) void context.close().catch(() => {})
+    },
+  }
+}
+
+export function playKitchenSound(cue: keyof typeof sounds) {
+  const level = cue === 'crack' ? .65 : cue === 'place' || cue === 'pour' ? .18 : cue === 'scoop' || cue === 'bite' ? .60 : .42
   const volume = effectVolume(level)
   if (!volume) return
   const source = sounds[cue]
@@ -43,8 +78,6 @@ export function playKitchenSound(cue: keyof typeof sounds, loop = false) {
   }
 
   audio.volume = volume
-  audio.loop = loop
   audio.currentTime = 0
   void audio.play().catch(() => {})
-  return () => audio.pause()
 }

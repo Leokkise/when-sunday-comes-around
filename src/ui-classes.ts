@@ -1,5 +1,6 @@
 // Semantic class names keep interaction hooks stable. Tailwind utilities provide the styling.
 const bathDesktopLayout = `[@media(min-width:761px)]:[grid-template-columns:minmax(0,_min(68%,_var(--stage-height)))_minmax(0,_430px)] [@media(min-width:761px)]:justify-center`
+const backLinkLayer = 'z-50! pointer-events-auto [&_svg]:pointer-events-none'
 
 const paperProgressBar = [
   `[&_progress]:[appearance:none] [&_progress]:w-full [&_progress]:[height:13px] [&_progress]:[border:1px_solid_#a69d86] [&_progress]:[border-radius:999px] [&_progress]:overflow-hidden [&_progress]:[background:#e7dfcb]`,
@@ -11,7 +12,26 @@ const paperProgressBar = [
 const notePaper = `before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rotate-[.55deg] before:rounded-[2px_3px_5px_2px] before:border before:border-[#cdbd96] before:bg-[#f8f0da] before:bg-[image:var(--activity-note-paper)] before:bg-cover before:bg-center before:shadow-[2px_5px_11px_#594a2c22]`
 
 const utilities: Record<string, string> = {
+  // Paint the awards panel above the preceding section's fixed gingham backdrop.
+  "awards-section": `relative isolate mx-auto max-w-[1120px] scroll-mt-5 px-4 pb-20 sm:px-6 print:p-0`,
+  "activity-heading-focus": `focus-visible:outline-none!`,
+  "certificate-wrap": `mx-auto max-w-[1000px] rounded-[22px] bg-[#a96755] p-[clamp(7px,1.25vw,13px)] shadow-[1px_4px_10px_#694c3530] print:max-w-none print:break-inside-avoid print:[print-color-adjust:exact] print:shadow-none`,
+  "sunday-certificate": `relative isolate grid content-center rounded-[15px] bg-[#fff3dc] px-[clamp(46px,16%,68px)] py-[clamp(42px,6vw,58px)] text-center text-[#503122] max-[360px]:px-3 max-[360px]:py-[87px] md:aspect-[297/210] md:px-[18%] print:aspect-[297/210] print:[print-color-adjust:exact]`,
+  "certificate-confetti": `pointer-events-none absolute inset-x-0 -z-10 aspect-[12/1] overflow-hidden saturate-125 max-[360px]:aspect-[9/1] max-[360px]:[&_img]:left-1/2 max-[360px]:[&_img]:w-[116%] max-[360px]:[&_img]:max-w-none max-[360px]:[&_img]:-translate-x-1/2`,
+  "certificate-copy": `relative mx-auto max-w-lg py-2`,
+  "certificate-ribbon": `mx-auto mt-3 w-fit rounded-md border border-[#c3a181] bg-[#f4dfc6] px-3 py-1 text-[clamp(1rem,2.6vw,1.35rem)] leading-tight text-[#684734]`,
+  "certificate-reveal": `pointer-events-none bg-[#233348] motion-safe:[animation:night-reveal_.65s_cubic-bezier(.4,0,.3,1)_both]`,
+  "badge-picker": `m-auto max-h-[min(88dvh,38rem)] w-[min(36rem,calc(100%_-_24px))] overflow-y-auto rounded-[22px] border border-[#a67e61] bg-[#f8e7d2] p-4 text-[#4c3125] shadow-[0_8px_28px_#4c312550] max-sm:p-3 sm:p-5 backdrop:bg-[#39261980] print:hidden`,
+  "badge-download": `grid h-full min-h-36 w-full grid-rows-[auto_1fr_auto] justify-items-center gap-2 rounded-xl border border-[#c5a284] bg-[#fff5e5] px-2 py-3 text-center text-[clamp(1.05rem,3.4vw,1.24rem)] leading-tight text-[#3b241a] hover:border-[#946044] hover:bg-[#f3dcc0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b402e] disabled:opacity-60 max-sm:min-h-0 max-sm:gap-1 max-sm:px-1 max-sm:py-2 max-sm:text-base`,
+  "certificate-seal": `mx-auto block size-[clamp(78px,10vw,128px)] object-contain drop-shadow-[0_3px_1px_#945e4936] max-[360px]:size-[72px]`,
+  "certificate-stickers": `pointer-events-none absolute inset-[13%_3%] grid grid-cols-2 grid-rows-3 items-center gap-1 max-[360px]:inset-[30px_8%] max-[360px]:grid-cols-3 max-[360px]:grid-rows-2 max-[360px]:items-start max-[360px]:justify-items-center md:inset-[9%_4%]`,
+  "certificate-sticker": `block w-[clamp(36px,11vw,58px)] max-[360px]:w-12 even:justify-self-end max-[360px]:even:justify-self-center max-[360px]:[&:nth-child(n+4)]:self-end md:w-[clamp(60px,8vw,94px)]`,
+  "certificate-actions": `relative mx-auto mb-3 flex min-h-8 max-w-[1072px] flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f8e7d2] px-4 py-3 text-base text-[#4c3327] print:hidden`,
+  "certificate-actions-stitch": `pointer-events-none absolute inset-1 size-[calc(100%-8px)] fill-none stroke-[#8e6248] stroke-[1.25] [stroke-dasharray:16_9] [stroke-dashoffset:-8] [stroke-linecap:round] sm:[stroke-dasharray:9_6.625] sm:[stroke-dashoffset:-4.5] lg:[stroke-dasharray:6.25_3.75] lg:[stroke-dashoffset:-3.125]`,
+  "certificate-button-row": `flex flex-wrap gap-2 max-sm:grid max-sm:w-full min-[360px]:max-sm:grid-cols-2`,
+  "certificate-download-button": `max-sm:justify-center max-sm:px-2 max-sm:text-center max-sm:text-base max-sm:leading-tight`,
   "activity-type": `[--game-title-size:clamp(1.625rem,_calc(.625rem_+_2.4vw),_3.25rem)] [--game-body-size:clamp(1rem,_calc(.8rem_+_.55vw),_1.375rem)] [--game-label-size:clamp(.875rem,_calc(.78rem_+_.45vw),_1.25rem)]`,
+  "activity-skip": `inline-flex min-h-11 max-w-full items-center justify-self-start rounded-md px-2 py-1 text-left text-[length:var(--game-label-size,1rem)] leading-tight text-[#65452f] underline decoration-[#b69a77] underline-offset-4 hover:text-[#352418] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
   "activity-title": `pointer-events-none flex min-h-[52px] w-max items-center justify-center rounded-xl border border-[#a08058] bg-[#fff3ce] px-[clamp(13px,1.8vw,25px)] py-1.5 text-center text-[clamp(26px,2.65vw,38px)] leading-none text-balance text-[#5b402e] shadow-[0_2px_0_#89674633] before:absolute before:inset-[3px] before:rounded-lg before:border-2 before:border-dashed before:border-[#a08058]`,
   "activity-title-layout": `[--activity-title-gap:24px] [--activity-heading-space:calc(52px_+_var(--activity-title-gap))] [--activity-top-space:clamp(18px,calc(var(--hoops-vw,1vw)*2.6),48px)]`,
   "activity-top-title": `relative mx-auto mb-[var(--activity-title-gap)] max-w-[min(100%,calc(100dvw_-_var(--activity-title-side-space,136px)))]`,
@@ -128,7 +148,8 @@ const utilities: Record<string, string> = {
   "fried-rice-pan-vessel": `absolute inset-x-0 -top-[13%] h-full origin-[36%_51.25%] motion-safe:data-[serving=true]:[animation:rice-serve-pan_var(--fried-rice-serve-time)_ease-in-out_both]`,
   "fried-rice-oil": [
     `pointer-events-none absolute top-[31%] left-[8%] h-[50%] w-[54%] rounded-[50%] bg-[radial-gradient(ellipse_closest-side_at_43%_41%,#eed9a033,transparent_88%),radial-gradient(ellipse_closest-side,#ad914e40_78%,#d9bb7b4d_96%,transparent_100%)] mix-blend-screen`,
-    `data-[oil-stage=carrot]:scale-[.98] data-[oil-stage=carrot]:opacity-[.92] data-[oil-stage=egg]:scale-[.95] data-[oil-stage=egg]:opacity-80 data-[oil-stage=rice]:scale-[.92] data-[oil-stage=rice]:opacity-[.68]`,
+    `data-[oil-stage=carrot]:scale-[.96] data-[oil-stage=carrot]:opacity-85 data-[oil-stage=softened]:scale-[.93] data-[oil-stage=softened]:opacity-70 data-[oil-stage=egg]:scale-[.91] data-[oil-stage=egg]:opacity-60 data-[oil-stage=scrambled]:scale-[.88] data-[oil-stage=scrambled]:opacity-50`,
+    `data-[oil-stage=rice]:scale-[calc(.86_-_.12_*_var(--fried-rice-mix-progress))] data-[oil-stage=rice]:opacity-[calc(.44_-_.30_*_var(--fried-rice-mix-progress))] data-[oil-stage=finished]:scale-[.74] data-[oil-stage=finished]:opacity-[.14]`,
     `motion-safe:transition-[scale,opacity] motion-safe:duration-500 motion-safe:data-[pouring=true]:[animation:rice-oil-pool_var(--fried-rice-pour-time)_ease-out_both]`,
   ].join(" "),
   "fried-rice-pan-target": `group/pan-target absolute inset-y-[8%] left-0 z-20 w-[70%] cursor-pointer touch-manipulation rounded-[50%] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423] aria-disabled:cursor-wait`,
@@ -200,7 +221,6 @@ const utilities: Record<string, string> = {
   "fried-rice-note-heading": `border-b border-[#cbb38a] pt-1 pb-3 [&_.pantry-step]:bg-[#754029]`,
   "activity-edge-badge": `absolute top-0 left-1/2 -translate-1/2`,
   "fried-rice-progress": `grid gap-1.5 ${paperProgressBar}`,
-  "fried-rice-start-over": `min-h-11 justify-self-start cursor-pointer rounded-md px-2 text-[length:var(--game-label-size)] text-[#65452f] underline decoration-[#b69a77] underline-offset-4 hover:text-[#352418] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#533423]`,
   "fried-rice-retry": `border-t border-dashed border-[#cbb38a] pt-2 text-[length:var(--game-label-size)] text-[#813e30]`,
   "activity-finish": `motion-safe:[animation:activity-finish_.32s_ease-out_both]`,
   "activity-feedback": [
@@ -234,6 +254,7 @@ const utilities: Record<string, string> = {
   "hoops-page": `relative mx-auto grid h-[calc(var(--hoops-vh,1dvh)_*_100)] w-full max-w-[1920px] content-start justify-items-center pt-[var(--space)] px-[clamp(12px,calc(var(--hoops-vw,1vw)*2),36px)] [--space:var(--activity-top-space)] text-[#4b382b] data-[zoomed=true]:w-[calc(var(--hoops-vw)*100)] data-[zoomed=true]:[zoom:var(--hoops-zoom)]`,
   "hoops-back": `left-[clamp(18px,calc(var(--hoops-vw,1vw)*2.6),48px)]! top-[var(--activity-top-space)]! [--card:#fffdfa] [--shade:#d8d2c2] [--ink:#4a4947] text-[#4b382b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4a4947]`,
   "hoops-play-layout": `flex w-full flex-col items-center justify-center gap-3 short-landscape:flex-row short-landscape:items-stretch`,
+  "hoops-skip": `absolute top-2 right-2 z-30 max-[600px]:top-9`,
   "hoops-challenge": `relative w-full min-w-0 max-w-[calc((var(--hoops-vh,1dvh)*100_-_var(--space)_*_2_-_var(--activity-heading-space))_*_61_/_30)]`,
   "hoops-short-landscape": [
     `short-landscape:[&.hoops-page]:[--space:4px] short-landscape:[&>.hoops-back]:top-3! short-landscape:[&>.activity-title]:hidden`,
@@ -290,15 +311,13 @@ const utilities: Record<string, string> = {
     `[&_.cta]:[min-height:48px]`,
   ].join(" "),
   "brush-activity": [
+    `short-landscape:[&.brush-page]:[--brush-space:8px]! short-landscape:[&.brush-page]:[--activity-heading-space:0px]! short-landscape:[&.brush-page]:py-2! short-landscape:[&.brush-page]:pl-[60px]! short-landscape:[&.brush-page]:pr-2! short-landscape:[&>.activity-title]:sr-only short-landscape:[&>.brush-back]:left-2! short-landscape:[&>.brush-back]:top-2! short-landscape:[&_.brush-layout]:[grid-template-areas:scene_instructions] short-landscape:[&_.brush-layout]:grid-rows-[minmax(0,1fr)] short-landscape:[&_.brush-layout]:grid-cols-[minmax(0,min(57%,calc((100dvh_-_16px)*1.5)))_minmax(0,min(40%,280px))] short-landscape:[&_.brush-layout]:gap-3 short-landscape:[&_.brush-simple-panel]:mt-3! short-landscape:[&_.brush-simple-panel]:p-2.5! short-landscape:[&_.brush-step-title]:text-[clamp(18px,3.5dvh,24px)]! short-landscape:[&_.brush-progress]:text-sm short-landscape:[&_.brush-progress]:gap-0.5 short-landscape:[&_.brush-simple-panel]:py-2! short-landscape:[&_.brush-current-spot]:leading-tight short-landscape:[&_.brush-hint]:my-1! short-landscape:[&_.brush-hint]:leading-tight! short-landscape:[&_.brush-step-label_img]:size-5 short-landscape:[&_.brush-step-label]:py-0.5 short-landscape:[&_.brush-hint]:text-sm! short-landscape:[&_.brush-actions_.cta]:min-h-11! short-landscape:[&_.brush-current-spot]:text-sm short-landscape:[&_.brush-current-spot]:text-wrap short-landscape:[&_.activity-note-heading]:pb-1 short-landscape:[&_.brush-progress]:mt-1! short-landscape:[&_.brush-progress]:pt-1 short-landscape:[&_.brush-actions:not(:empty)]:mt-1! short-landscape:[&_.brush-actions]:gap-1.5`,
     `[max-width:1920px] [padding-inline:var(--brush-space)]`,
     `[&_.brush-layout]:[--brush-column-gap:clamp(16px,_2vw,_32px)] [&_.brush-layout]:[grid-template-columns:minmax(0,_min(74%,_calc(100%_-_250px_-_var(--brush-column-gap)),_calc((100dvh_-_var(--activity-heading-space)_-_var(--brush-space)_*_2)_*_1.35)))_minmax(250px,_430px)] [&_.brush-layout]:[grid-template-rows:minmax(0,_1fr)] [&_.brush-layout]:[grid-template-areas:'scene_instructions'] [&_.brush-layout]:justify-center [&_.brush-layout]:[gap:12px_var(--brush-column-gap)]`,
-    `[&_.brush-reset]:[min-height:48px] [&_.brush-reset]:[padding:6px_10px] [&_.brush-reset]:[border-radius:12px] [&_.brush-reset]:[border:1px_solid_var(--shade)] [&_.brush-reset]:[text-decoration:underline] [&_.brush-reset]:[text-underline-offset:4px] [&_.brush-reset]:font-bold [&_.brush-reset]:[background:#fff] [&_.brush-reset]:[color:var(--ink)]`,
-    `[&_.brush-reset:is(:hover,_:focus-visible)]:[background:#e9f0e4] [&_.brush-reset:is(:hover,_:focus-visible)]:[border-color:#819177] [&_.brush-reset:is(:hover,_:focus-visible)]:[color:var(--ink)]`,
     `[@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:flex [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:flex-col [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:items-stretch [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:justify-start [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:mx-auto [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:max-w-[820px] [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:gap-4 [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-layout]:[container-type:inline-size] [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-scene-frame]:flex-1 [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-scene-frame]:max-h-[66.6667cqw] [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-simple-panel]:shrink-0 [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-simple-panel]:self-stretch [@media(orientation:portrait)_and_(max-width:1100px)]:[&_.brush-simple-panel]:mt-0!`,
     `portrait-phone:[&.brush-page]:[--activity-title-gap:16px]! portrait-phone:[&.brush-page]:px-4! portrait-phone:[&_.brush-simple-panel]:py-3 portrait-phone:[&_.brush-hint]:max-w-none portrait-phone:[&_.activity-note-heading]:pb-1.5 portrait-phone:[&_.brush-progress]:pt-1.5 portrait-phone:[&_.brush-current-spot]:text-wrap`,
-    `portrait-phone:[&_.brush-simple-panel:has(.brush-reset:only-child)_.activity-note-heading]:pr-28 portrait-phone:[&_.brush-simple-panel:has(.brush-reset:only-child)_.activity-note-heading]:min-h-12 portrait-phone:[&_.brush-actions:has(>.brush-reset:only-child)]:absolute portrait-phone:[&_.brush-actions:has(>.brush-reset:only-child)]:top-3 portrait-phone:[&_.brush-actions:has(>.brush-reset:only-child)]:right-4 portrait-phone:[&_.brush-actions:has(>.brush-reset:only-child)]:mt-0!`,
     `compact-portrait:[&.brush-page]:[--brush-space:8px]! compact-portrait:[&.brush-page]:[--activity-heading-space:0px]! compact-portrait:[&.brush-page]:p-2! compact-portrait:[&>.activity-title]:sr-only compact-portrait:[&>.brush-back]:left-2! compact-portrait:[&>.brush-back]:top-2! compact-portrait:[&>.brush-back]:z-10 compact-portrait:[&_.brush-simple-panel]:py-2! compact-portrait:[&_.brush-step-title]:text-2xl compact-portrait:[&_.brush-hint]:text-sm`,
-    `short-landscape:[&.brush-page]:[--brush-space:8px]! short-landscape:[&.brush-page]:[--activity-heading-space:0px]! short-landscape:[&.brush-page]:py-2! short-landscape:[&.brush-page]:pl-[60px]! short-landscape:[&.brush-page]:pr-2! short-landscape:[&>.activity-title]:sr-only short-landscape:[&>.brush-back]:left-2! short-landscape:[&>.brush-back]:top-2! short-landscape:[&_.brush-layout]:[grid-template-areas:scene_instructions] short-landscape:[&_.brush-layout]:grid-rows-[minmax(0,1fr)] short-landscape:[&_.brush-layout]:grid-cols-[minmax(0,min(57%,calc((100dvh_-_16px)*1.5)))_minmax(0,min(40%,280px))] short-landscape:[&_.brush-layout]:gap-3 short-landscape:[&_.brush-simple-panel]:mt-3! short-landscape:[&_.brush-simple-panel]:p-2.5! short-landscape:[&_.brush-step-title]:text-[clamp(18px,3.5dvh,24px)]! short-landscape:[&_.brush-progress]:text-sm short-landscape:[&_.brush-progress]:gap-0.5 short-landscape:[&_.brush-simple-panel]:py-2! short-landscape:[&_.brush-current-spot]:leading-tight short-landscape:[&_.brush-hint]:my-1! short-landscape:[&_.brush-hint]:leading-tight! short-landscape:[&_.brush-step-label_img]:size-5 short-landscape:[&_.brush-step-label]:py-0.5 short-landscape:[&_.brush-hint]:text-sm! short-landscape:[&_.brush-reset]:min-h-11! short-landscape:[&_.brush-actions_.cta]:min-h-11! short-landscape:[&_.brush-current-spot]:text-sm short-landscape:[&_.brush-current-spot]:text-wrap short-landscape:[&_.activity-note-heading]:pb-1 short-landscape:[&_.brush-progress]:mt-1! short-landscape:[&_.brush-progress]:pt-1 short-landscape:[&_.brush-actions:not(:empty)]:mt-1! short-landscape:[&_.brush-actions]:gap-1.5`,
+    `short-landscape:[&.brush-page]:[--brush-space:8px]! short-landscape:[&.brush-page]:[--activity-heading-space:0px]! short-landscape:[&.brush-page]:py-2! short-landscape:[&.brush-page]:pl-[60px]! short-landscape:[&.brush-page]:pr-2! short-landscape:[&>.activity-title]:sr-only short-landscape:[&>.brush-back]:left-2! short-landscape:[&>.brush-back]:top-2! short-landscape:[&_.brush-layout]:[grid-template-areas:scene_instructions] short-landscape:[&_.brush-layout]:grid-rows-[minmax(0,1fr)] short-landscape:[&_.brush-layout]:grid-cols-[minmax(0,min(57%,calc((100dvh_-_16px)*1.5)))_minmax(0,min(40%,280px))] short-landscape:[&_.brush-layout]:gap-3 short-landscape:[&_.brush-simple-panel]:mt-3! short-landscape:[&_.brush-simple-panel]:p-2.5! short-landscape:[&_.brush-step-title]:text-[clamp(18px,3.5dvh,24px)]! short-landscape:[&_.brush-progress]:text-sm short-landscape:[&_.brush-progress]:gap-0.5 short-landscape:[&_.brush-simple-panel]:py-2! short-landscape:[&_.brush-current-spot]:leading-tight short-landscape:[&_.brush-hint]:my-1! short-landscape:[&_.brush-hint]:leading-tight! short-landscape:[&_.brush-step-label_img]:size-5 short-landscape:[&_.brush-step-label]:py-0.5 short-landscape:[&_.brush-hint]:text-sm! short-landscape:[&_.brush-actions_.cta]:min-h-11! short-landscape:[&_.brush-current-spot]:text-sm short-landscape:[&_.brush-current-spot]:text-wrap short-landscape:[&_.activity-note-heading]:pb-1 short-landscape:[&_.brush-progress]:mt-1! short-landscape:[&_.brush-progress]:pt-1 short-landscape:[&_.brush-actions:not(:empty)]:mt-1! short-landscape:[&_.brush-actions]:gap-1.5`,
     `portrait-tablet:[&.brush-page]:px-3! portrait-tablet:[&>.brush-back]:left-3! portrait-tablet:[&_.brush-layout]:max-w-[960px]! portrait-tablet:[&_.brush-hint]:max-w-none! portrait-tablet:[&_.brush-simple-panel]:py-4`,
     `[@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-layout]:grid-cols-[minmax(0,2.5fr)_minmax(240px,1fr)] [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&.brush-page]:[--activity-title-gap:16px]! [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-layout]:h-auto [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-layout]:grid-rows-[auto] [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-scene-frame]:aspect-[3/2] [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-scene-frame]:self-center [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-scene-frame]:place-items-center [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-hint]:max-w-none [@media(orientation:landscape)_and_(761px<=width<=1366px)_and_(height>520px)]:[&_.brush-current-spot]:text-wrap`,
     `[@media(orientation:portrait)_and_(375px<=width<=760px)_and_(min-height:740px)]:[&_.brush-layout]:gap-5! [@media(orientation:portrait)_and_(375px<=width<=760px)_and_(min-height:740px)]:[&_.brush-scene-frame]:max-h-[75cqw]! [@media(orientation:portrait)_and_(375px<=width<=760px)_and_(min-height:740px)]:[&_.brush-sink-stage]:aspect-[4/3] [@media(orientation:portrait)_and_(375px<=width<=760px)_and_(min-height:740px)]:[&_.brush-sink-stage]:w-[min(100cqw,133.3333cqh)] [@media(orientation:portrait)_and_(375px<=width<=760px)_and_(min-height:740px)]:[&_.brush-simple-panel]:py-4`,
@@ -306,6 +325,7 @@ const utilities: Record<string, string> = {
     `[@media(orientation:landscape)_and_(width>600px)_and_(max-height:520px)]:[&_.brush-scene-frame]:place-items-center [@media(orientation:landscape)_and_(width>600px)_and_(max-height:520px)]:[&_.brush-simple-panel]:mt-0! [@media(orientation:landscape)_and_(width>600px)_and_(max-height:520px)]:[&_.brush-layout]:grid-cols-[minmax(0,min(62%,calc((100dvh_-_16px)*1.5)))_minmax(0,min(34%,280px))]!`,
   ].join(" "),
   "brush-back": [
+    backLinkLayer,
     `grid [place-items:center] [width:46px] [height:46px] [margin-bottom:16px] [border:1px_solid_var(--shade)] [border-radius:50%] [background:var(--card)] absolute [left:clamp(18px,_2.6vw,_48px)] [top:var(--activity-top-space)]`,
     `[&_svg]:[width:29px] [&_svg]:[stroke:currentColor] [&_svg]:[stroke-width:4] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]`,
     `[&:hover]:[background:var(--shade)] [&:hover]:[border-color:var(--ink)]`,
@@ -420,12 +440,6 @@ const utilities: Record<string, string> = {
     `mt-4 grid gap-1.5 border-t-2 border-dashed border-[#a88051] pt-2.5 text-[length:var(--game-label-size)] tabular-nums max-[760px]:mt-2 max-[760px]:gap-1`,
     paperProgressBar,
   ].join(" "),
-  "brush-reset": [
-    `[grid-column:2] [justify-self:start] [color:#654630] [font-size:var(--game-label-size)] [text-decoration:underline] [text-underline-offset:4px] [padding:10px_0] [border:0] [border-radius:10px]`,
-    `[&:hover]:[background:#eee2ce]`,
-    `[&:focus-visible]:[background:#eee2ce]`,
-    `[@media(max-width:760px)]:[grid-column:1]`,
-  ].join(" "),
   "brush-scene-frame": [
     `[grid-area:scene] [align-self:stretch] [min-height:0] grid [place-items:start_center] [container-type:size]`,
   ].join(" "),
@@ -479,18 +493,29 @@ const utilities: Record<string, string> = {
     `[@media(orientation:landscape)_and_(601px<=width)_and_(max-height:520px)]:[&.dress-page_.dress-layout]:h-auto! [@media(orientation:landscape)_and_(601px<=width)_and_(max-height:520px)]:[&.dress-page_.dress-layout]:grid-rows-[auto]! [@media(orientation:landscape)_and_(601px<=width)_and_(max-height:520px)]:[&_.dress-panel]:[contain:size]`,
   ].join(" "),
   "dress-back": `absolute left-[var(--dress-space)] top-[var(--dress-space)] [&:focus-visible]:outline-[#603b24]`,
-  "home-games": `relative isolate min-h-svh px-[clamp(24px,7vw,118px)] py-[clamp(40px,10svh,100px)] text-[#493126] before:pointer-events-none before:fixed before:inset-0 before:-z-10 before:bg-[#faeee2] before:[background-image:repeating-linear-gradient(0deg,#ae765524_0_29px,transparent_29px_58px),repeating-linear-gradient(90deg,#ae765524_0_29px,transparent_29px_58px)]`,
-  "home-games-layout": `mx-auto grid max-w-[1312px] items-start gap-x-[clamp(28px,5vw,80px)] gap-y-8 md:grid-cols-2`,
-  "home-games-copy": `relative isolate grid gap-[clamp(12px,1.5vw,22px)] rounded-[26px_23px_27px_25px] bg-[#fffaf0] p-[clamp(27px,3.5vw,52px)] shadow-[2px_4px_10px_#74453618] md:[@media(min-height:740px)]:sticky md:[@media(min-height:740px)]:top-[9svh] [&_p]:max-w-[40ch] [&_p]:text-[clamp(1.05rem,1.65vw,1.4rem)] [&_p]:leading-snug`,
-  "home-games-stitching": `pointer-events-none absolute top-2.5 left-2.5 h-[calc(100%_-_20px)] w-[calc(100%_-_20px)] overflow-visible fill-none stroke-[#875e47] stroke-[5] [stroke-dasharray:23_15] [stroke-linecap:round]`,
-  "home-games-heading": `mb-1 text-balance text-[clamp(2.65rem,5.35vw,4.75rem)] leading-[.97] tracking-[-.035em]`,
-  "home-games-hint": `border-t border-[#dfc4a8] pt-3 text-[#6b4938]`,
-  "home-game-stack": `isolate grid w-full max-w-[610px] min-w-0 justify-self-center gap-[clamp(14px,2.4svh,24px)] md:[@media(min-height:650px)]:after:h-[24svh] md:[@media(min-height:650px)]:after:content-['']`,
-  "home-game-card": `relative list-none rounded-[22px_18px_24px_18px] bg-[var(--game-paper)] shadow-[3px_5px_13px_#533a2930] md:[@media(min-height:650px)]:sticky md:[@media(min-height:650px)]:top-[calc(8svh_+_var(--game-stack-offset))] focus-within:z-10`,
-  "home-game-link": `relative grid overflow-hidden rounded-[inherit] bg-[#875e47] p-3 text-inherit after:pointer-events-none after:absolute after:inset-[4px] after:rounded-[16px_13px_18px_13px] after:border-[3px] after:border-dashed after:border-[#fffdf8] hover:[&_span]:bg-[#704b36] hover:[&_span]:text-[#fff8eb] focus-visible:outline-offset-2`,
-  "home-game-art": `aspect-[8/5] max-h-[30svh] w-full rounded-t-[11px] bg-[#fffaea] object-contain`,
-  "home-game-info": `grid gap-1 rounded-b-[11px] bg-[var(--game-paper)] py-[clamp(12px,1.6vw,21px)] ps-[clamp(10px,1.9vw,26px)] pe-[clamp(59px,7vw,90px)] [&_h2]:text-[clamp(1.5rem,2.75vw,2.45rem)] [&_h2]:leading-tight [&_p]:text-[clamp(1rem,1.6vw,1.25rem)]`,
-  "home-game-arrow": `absolute right-[clamp(18px,2.5vw,38px)] bottom-[clamp(20px,3vw,44px)] grid size-10 place-items-center rounded-full border border-[#a28469] bg-[#fffaf0] text-2xl`,
+  "home-games": `relative isolate min-h-svh px-[clamp(16px,4vw,56px)] pt-[clamp(20px,5svh,52px)] pb-6 text-[#493126] max-sm:pt-4 home-roomy:px-[clamp(24px,7vw,118px)] home-roomy:pt-[clamp(40px,10svh,100px)] before:pointer-events-none before:fixed before:inset-0 before:-z-10 before:bg-[#faeee2] before:[background-image:repeating-linear-gradient(0deg,#ae765524_0_29px,transparent_29px_58px),repeating-linear-gradient(90deg,#ae765524_0_29px,transparent_29px_58px)]`,
+  "home-games-layout": `mx-auto grid max-w-[1312px] items-start gap-x-[clamp(28px,5vw,80px)] gap-y-5 lg:grid-cols-2`,
+  "home-intro-column": `min-w-0 lg:self-stretch lg:[@media(min-height:600px)]:pb-[var(--home-intro-end-offset,0px)]`,
+  "home-games-copy": `grid min-w-0 content-start gap-5 rounded-[25px_23px_26px_24px] border border-[#bc987a] bg-[#fffaf0] p-[clamp(18px,3vw,34px)] shadow-[2px_4px_10px_#74453618] lg:[@media(min-height:600px)]:sticky lg:[@media(min-height:600px)]:top-[6svh] home-roomy:top-[9svh] max-sm:gap-3 max-sm:p-4 [@media(orientation:portrait)_and_(700px<=width<1024px)]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] [@media(orientation:portrait)_and_(700px<=width<1024px)]:items-center [@media(orientation:portrait)_and_(700px<=width<1024px)]:gap-6`,
+  "home-games-heading": `text-[clamp(2.15rem,4.15vw,3.55rem)] leading-[1.05] tracking-[-.025em]`,
+  "home-intro-actions": `mt-4 flex flex-wrap items-center gap-2 border-t border-dashed border-[#b99171] pt-3.5 max-sm:mt-3 max-sm:pt-2.5`,
+  "home-sound-settings": `relative grid min-w-0 rounded-xl border border-dashed border-[#b99171] bg-[#fff8ec] px-3.5 pt-1.5 pb-1 text-[#5b402e] max-sm:px-3 max-sm:pt-1 min-[1150px]:grid-cols-2 min-[1150px]:gap-x-7 min-[1150px]:after:pointer-events-none min-[1150px]:after:absolute min-[1150px]:after:inset-y-1.5 min-[1150px]:after:left-1/2 min-[1150px]:after:border-l min-[1150px]:after:border-dashed min-[1150px]:after:border-[#c5a181]`,
+  "home-volume-control": `grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 text-base leading-tight last:border-t last:border-dashed last:border-[#c5a181] last:pt-2 min-[1150px]:last:border-t-0 min-[1150px]:last:pt-0`,
+  "home-primary-action": `inline-flex min-h-11 items-center rounded-lg bg-[#60412e] px-4 text-lg text-[#fffaf0] hover:bg-[#4b3224]`,
+  "home-secondary-action": `inline-flex min-h-11 items-center rounded-lg border border-[#b69070] bg-[#f6e4cb] px-4 text-lg text-[#5b402e] hover:bg-[#eed6b6]`,
+  "home-game-stack": `isolate grid w-full min-w-0 justify-self-center gap-[clamp(14px,2.4svh,24px)] sm:max-lg:grid-cols-2 lg:max-w-[610px]`,
+  "home-game-card": `relative min-w-0 list-none rounded-[18px] bg-[var(--game-paper)] shadow-[1px_4px_10px_#74453626] home-roomy:sticky home-roomy:top-[calc(8svh_+_var(--game-stack-offset))] focus-within:z-10`,
+  "home-game-link": `group/game relative grid h-full grid-rows-[auto_auto_1fr] overflow-hidden rounded-[inherit] border border-[#ccaa8d] bg-[#fffaef] text-inherit [&:is(a):hover]:border-[#aa7c60] focus-visible:outline-offset-2`,
+  "home-game-cap": `flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[#efc9a4] px-[clamp(12px,2vw,24px)] py-1.5`,
+  "home-game-order": `inline-flex items-center rounded-md border border-[#b58a68] bg-[#fff4de] px-2.5 py-1 text-base font-bold leading-tight text-[#4a2c20] tabular-nums`,
+  "home-game-art": `aspect-[8/5] max-h-64 w-full bg-[#fffaef] object-contain home-roomy:max-h-[30svh]`,
+  "home-game-info": `grid gap-2 bg-[var(--game-paper)] px-[clamp(12px,2vw,24px)] py-[clamp(12px,1.6vw,19px)] [&_h2]:text-[clamp(1.5rem,2.75vw,2.35rem)] [&_h2]:leading-tight [&_p]:text-[clamp(1rem,1.6vw,1.25rem)] [&_p]:leading-snug`,
+  "home-game-actions": `flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2`,
+  "home-game-status": `inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-base leading-tight`,
+  "home-game-earned": `border border-[#543522] bg-[#684734] text-[#fff6df]`,
+  "home-game-locked": `border border-[#bd9573] bg-[#fae6ca] text-[#563b2c]`,
+  "home-game-play": `inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#60412e] px-3.5 text-lg leading-none text-[#fffaf0] group-hover/game:bg-[#4b3224] group-focus-visible/game:bg-[#4b3224]`,
+  "home-game-play-icon": `size-3 bg-current [clip-path:polygon(0_0,100%_50%,0_100%)]`,
   "night-transition": `fixed inset-0 z-[2147483000] overflow-hidden text-[#f4e5c6]`,
   "night-blanket-cover": `absolute inset-0 bg-[#233348] motion-safe:[animation:quilt-cover_1.4s_cubic-bezier(.22,1,.36,1)_both]`,
   "night-loading": `overflow-hidden [&.activity-loading]:bg-[#233348] [&.activity-loading]:text-[#f4e5c6] [&>p]:relative [&>div]:relative [&>a]:relative [&>button]:relative [&_.activity-loading-back]:text-[#f4e5c6] [&[data-revealing]]:pointer-events-none motion-safe:[&[data-revealing]]:[animation:night-reveal_.55s_ease-out_both]`,
@@ -663,10 +688,9 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "wash-actions": [
     `flex [gap:12px] items-center flex-wrap`,
-    `[&_.wash-retry]:[background:var(--card)] [&_.wash-retry]:[color:var(--ink)]`,
-    `[&_.wash-retry:hover]:[background:var(--shade)]`,
   ].join(" "),
   "wash-back": [
+    backLinkLayer,
     `[&_svg_path]:[stroke:currentColor] [&_svg_path]:[stroke-width:4] [&_svg_path]:[stroke-linecap:round] [&_svg_path]:[stroke-linejoin:round]`,
     `grid [place-items:center] [width:46px] [height:46px] [margin-bottom:16px] [border:1px_solid_var(--shade)] [border-radius:50%] [background:var(--card)]`,
     `[&_svg]:[width:29px]`,
@@ -733,7 +757,7 @@ const utilities: Record<string, string> = {
     `short-landscape:[&_.wash-layout]:grid short-landscape:[&_.wash-layout]:h-auto short-landscape:[&_.wash-layout]:grid-cols-[var(--wash-landscape-scene)_minmax(0,min(280px,max(176px,calc(var(--wash-landscape-scene)*var(--wash-guide-ratio,.78)))))] short-landscape:[&_.wash-layout]:[--wash-landscape-scene:min(54%,var(--stage-height))] short-landscape:[&_.wash-layout]:justify-center short-landscape:[&_.wash-layout]:gap-3 short-landscape:[&_.wash-stage]:w-full short-landscape:[&_.wash-stage]:max-h-none short-landscape:[&_.wash-panel]:self-center short-landscape:[&_.wash-panel]:mt-0 short-landscape:[&_.wash-panel]:py-2! short-landscape:[&_.wash-panel_p]:my-1! short-landscape:[&_.wash-panel]:px-3! short-landscape:[&_.activity-note-heading]:pb-1.5 short-landscape:[&_.wash-step-progress]:mt-2 short-landscape:[&_.wash-step-progress]:pt-1.5`,
     `short-landscape:[&.wash-page]:[--space:6px]! short-landscape:[&.wash-page]:[--activity-heading-space:0px]! short-landscape:[&.wash-page]:pl-[62px] short-landscape:[&>.activity-title]:sr-only short-landscape:[&_.wash-panel]:px-3 short-landscape:[&_.wash-actions]:mt-2`,
     `[@media(orientation:landscape)_and_(max-height:250px)]:[&_.wash-layout]:[--wash-guide-ratio:.95]`,
-    `compact-landscape:[&.wash-page]:pl-[56px]! compact-landscape:[&.wash-page]:pr-2! compact-landscape:[&_.wash-layout]:[--wash-landscape-scene:min(var(--stage-height),calc(100%_-_184px))]! compact-landscape:[&_.wash-panel]:mt-3! compact-landscape:[&_.wash-panel]:[--game-body-size:0.875rem] compact-landscape:[&_.wash-panel_p]:max-w-none compact-landscape:[&_.wash-reset]:min-h-11 compact-landscape:[&_.wash-panel_h2]:text-2xl compact-landscape:[&_.wash-panel_p]:leading-snug! compact-landscape:[&_.wash-step-progress]:mt-1!`,
+    `compact-landscape:[&.wash-page]:pl-[56px]! compact-landscape:[&.wash-page]:pr-2! compact-landscape:[&_.wash-layout]:[--wash-landscape-scene:min(var(--stage-height),calc(100%_-_184px))]! compact-landscape:[&_.wash-panel]:mt-3! compact-landscape:[&_.wash-panel]:[--game-body-size:0.875rem] compact-landscape:[&_.wash-panel_p]:max-w-none compact-landscape:[&_.wash-panel_h2]:text-2xl compact-landscape:[&_.wash-panel_p]:leading-snug! compact-landscape:[&_.wash-step-progress]:mt-1!`,
     `compact-portrait:[&.wash-page]:[--space:8px]! compact-portrait:[&.wash-page]:[--activity-title-gap:8px]! compact-portrait:[&.wash-page]:[--activity-heading-space:0px]! compact-portrait:[&>.activity-title]:sr-only compact-portrait:[&>.wash-back]:z-10 compact-portrait:[&_.wash-layout]:gap-3! compact-portrait:[&_.wash-panel]:py-2! compact-portrait:[&_.wash-panel]:[--game-body-size:0.875rem] compact-portrait:[&_.wash-panel_h2]:text-2xl compact-portrait:[&_.wash-panel_p]:leading-snug! compact-portrait:[&_.wash-step-progress]:mt-1!`,
   ].join(" "),
   "wash-panel": [
@@ -744,7 +768,6 @@ const utilities: Record<string, string> = {
     `[&_.wash-actions_.cta]:font-bold`,
     `portrait-phone:[grid-area:2_/_1]`,
     `portrait-phone:[&_p]:[margin-block:4px] portrait-phone:py-3 portrait-phone:[&_p]:max-w-none portrait-phone:[&_.activity-note-heading]:pb-1.5 portrait-phone:[&_.wash-step-progress]:pt-1.5 portrait-phone:[&_.wash-actions]:mt-2`,
-    `portrait-phone:[&:has(.wash-reset:only-child)_.activity-note-heading]:pr-28 portrait-phone:[&:has(.wash-reset:only-child)_.activity-note-heading]:min-h-12 portrait-phone:[&_.wash-actions:has(>.wash-reset:only-child)]:absolute portrait-phone:[&_.wash-actions:has(>.wash-reset:only-child)]:top-3 portrait-phone:[&_.wash-actions:has(>.wash-reset:only-child)]:right-4 portrait-phone:[&_.wash-actions:has(>.wash-reset:only-child)]:mt-0! portrait-phone:[&_.wash-reset:only-child]:min-h-11`,
   ].join(" "),
   "activity-note-heading": `border-b border-[#a88051] pt-1 pb-3`,
   "wash-progress-row": [
@@ -770,11 +793,6 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "wash-props": [
     `absolute [inset:0] pointer-events-none [z-index:2]`,
-  ].join(" "),
-  "wash-reset": [
-    `font-bold [min-height:48px] [padding:6px_10px] [border-radius:12px] [background:var(--card)] [border:1px_solid_var(--shade)] [text-decoration:underline] [text-underline-offset:4px] [font-size:var(--game-label-size)]`,
-    `[&:hover]:[background:#f2e6d2] [&:hover]:[border-color:#94785e]`,
-    `[&:focus-visible]:[background:#f2e6d2] [&:focus-visible]:[border-color:#94785e]`,
   ].join(" "),
   "wash-reset-dialog": [
     `[width:min(420px,_calc(100%_-_32px))] box-border [margin:auto] [padding:clamp(20px,_4vw,_32px)] [border:2px_solid_var(--shade)] [border-radius:20px] [background:var(--card)] [color:inherit] [box-shadow:0_8px_24px_#392d2233]`,

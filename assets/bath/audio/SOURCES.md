@@ -4,4 +4,6 @@ Trimmed, softened mono MP3 edits of [Mixkit](https://mixkit.co/license/#sfxFree)
 
 [Sponge Washing Body by sangtao](https://sfxfree.com/sound/fs-189675-sponge-washing-body) and [Towel Drying Skin by lucaslara](https://sfxfree.com/sound/fs-154432-towel-drying-skin) are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
-The leaf rustle is a synthesized cue made for this project.
+The leaf removal cue uses [Dry Leaf Crumple by elliotlp](https://sfxfree.com/sound/fs-235754-dry-leaf-crumple), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+`shampoo-lather.wav` is a louder edit of the Soap in hands recording.

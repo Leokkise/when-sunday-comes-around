@@ -1,10 +1,12 @@
 import './background-music'
+import { awardBadge, prepareReplay, readProgress, saveProgress } from './game-progress'
 import { playEffect } from './audio-settings'
 import fabricSound from '../assets/bath/audio/towel.mp3'
 import './index.css'
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ActivityEntry } from './activity-loading'
+import { ActivityEntry, ActivityNavigation } from './activity-loading'
+import { BedtimeQuilt } from './bedtime-transition'
 import { ActivityTitle } from './activity-title'
 import { SmilingCharacterArt, bathSprite, brushFinishMouth } from './bath-scene'
 import { bedtimeChoices, bedtimeOutfits, GarmentArt, garmentAsset, garmentName, garments, type BedtimeOutfit, type Garment } from './bedtime-outfits'
@@ -15,7 +17,7 @@ import { InkFilters } from './ink-filters'
 import { ui } from './ui-classes'
 
 const bedroom = '/bedtime/pajama-bedroom.webp'
-const assets = [bedroom, bathSprite, brushFinishMouth, ...Object.values(categoryPreviews),
+const openingAssets = [bedroom, bathSprite, brushFinishMouth, ...Object.values(categoryPreviews),
   ...bedtimeOutfits.slice(0, 3).map(choice => wardrobePreviews[choice.id].sets!)]
 
 type Outfit = Partial<Record<Garment, BedtimeOutfit>>
@@ -27,6 +29,17 @@ type Category = keyof typeof categories
 const categoryNames = (Object.keys(categories) as Category[]).filter(name =>
   name === 'sets' || bedtimeChoices.some(choice => choice.parts.includes(name)))
 const layers: Garment[] = ['socks', 'pants', 'top', 'headwear', 'mask']
+prepareReplay('dress-up')
+const saved = readProgress<{ pieces: Partial<Record<Garment, string>>; finished: boolean }>('dress-up')
+const restoredOutfit: Outfit = {}
+for (const garment of layers) {
+  const choice = bedtimeChoices.find(outfit => outfit.id === saved?.pieces?.[garment] && outfit.parts.includes(garment))
+  if (choice) restoredOutfit[garment] = choice
+}
+const assets = [...openingAssets, ...layers.flatMap(garment => {
+  const choice = restoredOutfit[garment]
+  return choice ? [garmentAsset(choice, garment)] : []
+})]
 
 function matchesSet(outfit: Outfit, choice: BedtimeOutfit) {
   return layers.every(garment => outfit[garment] === (choice.parts.includes(garment) ? choice : undefined))
@@ -49,9 +62,20 @@ function WornBodyMask({ id, outfit }: { id: string; outfit: Outfit }) {
 }
 
 function DressUp() {
-  const [outfit, setOutfit] = useState<Outfit>({})
+  const [outfit, setOutfit] = useState<Outfit>(restoredOutfit)
   const [category, setCategory] = useState<Category>('sets')
-  const [finished, setFinished] = useState(false)
+  const [finished, setFinished] = useState(Boolean(saved?.finished === true && restoredOutfit.top && restoredOutfit.pants))
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    if (!leaving) return
+    const timer = window.setTimeout(() => window.location.assign('/?from=bedtime#certificate'), 1450)
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) setLeaving(false) }
+    window.addEventListener('pageshow', restore)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pageshow', restore)
+    }
+  }, [leaving])
   const [loading, setLoading] = useState(false)
   const [selectionError, setSelectionError] = useState(false)
   const selectionRequest = useRef(0)
@@ -59,6 +83,10 @@ function DressUp() {
   const wearing = useRef<HTMLDivElement>(null)
   const bodyMask = useId()
   const ready = Boolean(outfit.top && outfit.pants)
+  useEffect(() => {
+    saveProgress('dress-up', { pieces: Object.fromEntries(layers.map(garment => [garment, outfit[garment]?.id])), finished })
+    if (finished) awardBadge('dress-up')
+  }, [outfit, finished])
   const equipped = [...layers].reverse().filter(garment => outfit[garment])
   const worn = layers.flatMap(garment => {
     const choice = outfit[garment]
@@ -121,7 +149,17 @@ function DressUp() {
     options.current?.scrollTo({ top: 0 })
   }
 
-  return <main className={ui('dress-page dress-responsive activity-type activity-title-layout')}>
+  function readyForBed() {
+    if (finished) { setFinished(false); return }
+    playEffect(fabricSound, .44)
+    saveProgress('dress-up', { pieces: Object.fromEntries(layers.map(garment => [garment, outfit[garment]?.id])), finished: true })
+    awardBadge('dress-up')
+    setFinished(true)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.location.assign('/#certificate')
+    else setLeaving(true)
+  }
+
+  return <><main className={ui('dress-page dress-responsive activity-type activity-title-layout')} inert={leaving}>
     <InkFilters />
     <a href="/brush-teeth/" className={ui('wash-back dress-back')} aria-label="Back to Brush Teeth">
       <svg className={ui('ink-wiggle')} viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -166,7 +204,7 @@ function DressUp() {
       </div>
       <section className={ui('dress-panel')} aria-label="Outfit choices" aria-busy={loading}>
         <p className={finished ? '[font-size:var(--game-body-size)] leading-snug' : 'sr-only'} role="status">
-          {finished ? 'Snug and ready for bed. Good night!' : currentSet
+          {finished ? 'Snug and ready for bed. You earned the Bedtime badge!' : currentSet
             ? `${currentSet.name} pajamas picked!` : worn.length > 0 && `Your mix: ${worn.join(', ')}.`}
         </p>
         <div className={ui('dress-picker')} hidden={finished}>
@@ -200,7 +238,7 @@ function DressUp() {
         </div>
         <div className={ui('dress-actions')}>
           <button type="button" className={ui('cta cta-dress')}
-            disabled={!ready || loading} onClick={() => { playEffect(fabricSound, .44); setFinished(!finished) }}>
+            disabled={!ready || loading} onClick={readyForBed}>
             {finished ? 'Change outfit' : 'Ready for bed'}
           </button>
           <button type="button" className={ui('dress-shuffle')} hidden={finished} disabled={loading} onClick={shuffle}>
@@ -209,6 +247,7 @@ function DressUp() {
             </svg>
             Shuffle
           </button>
+          <ActivityNavigation game="dress-up" />
           <p className={ui('dress-load-feedback')} aria-live="polite">
             {loading ? 'Getting your outfit ready…' : selectionError ? 'That outfit didn’t load. Try picking it again.' : ''}
           </p>
@@ -216,6 +255,11 @@ function DressUp() {
       </section>
     </div>
   </main>
+    {leaving && <div className={ui('night-transition')} role="status">
+      <div className={ui('night-blanket-cover')}><BedtimeQuilt /></div>
+      <span className="sr-only">Opening your certificate</span>
+    </div>}
+  </>
 }
 
 createRoot(document.getElementById('root')!).render(

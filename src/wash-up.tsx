@@ -1,10 +1,11 @@
 import './background-music'
+import { awardBadge, prepareReplay } from './game-progress'
 import { ui } from './ui-classes'
 import './index.css'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { InkFilters } from './ink-filters'
-import { ActivityEntry } from './activity-loading'
+import { ActivityEntry, ActivityNavigation } from './activity-loading'
 import { ActivityTitle } from './activity-title'
 import { HairShine, BodyShine } from './character-shine'
 import { bathSprite, bathTools as tools, BathSupplies, ToolArt } from './bath-scene'
@@ -143,6 +144,7 @@ const steps: { title: string; hint: string; tool?: Tool; spots: typeof dirtSpots
 ]
 
 const checkpointKey = 'when-sunday-comes-around.wash-up.v1'
+prepareReplay('wash-up', checkpointKey)
 
 function readCheckpoint() {
   try {
@@ -213,9 +215,9 @@ function WashUp() {
     observer.observe(stage)
     return () => observer.disconnect()
   }, [])
-  const resetDialog = useRef<HTMLDialogElement>(null)
   const wettingSweepStart = useRef<number | null>(null)
   const massageStart = useRef<{ x: number; y: number; area: ShampooArea } | null>(null)
+  const pendingTouchLather = useRef<number | null>(null)
   const scalpPath = useRef<SVGPathElement>(null)
   const step = steps[phase]
   const shampooing = step?.tool === 'Shampoo'
@@ -229,6 +231,17 @@ function WashUp() {
   const wettingDirection = wettingDirections[wettingPasses]
   const done = !step || (wettingHair ? !wettingDirection : shampooing ? massages === shampooMoves : cleaned.length === step.spots.length)
   const finishedBath = done && phase >= steps.length - 1
+  useEffect(() => {
+    if (!done) return
+    if (finishedBath) { awardBadge('wash-up'); return }
+    const timer = window.setTimeout(() => {
+      goTo(phase + 1)
+      if (document.activeElement === document.body || stageRef.current?.contains(document.activeElement)) {
+        requestAnimationFrame(() => document.getElementById('wash-title')?.focus())
+      }
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [done, finishedBath, phase])
   useEffect(() => {
     if (done) sounds.stopShower()
   }, [done, sounds])
@@ -284,7 +297,7 @@ function WashUp() {
 
   function useOn(names: string[]) {
     if (!ready || done || !names.some(name => !cleaned.includes(name))) return
-    if (phase !== 0) sounds.play(usingShower ? 'water' : drying ? 'dry' : sponging ? 'scrub' : 'soap')
+    sounds.play(phase === 0 ? 'leaf' : usingShower ? 'water' : drying ? 'dry' : sponging ? 'scrub' : 'soap')
     setCleaned(previous => [...new Set([...previous, ...names])])
   }
 
@@ -301,9 +314,10 @@ function WashUp() {
     setPouring(true)
   }
 
-  function rubHair(area: ShampooArea, position?: { x: number; y: number }) {
+  function rubHair(area: ShampooArea, position?: { x: number; y: number }, touchPointer?: number) {
     if (!rubbingShampoo || pouring || done || shampooProgress[area] >= shampooRubsPerArea) return
-    sounds.play('lather')
+    if (touchPointer === undefined) sounds.play('lather')
+    else pendingTouchLather.current = touchPointer
     setShampoo(previous => {
       const progress = addShampooRub(previous.progress, area)
       if (progress === previous.progress) return previous
@@ -438,7 +452,7 @@ function WashUp() {
       const dy = clientY - start.y
       if (Math.hypot(dx, dy) >= Math.max(3, scalp.width * .05)) {
         massageStart.current = { x: clientX, y: clientY, area }
-        rubHair(area, { x, y })
+        rubHair(area, { x, y }, event.pointerType === 'mouse' ? undefined : event.pointerId)
       }
       return
     }
@@ -553,7 +567,7 @@ function WashUp() {
     setCleaned([])
   }
 
-  const actionHint = finishedBath ? 'All clean and dry!' : shampooing && ready
+  const actionHint = finishedBath ? 'All clean and dry! You earned the Take a Bath badge.' : shampooing && ready
     ? done ? 'Now wash off the bubbles.'
       : pouring ? 'Adding shampoo…'
       : shampooApplied ? 'Rub each part of the hair.'
@@ -592,7 +606,7 @@ function WashUp() {
             <span>Step <strong>{phase + 1}</strong> of {steps.length}</span>
           </div>}
           <header className={ui("activity-note-heading")}>
-            <h2 id="wash-title" className={ui("ink-wiggle")}>{finishedBath ? 'Bath done!' : step?.title}</h2>
+            <h2 id="wash-title" tabIndex={-1} className={ui("ink-wiggle activity-heading-focus")}>{finishedBath ? 'Bath done!' : step?.title}</h2>
           </header>
           <p>{instruction}</p>
           {!finishedBath && step && (!shampooing || (shampooApplied && !pouring)) && <div className={ui("wash-step-progress")}>
@@ -613,13 +627,19 @@ function WashUp() {
           </div>}
           <p className="sr-only" role="status">{!done && wrong ? (rubbingShampoo ? 'Use your hands to rub the hair.' : requiredTool ? `Find the ${requiredTool.toLowerCase()}.` : 'Use your hands to pick up the leaves.') : ''}</p>
 
-          {(done || phase > 0 || cleaned.length > 0 || selected) && <div className={ui("wash-actions mt-3")}>
-            {finishedBath && <a className={ui("cta cta-brush")} href="/brush-teeth/?start=1">Let’s brush our teeth</a>}
-            {done && <button className={ui("cta")} type="button" onClick={() => goTo(finishedBath ? 0 : phase + 1)}>{finishedBath ? 'Play again' : 'Next step'}</button>}
-            {!finishedBath && (phase > 0 || cleaned.length > 0 || selected) && <button className={ui("wash-reset")} type="button" onClick={() => resetDialog.current?.showModal()}>Start over</button>}
-          </div>}
+          <div className={ui("wash-actions mt-3")}>
+            {finishedBath && <a className={ui("cta cta-brush")} href="/brush-teeth/">Let’s brush our teeth</a>}
+            <ActivityNavigation game="wash-up" />
+          </div>
         </div>
-        <div ref={stageRef} className={ui("wash-stage")} data-wetting-hair={wettingHair} data-grabbing={grabbing && !finishedBath} onPointerLeave={() => setShampooCursor(undefined)} onLostPointerCapture={event => {
+        <div ref={stageRef} className={ui("wash-stage")} data-wetting-hair={wettingHair} data-grabbing={grabbing && !finishedBath} onPointerLeave={() => setShampooCursor(undefined)}
+          onPointerUp={event => {
+            if (pendingTouchLather.current !== event.pointerId) return
+            pendingTouchLather.current = null
+            sounds.play('lather')
+          }}
+          onLostPointerCapture={event => {
+          if (pendingTouchLather.current === event.pointerId) pendingTouchLather.current = null
           massageStart.current = null
           soapStart.current = null
           towelStrokeStart.current = null
@@ -756,7 +776,6 @@ function WashUp() {
               const art = <span className={ui('dirt dirt-' + spot.kind)} aria-hidden="true" />
               return active && (isLeaf || !cleared)
                 ? <button className={ui("wash-spot")} type="button" key={spot.name} style={style} data-spot={spot.name} data-falling={isLeaf && cleared} disabled={!ready || cleared} aria-label={'Clean ' + spot.name} onClick={isLeaf ? () => {
-                  sounds.play('leaf')
                   setSelected(undefined)
                   useOn([spot.name])
                 } : undefined}>{art}</button>
@@ -807,17 +826,6 @@ function WashUp() {
           </div>
         </div>
       </section>
-      <dialog ref={resetDialog} className={ui("wash-reset-dialog")} aria-labelledby="wash-reset-title" aria-describedby="wash-reset-description">
-        <h2 id="wash-reset-title" className={ui("ink-wiggle")}>Start over?</h2>
-        <p id="wash-reset-description">You’ll go back to the first step. Your game will start fresh.</p>
-        <div className={ui("wash-actions")}>
-          <button className={ui("cta")} type="button" autoFocus onClick={() => resetDialog.current?.close()}>Keep playing</button>
-          <button className={ui("cta wash-retry")} type="button" onClick={() => {
-            resetDialog.current?.close()
-            goTo(0)
-          }}>Start over</button>
-        </div>
-      </dialog>
     </main>
   )
 }

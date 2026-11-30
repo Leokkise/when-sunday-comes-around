@@ -1,7 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
+import './index.css'
 import { InkFilters } from './ink-filters'
 import { ui } from './ui-classes'
+import { GameAwards } from './game-awards'
+import { canPlayGame, gameEntryHref, gameOrder, hasBadge, type Game } from './game-progress'
 import washArt from '../assets/home/home-wash.webp'
 import brushArt from '../assets/home/home-brush.webp'
 import bedtimeArt from '../assets/home/home-dress.webp'
@@ -11,16 +14,48 @@ import riceArt from '../assets/home/home-fried-rice.webp'
 import './background-music'
 import { audioVolume, setAudioVolume } from './audio-settings'
 
-const games = [
-  { name: 'Go, Grow, Glow!', href: '/go-grow-glow/', art: pantryArt, hint: 'Match foods to their trays.', paper: '#fff9e4' },
-  { name: 'Fried Rice with Egg and Carrot', href: '/fried-rice/', art: riceArt, hint: 'Cook a plate of rice and share it.', paper: '#f8e8d3' },
-  { name: 'Sunday Hoops', href: '/basketball/', art: hoopsArt, hint: 'Aim for the hoop and take a shot.', paper: '#fff3cc' },
-  { name: 'Wash Up', href: '/wash-up/', art: washArt, hint: 'Wash, rinse, and dry.', paper: '#fff3cc' },
-  { name: 'Brush Up', href: '/brush-teeth/', art: brushArt, hint: 'Brush away the food bits.', paper: '#fff9e4' },
-  { name: 'Bedtime', href: '/dress-up/', art: bedtimeArt, hint: 'Find a cozy pair of pajamas.', paper: '#f8e8d3' },
+const gameCards = [
+  { name: 'Go, Grow, Glow!', id: 'go-grow-glow' as Game, href: '/go-grow-glow/', art: pantryArt, hint: 'Match foods to their trays.', paper: '#fff9e4' },
+  { name: 'Fried Rice with Egg and Carrot', id: 'fried-rice' as Game, href: '/fried-rice/', art: riceArt, hint: 'Cook a plate of rice and share it.', paper: '#f8e8d3' },
+  { name: 'Sunday Hoops', id: 'basketball' as Game, href: '/basketball/', art: hoopsArt, hint: 'Aim for the hoop and take a shot.', paper: '#fff3cc' },
+  { name: 'Wash Up', id: 'wash-up' as Game, href: '/wash-up/', art: washArt, hint: 'Wash, rinse, and dry.', paper: '#fff3cc' },
+  { name: 'Brush Up', id: 'brush-teeth' as Game, href: '/brush-teeth/', art: brushArt, hint: 'Brush away the food bits.', paper: '#fff9e4' },
+  { name: 'Bedtime', id: 'dress-up' as Game, href: '/dress-up/', art: bedtimeArt, hint: 'Find a cozy pair of pajamas.', paper: '#f8e8d3' },
 ]
 
+const games = gameOrder.map(id => gameCards.find(card => card.id === id)!)
+const earnedBadges = () => games.map(game => game.id).filter(hasBadge)
+
 function Home() {
+  const introColumn = useRef<HTMLDivElement>(null)
+  const introPanel = useRef<HTMLElement>(null)
+  const lastCard = useRef<HTMLLIElement>(null)
+  useLayoutEffect(() => {
+    const column = introColumn.current
+    const panel = introPanel.current
+    const card = lastCard.current
+    if (!column || !panel || !card) return
+    const align = () => {
+      const offset = Math.max(0, card.offsetHeight - panel.offsetHeight)
+      column.style.setProperty('--home-intro-end-offset', `${offset}px`)
+    }
+    const observer = new ResizeObserver(align)
+    observer.observe(panel)
+    observer.observe(card)
+    align()
+    return () => observer.disconnect()
+  }, [])
+
+  const [earned, setEarned] = useState(earnedBadges)
+  useEffect(() => {
+    const sync = () => setEarned(earnedBadges())
+    window.addEventListener('pageshow', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('pageshow', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
   const [levels, setLevels] = useState(() => ({ music: audioVolume('music'), effects: audioVolume('effects') }))
   useEffect(() => {
     const sync = () => setLevels({ music: audioVolume('music'), effects: audioVolume('effects') })
@@ -32,50 +67,84 @@ function Home() {
     }
   }, [])
 
+  const next = games.find(game => !earned.includes(game.id) && canPlayGame(game.id, earned))
   return <main>
     <InkFilters />
-    <section id="games" className={ui('home-games')} aria-labelledby="games-title">
+    <section id="games" className={ui('home-games print:hidden')} aria-labelledby="games-title">
       <div className={ui('home-games-layout')}>
-        <header className={ui('home-games-copy')}>
-          <svg className={ui('home-games-stitching')} aria-hidden="true">
-            <rect width="100%" height="100%" rx="17" />
-          </svg>
-          <h1 id="games-title" className={ui('home-games-heading ink-wiggle')}>Pick a game</h1>
-          <p>Match foods, cook fried rice, shoot hoops, or get ready for bed with a bath, a brush, and cozy pajamas.</p>
-          <p className={ui('home-games-hint')}>Scroll to see all six games. Pick any card to play.</p>
-          <fieldset className="relative mt-1 grid w-full min-w-0 gap-1 border-t border-dashed border-[#a28469] pt-2 text-left">
-            <legend className="pr-2 text-lg text-[#5b402e]">Volume</legend>
-            {(['music', 'effects'] as const).map(channel => (
-              <label key={channel} className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-2 text-base text-[#5b402e]">
-                <span>{channel === 'music' ? 'Background music' : 'Sound effects'}</span>
-                <span aria-hidden="true">{levels[channel]}%</span>
-                <input type="range" min="0" max="100" step="5" value={levels[channel]}
-                  aria-label={channel === 'music' ? 'Background music' : 'Sound effects'}
-                  aria-valuetext={levels[channel] + '%'}
-                  className="col-span-2 h-11 w-full min-w-0 cursor-pointer accent-[#825738] focus-visible:outline-2 focus-visible:outline-offset-2"
-                  onChange={event => setAudioVolume(channel, event.currentTarget.valueAsNumber)} />
-              </label>
-            ))}
-          </fieldset>
-        </header>
-        <ul className={ui('home-game-stack')}>
-          {games.map(({ name, href, art, hint, paper }, index) =>
-            <li key={href} className={ui('home-game-card')} style={{
-              '--game-paper': paper,
-              '--game-stack-offset': `${index * 9}px`,
-            } as CSSProperties}>
-              <a href={href} className={ui('home-game-link')}>
-                <img draggable={false} src={art} alt="" className={ui('home-game-art')} loading="lazy" decoding="async" />
-                <div className={ui('home-game-info')}>
-                  <h2>{name}</h2>
-                  <p>{hint}</p>
-                </div>
-                <span className={ui('home-game-arrow')} aria-hidden="true">→</span>
+        <div ref={introColumn} className={ui('home-intro-column')}>
+        <header ref={introPanel} className={ui('home-games-copy')}>
+          <div className="min-w-0">
+            <p className="mb-1.5 text-base text-[#73523d]">When Sunday Comes Around</p>
+            <h1 id="games-title" className={ui('home-games-heading ink-wiggle')}>Your Sunday games</h1>
+            <p className="mt-2.5 text-lg leading-snug max-sm:mt-1.5 max-sm:text-base">Finish games to earn badges and unlock more.</p>
+            <div className={ui('home-intro-actions')}>
+              {next && <a href={next.href} className={ui('home-primary-action')}>{earned.length ? 'Continue playing' : 'Play Go, Grow, Glow!'}</a>}
+              <a href="#awards" className={ui('home-secondary-action justify-between gap-3 max-sm:grow')}>
+                <span>My awards</span><span className="text-sm tabular-nums">{earned.length} of {games.length}</span>
               </a>
-            </li>)}
-        </ul>
+            </div>
+          </div>
+          <div className="grid min-w-0 gap-4">
+            <fieldset className={ui('home-sound-settings')}>
+                <legend className="px-2 text-lg leading-tight text-[#5b402e]">
+                  Sound settings
+                </legend>
+                {(['music', 'effects'] as const).map(channel => (
+                  <label key={channel} className={ui('home-volume-control')}>
+                    <span>{channel === 'music' ? 'Background music' : 'Sound effects'}</span>
+                    <span aria-hidden="true" className="tabular-nums text-[#73523d]">{levels[channel]}%</span>
+                    <input type="range" min="0" max="100" step="5" value={levels[channel]}
+                      aria-label={channel === 'music' ? 'Background music' : 'Sound effects'}
+                      aria-valuetext={levels[channel] + '%'}
+                      className="col-span-2 h-10 w-full min-w-0 cursor-pointer accent-[#825738]"
+                      onChange={event => setAudioVolume(channel, event.currentTarget.valueAsNumber)} />
+                  </label>
+                ))}
+            </fieldset>
+          </div>
+        </header>
+        </div>
+        <ol className={ui('home-game-stack')} aria-label="Games in play order">
+          {games.map(({ id, name, href, art, hint, paper }, index) => {
+            const won = earned.includes(id)
+            const open = canPlayGame(id, earned)
+            const contents = <>
+              <div className={ui('home-game-cap')}>
+                <span className={ui('home-game-order')}>Game {index + 1} of {games.length}</span>
+                {won && <span className={ui('home-game-status home-game-earned')}>
+                  <span aria-hidden="true" className="size-2 rounded-full bg-[#efcd84]" />
+                  Badge earned
+                </span>}
+                {!open && <span className={ui('home-game-status home-game-locked')}>
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg>
+                  Locked
+                </span>}
+              </div>
+              <img draggable={false} src={art} alt="" className={ui('home-game-art')} loading="lazy" decoding="async" />
+              <div className={ui('home-game-info')}>
+                <div className={ui('home-game-actions')}>
+                  <div className="min-w-0 grow basis-48">
+                    <h2 className={ui('ink-wiggle')}>{!open && id === 'fried-rice' ? 'Fried Rice' : name}</h2>
+                    <p className="mt-1">{open ? hint : 'Finish the previous game to unlock.'}</p>
+                  </div>
+                  {open && <span className={ui('home-game-play')} aria-hidden="true">
+                    <span className={ui('home-game-play-icon')} />
+                    Play
+                  </span>}
+                </div>
+              </div>
+            </>
+            return <li key={id} ref={index === games.length - 1 ? lastCard : undefined} className={ui('home-game-card')} data-open={open}
+              style={{ '--game-paper': paper, '--game-stack-offset': `${index * 9}px` } as CSSProperties}>
+              {open ? <a href={gameEntryHref(href, won)} className={ui('home-game-link')} aria-label={`Play ${name}${won ? ', badge earned' : ''}`}>{contents}</a> :
+                <div className={ui('home-game-link')} aria-disabled="true">{contents}</div>}
+            </li>
+          })}
+        </ol>
       </div>
     </section>
+    <GameAwards earned={earned} />
   </main>
 }
 

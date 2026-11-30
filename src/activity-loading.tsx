@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ui } from './ui-classes'
 import { BedtimeQuilt, nightQuilt } from './bedtime-transition'
 import { loadImage } from './image-loading'
+import { awardBadge, canPlayGame, gameOrder, hasBadge, nextGamePath, type Game } from './game-progress'
 
 const activityCursors = ['/cursors/bath-pointer.svg', '/cursors/bath-pointer-hover.svg', '/cursors/hand-grab.svg', '/cursors/hand-grabbing.svg']
 
 type LoadingCancel = { label: string; onClick: () => void }
 
-export function ActivityEntry({ assets, label, errorMessage, children, night = false, onReady, cancel }: {
+type ActivityProps = {
   assets: readonly string[]
   label: string
   errorMessage: string
@@ -15,7 +16,50 @@ export function ActivityEntry({ assets, label, errorMessage, children, night = f
   night?: boolean
   onReady?: () => void
   cancel?: LoadingCancel
-}) {
+}
+
+export function ActivityEntry(props: ActivityProps) {
+  const game = gameOrder.find(id => window.location.pathname.replace(/\/$/, '') === '/' + id)
+  if (game && !canPlayGame(game, gameOrder.filter(hasBadge))) {
+    return <main className="mx-auto grid min-h-svh max-w-md content-center justify-items-center gap-5 px-6 text-center text-[#5b402e]">
+      <h1 className="text-4xl">This game is locked</h1>
+      <p className="text-xl">Finish the earlier games to open this one.</p>
+      <a href="/#games" className={ui('cta')}>Back to the games</a>
+    </main>
+  }
+  return <ActivityScene {...props} />
+}
+
+export function ActivityNavigation({ game }: { game: Game }) {
+  const [earned, setEarned] = useState(() => hasBadge(game))
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    const sync = () => setEarned(hasBadge(game))
+    window.addEventListener('sunday-badge', sync)
+    window.addEventListener('pageshow', sync)
+    window.addEventListener('storage', sync)
+    sync()
+    return () => {
+      window.removeEventListener('sunday-badge', sync)
+      window.removeEventListener('pageshow', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [game])
+
+  const target = nextGamePath(game, gameOrder.filter(hasBadge))
+  const className = ui('activity-skip')
+  return <>
+    {earned ? <a href={target} className={className}>{target.startsWith('/#') ? 'My awards' : 'Next game'}</a> :
+      <button type="button" className={className} onClick={() => {
+        awardBadge(game)
+        if (hasBadge(game)) window.location.assign(target)
+        else setError(true)
+      }}>Skip game</button>}
+    {error && <p role="status" className="mt-1 rounded-md bg-[#fffaf0] p-2 text-sm text-[#5b402e]">Browser storage is needed to save the badge.</p>}
+  </>
+}
+
+function ActivityScene({ assets, label, errorMessage, children, night = false, onReady, cancel }: ActivityProps) {
   const [phase, setPhase] = useState<'loading' | 'rendering' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState(0)

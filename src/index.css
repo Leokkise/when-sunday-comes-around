@@ -8,6 +8,8 @@
 @source "../go-grow-glow/index.html";
 @source "../fried-rice/index.html";
 
+@custom-variant home-roomy (@media (min-width: 1100px) and (min-height: 800px));
+
 @custom-variant short-landscape (@media (orientation:landscape) and (max-height:520px));
 @custom-variant portrait-tablet (@media (orientation:portrait) and (min-width:761px) and (max-width:1100px));
 @custom-variant portrait-phone (@media (orientation:portrait) and (max-width:760px));
@@ -34,7 +36,7 @@
   }
 
   ::selection {
-    background-color: #f3ce91;
+    background-color: #dfc3a5;
     color: #3f2c20;
   }
 }

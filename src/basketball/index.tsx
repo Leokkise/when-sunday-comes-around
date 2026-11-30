@@ -1,9 +1,10 @@
 import { effectVolume } from '../audio-settings'
 import '../background-music'
+import { awardBadge, prepareReplay, readProgress, saveProgress } from '../game-progress'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
-import { ActivityEntry } from '../activity-loading'
+import { ActivityEntry, ActivityNavigation } from '../activity-loading'
 import { ActivityBackLink } from '../activity-back-link'
 import { ActivityTitle } from '../activity-title'
 import { InkFilters } from '../ink-filters'
@@ -77,7 +78,16 @@ function Basketball() {
   const [walkingRight, setWalkingRight] = useState(false)
   const [characterLoad, setCharacterLoad] = useState<'loading' | 'error' | null>(null)
   const [message, setMessage] = useState('')
-  const [round, setRound] = useState({ shots: 0, baskets: 0, spot: 0 })
+  const [round, setRound] = useState(() => {
+    const saved = readProgress<{ shots: number; baskets: number; spot: number }>('basketball')
+    return saved && Number.isInteger(saved.baskets) && saved.baskets >= 0 && saved.baskets <= basketGoal
+      && Number.isInteger(saved.shots) && saved.shots >= saved.baskets && shootingSpots[saved.spot] !== undefined
+      ? saved : { shots: 0, baskets: 0, spot: 0 }
+  })
+  useEffect(() => {
+    saveProgress('basketball', round)
+    if (round.baskets >= basketGoal) awardBadge('basketball')
+  }, [round])
   const [flight, setFlight] = useState<ShotFrame | null>(null)
   const [movingX, setMovingX] = useState<number | null>(null)
   const [madeBasket, setMadeBasket] = useState(false)
@@ -290,14 +300,6 @@ function Basketball() {
     frameId.current = requestAnimationFrame(animate)
   }
 
-  function restart() {
-    setRound({ shots: 0, baskets: 0, spot: 0 })
-    setAim(defaultAim)
-    setMessage('')
-    setMadeBasket(false)
-    court.current?.focus()
-  }
-
   const drawX = movingX ?? playerX
   const handY = playerPosition.y + idleBallY
   const bounce = dribbleTime === null ? 0 : Math.min(1, Math.min(dribbleTime, 1 - dribbleTime) / .46)
@@ -319,7 +321,7 @@ function Basketball() {
     <ActivityTitle>Sunday Hoops</ActivityTitle>
     <dialog ref={tutorial} className={ui('hoops-panel hoops-tutorial')} aria-labelledby="hoops-tutorial-title"
       onCancel={event => { if (!started) event.preventDefault() }} onClose={() => setStarted(true)}>
-      <h2 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title')}>How to play</h2>
+      <h2 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title activity-heading-focus')}>How to play</h2>
       <ol className={ui('hoops-tutorial-steps')}>
         {tutorialSteps.map(({ label, touchLabel, art }) => <li key={label} className={ui('hoops-tutorial-step')}>
           {art ? <img draggable={false} src={art} alt="" width="84" height="84" />
@@ -346,6 +348,7 @@ function Basketball() {
     <div className={ui('hoops-play-layout')}>
       <div className={ui('hoops-challenge')}>
         <BasketballProgress baskets={Math.min(basketGoal, basketsShown)} goal={basketGoal} idle={canShoot} />
+        {!complete && <div className={ui('hoops-skip')}><ActivityNavigation game="basketball" /></div>}
         <button ref={court} type="button" className={ui('hoops-stage')} aria-label="Aim and shoot the basketball"
           aria-describedby="hoops-hint" aria-disabled={!canShoot || !forwardAim} tabIndex={complete ? -1 : 0} data-phase={phase}
           onPointerMove={event => {
@@ -462,10 +465,10 @@ function Basketball() {
         </button>
         {complete && <div className={ui('hoops-result')}>
           <div className={ui('hoops-panel hoops-result-card')} aria-labelledby="hoops-complete-title">
-            <h2 ref={completionTitle} tabIndex={-1} id="hoops-complete-title" className={ui('ink-wiggle hoops-panel-title')}>Challenge complete!</h2>
-            <p className={ui('hoops-panel-copy')}>You made all ten baskets!</p>
+            <h2 ref={completionTitle} tabIndex={-1} id="hoops-complete-title" className={ui('ink-wiggle hoops-panel-title activity-heading-focus')}>Challenge complete!</h2>
+            <p className={ui('hoops-panel-copy')}>You made all ten baskets and earned the Sunday Hoops badge!</p>
             <div className={ui('hoops-panel-actions')}>
-              <button type="button" className={ui('cta')} onClick={restart}>Play again</button>
+              <ActivityNavigation game="basketball" />
             </div>
           </div>
         </div>}
@@ -507,6 +510,7 @@ function Basketball() {
   </main>
 }
 
+prepareReplay('basketball')
 createRoot(document.getElementById('root')!).render(
   <ActivityEntry assets={openingArt} label="Getting the court ready…" errorMessage="The court couldn’t load.">
     <Basketball />

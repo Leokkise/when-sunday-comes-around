@@ -1,15 +1,16 @@
 import { effectVolume } from '../audio-settings'
 import '../background-music'
+import { awardBadge, prepareReplay, readProgress, saveProgress } from '../game-progress'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
-import { ActivityEntry } from '../activity-loading'
+import { ActivityEntry, ActivityNavigation } from '../activity-loading'
 import { ActivityBackLink } from '../activity-back-link'
 import { ActivityTitle } from '../activity-title'
 import { InkFilters } from '../ink-filters'
 import { loadImage } from '../image-loading'
 import { ui } from '../ui-classes'
-import { groups, makeOrder, type Food } from './foods'
+import { foods, groups, makeOrder, type Food } from './foods'
 import goodMark from '../../assets/pantry/scene/right-mark.webp'
 import tray from '../../assets/pantry/scene/tray.webp'
 import tablecloth from '../../assets/pantry/scene/tablecloth.webp'
@@ -41,15 +42,20 @@ const particles = Array.from({ length: 12 }, (_, index) => {
     } as CSSProperties,
   }
 })
-const initialOrder = makeOrder()
+prepareReplay('go-grow-glow')
+const saved = readProgress<{ ids: string[]; count: number }>('go-grow-glow')
+const savedOrder = Array.isArray(saved?.ids) ? saved.ids.map(id => foods.find(food => food.id === id)) : []
+const validOrder = savedOrder.length === foods.length && savedOrder.every(Boolean) && new Set(savedOrder).size === foods.length
+const initialOrder = validOrder ? savedOrder as Food[] : makeOrder()
+const initialCount = validOrder && saved && Number.isInteger(saved.count) && saved.count >= 0 && saved.count <= foods.length ? saved.count : 0
 const compactClothMedia = '(max-width: 760px)'
 const openingCloth = matchMedia(compactClothMedia).matches ? compactTablecloth : tablecloth
-const openingArt = [openingCloth, notePaper, tray, goodMark, initialOrder[0].image]
+const openingArt = [openingCloth, notePaper, tray, goodMark, ...initialOrder.slice(0, initialCount + 1).map(food => food.image)]
 function Pantry() {
-  const [order, setOrder] = useState(initialOrder)
+  const order = initialOrder
   const [nextLoad, setNextLoad] = useState<'loading' | 'error' | null>(null)
   const loadingNext = useRef(false)
-  const [sortedCount, setSortedCount] = useState(0)
+  const [sortedCount, setSortedCount] = useState(initialCount)
   const [selected, select] = useState<Food | null>(null)
   const [needsFood, setNeedsFood] = useState(false)
   const [feedback, setFeedback] = useState<{group:string; correct:boolean; serial:number} | null>(null)
@@ -95,6 +101,10 @@ function Pantry() {
     return () => animation.cancel()
   }, [sortedCount])
   const done = sortedCount === order.length
+  useEffect(() => {
+    saveProgress('go-grow-glow', { ids: order.map(food => food.id), count: sortedCount })
+    if (done) awardBadge('go-grow-glow')
+  }, [order, sortedCount, done])
   const nextFood = order[sortedCount]
   const serving = success ? undefined : nextFood
   const noteFood = done ? undefined : serving ?? success
@@ -102,19 +112,12 @@ function Pantry() {
   const matchedGroup = feedback?.correct ? feedback.group : undefined
   const waitingForFood = !done && nextLoad === 'loading'
   const nextServing = useCallback(async (keyboard: boolean) => {
-    if (loadingNext.current) return
-    const nextOrder = done ? makeOrder() : order
-    const foodToLoad = nextOrder[done ? 0 : sortedCount]
+    if (loadingNext.current || !nextFood) return
     loadingNext.current = true
     keyboardPlacement.current = keyboard
     setNextLoad('loading')
     try {
-      await loadImage(foodToLoad.image)
-      if (done) {
-        setSortedCount(0)
-        setOrder(nextOrder)
-        setFeedback(null)
-      }
+      await loadImage(nextFood.image)
       select(null); setSuccess(null); setNeedsFood(false)
       skipClick.current = false
       setNextLoad(null)
@@ -124,7 +127,7 @@ function Pantry() {
     } finally {
       loadingNext.current = false
     }
-  }, [done, order, sortedCount])
+  }, [nextFood])
   useEffect(() => {
     if (success && nextFood) void nextServing(keyboardPlacement.current)
   }, [nextFood, nextServing, success])
@@ -225,7 +228,7 @@ function Pantry() {
           <section aria-label="Food trays" className={ui('pantry-trays')}>
             {groups.map(g => {
               const placed = packed.filter(food => food.group === g.name)
-              return <button key={g.name} data-basket={g.name} aria-label={`${g.name} tray. ${g.clue}`} disabled={Boolean(success)}
+              return <button key={g.name} data-basket={g.name} aria-label={`${g.name} tray. ${g.clue}`} disabled={done || Boolean(success)}
                 data-placing={matchedGroup === g.name || undefined} className={ui('pantry-tray')}
                 onClick={e => selected ? place(selected,g.name,undefined,e.detail === 0) : setNeedsFood(true)}>
                 <span className={ui('pantry-tray-sprite')}>
@@ -255,12 +258,12 @@ function Pantry() {
       <aside aria-labelledby="pantry-title" className={ui('pantry-panel')} style={{ '--activity-note-paper': `url(${notePaper})` } as CSSProperties}>
         <header className={ui('pantry-note-heading')}>
           <h2 id="pantry-title" className={ui('pantry-title ink-wiggle')}>{done ? 'Lunch is packed!' : noteFood?.name}</h2>
-          <p className={ui('pantry-step')}>{done ? `${order.length} of ${order.length} matched` : `Food ${sortedCount + (serving ? 1 : 0)} of ${order.length}`}</p>
+          <p className={ui('pantry-step')}>{done ? 'Go, Grow, Glow! badge earned' : `Food ${sortedCount + (serving ? 1 : 0)} of ${order.length}`}</p>
         </header>
         {noteFood && <p id="food-clue"><strong>Tip</strong> <span aria-hidden="true">·</span> {noteFood.tip}</p>}
         <div role="status" className={needsFood || waitingForFood || nextLoad === 'error' ? ui('pantry-feedback') : 'sr-only'}>
           {!done && matchedGroup && <span key={feedback?.serial} className="sr-only">Matched to {matchedGroup}.</span>}
-          {done && <span className="sr-only">You filled all three trays.</span>}
+          {done && <span className="sr-only">You filled all three trays and earned the Go, Grow, Glow! badge.</span>}
           {feedback && !feedback.correct && <span key={feedback.serial} className="sr-only">Try a different tray.</span>}
           {needsFood && <p>Pick a food first.</p>}
           {waitingForFood && <p>Getting the next food…</p>}
@@ -270,11 +273,13 @@ function Pantry() {
           <h3 className="font-bold">How to play</h3>
           <p>Find the matching tray. Drag the food there, or tap the food and then the tray.</p>
         </div>}
-        {success && (done || nextLoad === 'error') && <div className={ui('pantry-actions')}>
-          <button autoFocus={keyboardPlacement.current} disabled={nextLoad === 'loading'} onClick={e => void nextServing(e.detail === 0)}
-            className={ui('cta pantry-continue')}>{nextLoad === 'loading' ? 'Loading food…' : nextLoad === 'error' ? 'Try again' : 'Play again'}</button>
-          {done && <a href="/" className={ui('pantry-home')}>Home</a>}
-        </div>}
+        <div className={ui('pantry-actions')}>
+          {!done && success && nextLoad === 'error' && <>
+            <button autoFocus={keyboardPlacement.current} onClick={e => void nextServing(e.detail === 0)}
+              className={ui('cta pantry-continue')}>Try again</button>
+          </>}
+          <ActivityNavigation game="go-grow-glow" />
+        </div>
       </aside>
     </div>
   </main>

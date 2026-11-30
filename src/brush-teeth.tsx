@@ -1,14 +1,17 @@
 import './background-music'
+import { awardBadge, prepareReplay } from './game-progress'
 import { playEffect } from './audio-settings'
-import brushingSound from '../assets/bath/audio/scrub.mp3'
-import rinseSound from '../assets/bath/audio/rinse.mp3'
-import squeezeSound from '../assets/bath/audio/dispenser.mp3'
+import { createBrushStrokeSound } from './brush-stroke-sound'
+import rinseSound from '../assets/brush/audio/sink-water.mp3'
+import squeezeSound from '../assets/brush/audio/paste-squeeze.mp3'
+import plasticTap from '../assets/brush/audio/plastic-tap.mp3'
+import glassTap from '../assets/brush/audio/glass-tap.mp3'
 import './index.css'
 import { ui } from './ui-classes'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { InkFilters } from './ink-filters'
-import { ActivityEntry } from './activity-loading'
+import { ActivityEntry, ActivityNavigation } from './activity-loading'
 import { ActivityTitle } from './activity-title'
 import { BedtimeLink } from './bedtime-transition'
 import { bathSprite, brushFinishMouth, CleanBathScene } from './bath-scene'
@@ -47,6 +50,7 @@ const gameImages = [frontArt, notePaper, '/brush/brush-sink-sage.webp', '/brush/
 const imagesForRound = (step: number) => step === 9 ? bathImages
   : step === 7 ? [...gameImages, '/brush/tongue-source.webp'] : gameImages
 const saveKey = 'when-sunday.brush-teeth.v2'
+prepareReplay('brush-teeth', saveKey)
 // Saved spots use the same progress scale even when a round has more spots.
 const spotUnits = 5000
 const timePerTooth = 650
@@ -174,19 +178,17 @@ function BrushTeeth() {
   const scene = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLElement>(null)
   const skipPointerClick = useRef(false)
-  const reset = useRef<HTMLDialogElement>(null)
   const homeTip = useRef<HTMLDialogElement>(null)
   const stepTitle = useRef<HTMLHeadingElement>(null)
   const focusGame = useRef(false)
   const spotButton = useRef<HTMLButtonElement>(null)
   const mouthTarget = useRef<HTMLButtonElement>(null)
   const rinseStart = useRef<Point | null>(null)
-  const nextButton = useRef<HTMLButtonElement>(null)
   const keyboardAdvance = useRef(false)
   const stroke = useRef<{ x: number; y: number; time: number } | null>(null)
   const started = intro !== 'face'
-  const checkpoint = useRef({ step, amounts, started })
-  checkpoint.current = { step, amounts, started }
+  const checkpoint = useRef<BrushCheckpoint>({ step, amounts, started })
+  checkpoint.current = { step: spitDone ? 9 : step, amounts, started }
   const round = rounds[step]
   const front = !round || round.view === 'mouth'
   const stepNumber = stepOrder.indexOf(step) + 1
@@ -199,6 +201,15 @@ function BrushTeeth() {
   const stepDone = complete || spitDone
   const rinsed = spitDone
   const finished = step === 9
+  useEffect(() => {
+    if (finished || spitDone) awardBadge('brush-teeth')
+    if (!stepDone || finished) return
+    const timer = window.setTimeout(() => {
+      keyboardAdvance.current = document.activeElement === document.body || Boolean(scene.current?.contains(document.activeElement))
+      void go(spitDone ? 9 : stepOrder[stepNumber])
+    }, 400)
+    return () => window.clearTimeout(timer)
+  }, [step, stepDone, finished, spitDone])
   const toolsDisabled = stepDone || finished || applyingPaste || spitting
   const total = amounts.reduce((sum, amount) => sum + amount, 0)
   const timePerTarget = toothRound ? timePerTooth : tongueRoundTime
@@ -243,17 +254,20 @@ function BrushTeeth() {
     const timeout = window.setTimeout(save, 200)
     window.addEventListener('pagehide', save)
     return () => { window.clearTimeout(timeout); window.removeEventListener('pagehide', save) }
-  }, [step, amounts, started])
+  }, [step, amounts, started, spitDone])
 
   useEffect(() => {
     if (!applyingPaste) return
-    const timer = window.setTimeout(() => go(1), pasteSqueezeTime)
+    const timer = window.setTimeout(() => {
+      playEffect(plasticTap, .20)
+      go(1)
+    }, pasteSqueezeTime)
     return () => window.clearTimeout(timer)
   }, [applyingPaste])
 
   useEffect(() => {
     if (!spitting) return
-    const timer = window.setTimeout(() => setSpitState('done'), spitTime)
+    const timer = window.setTimeout(finishRinse, spitTime)
     return () => window.clearTimeout(timer)
   }, [spitting])
 
@@ -278,12 +292,12 @@ function BrushTeeth() {
   useEffect(() => {
     if (!keyboardAdvance.current) return
     keyboardAdvance.current = false
-    if (stepDone) nextButton.current?.focus()
-    else (spotButton.current ?? stepTitle.current)?.focus()
+    ;(spotButton.current ?? stepTitle.current)?.focus()
   }, [intro, step, stepDone])
 
   useEffect(() => {
     if (!stepDone) return
+    if (heldRef.current === 'brush') playEffect(plasticTap, .20)
     heldRef.current = null
     setHeld(null)
     setToolFeedback(null)
@@ -326,19 +340,33 @@ function BrushTeeth() {
     }
   }
 
-  const lastBrushSound = useRef(-Infinity)
-  function addTime(index: number, elapsed: number) {
-    const now = performance.now()
-    if (elapsed > 0 && now - lastBrushSound.current > 480) {
-      playEffect(brushingSound, .30)
-      lastBrushSound.current = now
+  const [brushingAudio] = useState(createBrushStrokeSound)
+  useEffect(() => {
+    window.addEventListener('blur', brushingAudio.stop)
+    window.addEventListener('pagehide', brushingAudio.stop)
+    return () => {
+      window.removeEventListener('blur', brushingAudio.stop)
+      window.removeEventListener('pagehide', brushingAudio.stop)
+      brushingAudio.dispose()
     }
+  }, [brushingAudio])
+  useEffect(() => { brushingAudio.stop() }, [step, stepDone, held, brushingAudio])
+
+  function stopStroke() {
+    stroke.current = null
+    brushingAudio.stop()
+  }
+
+  function addTime(index: number, elapsed: number) {
+    if (elapsed <= 0 || nextUnbrushed < 0 || !(amounts[index] < spotUnits)
+      || (toothRound ? sectionForTooth(index) !== spotIndex : index !== spotIndex)) return false
     setAmounts(previous => {
       const firstUnbrushed = previous.findIndex(amount => amount < spotUnits)
       if (firstUnbrushed < 0 || (toothRound ? sectionForTooth(firstUnbrushed) !== sectionForTooth(index) : firstUnbrushed !== index)) return previous
       if (previous[index] >= spotUnits) return previous
       return previous.map((amount, i) => i === index ? Math.min(spotUnits, amount + elapsed * spotUnits / timePerTarget) : amount)
     })
+    return true
   }
 
   function move(event: PointerEvent<HTMLElement>) {
@@ -352,16 +380,18 @@ function BrushTeeth() {
     const last = stroke.current
     stroke.current = { x, y, time }
     if (!last || Math.hypot(x - last.x, y - last.y) < 1) return
-    if (step === 7 && y <= last.y) return
+    if (step === 7 && y <= last.y) { brushingAudio.stop(); return }
     const radiusX = rect.width * spot.radius
     const radiusY = rect.height * spot.radiusY
     const dx = (spot.x * rect.width / 100 - x) / radiusX
     const dy = (spot.y * rect.height / 100 - y) / radiusY
     const inside = round?.view === 'tongue' ? Math.hypot(dx, dy) <= 1
       : Math.hypot(Math.max(0, Math.abs(dx) - .82) / .18, Math.max(0, Math.abs(dy) - .64) / .36) <= 1
-    if (!inside) return
+    if (!inside) { brushingAudio.stop(); return }
     const target = toothRound ? toothAt(x / rect.width * 100, step === 1) : spotIndex
-    if (target >= 0) addTime(target, Math.min(80, time - last.time))
+    if (target >= 0 && addTime(target, Math.min(80, time - last.time))) {
+      brushingAudio.stroke(Math.hypot(x - last.x, y - last.y) / Math.max(1, time - last.time))
+    } else brushingAudio.stop()
   }
 
   function showToolFeedback(tool: Tool | null) {
@@ -378,6 +408,8 @@ function BrushTeeth() {
       showToolFeedback(tool)
       return false
     }
+    if (heldRef.current !== tool) playEffect(tool === 'water' ? glassTap : plasticTap, tool === 'water' ? .17 : .20)
+    if (tool === 'brush') brushingAudio.prepare()
     heldRef.current = tool
     setHeld(tool)
     setToolFeedback(null)
@@ -387,8 +419,9 @@ function BrushTeeth() {
   function useTool(tool: Tool | null) {
     if (toolsDisabled || spitState !== 'ready' || (step !== 0 && step !== 8)) return
     if (tool !== requiredTool) { showToolFeedback(tool); return }
-    playEffect(step === 0 ? squeezeSound : rinseSound, .42)
+    playEffect(step === 0 ? squeezeSound : rinseSound, step === 0 ? .26 : .38)
     if (step === 0) {
+      brushingAudio.prepare()
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(1); return }
       setApplyingPaste(true)
       setHeld(null)
@@ -397,8 +430,15 @@ function BrushTeeth() {
       heldRef.current = null
       setHeld(null)
       setToolFeedback(null)
-      setSpitState(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'spitting')
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) finishRinse()
+      else setSpitState('spitting')
     }
+  }
+
+  function finishRinse() {
+    checkpoint.current = { ...checkpoint.current, step: 9 }
+    saveCheckpoint(checkpoint.current)
+    setSpitState('done')
   }
 
   function showHeldTool(point: Point) {
@@ -450,9 +490,11 @@ function BrushTeeth() {
         stroke.current = null
       }}
       onPointerMove={event => { positionTool(event); move(event) }}
-      onPointerCancel={() => { stroke.current = null }}
+      onPointerCancel={stopStroke}
+      onLostPointerCapture={stopStroke}
       onPointerUp={event => {
-        stroke.current = null
+        stopStroke()
+        if (tool === 'brush' && heldRef.current === tool) brushingAudio.prepare()
         if (event.pointerType === 'mouse') positionTool(event)
         else hideHeldTool()
         const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-brush-target]')
@@ -486,12 +528,11 @@ function BrushTeeth() {
     <div className={ui(finished ? "brush-welcome-scene activity-finish" : "brush-welcome-scene")}>
       <CleanBathScene smile={finished ? 'after-brushing' : 'before-brushing'} />
       <div className={ui("message-box")}>
-        <h1 ref={stepTitle} tabIndex={-1} className={ui("ink-wiggle")}>{finished ? <>All clean!<br />Ready to smile!</> : <>Bath done!<br />Brush time!</>}</h1>
-        <p>{finished ? 'You washed up and brushed your teeth. Great job taking care of yourself!' : 'Uh-oh, a little bad breath! Let’s brush for clean teeth and fresher breath.'}</p>
+        <h1 ref={stepTitle} tabIndex={-1} className={ui("ink-wiggle activity-heading-focus")}>{finished ? <>All clean!<br />Ready to smile!</> : <>Bath done!<br />Brush time!</>}</h1>
+        <p>{finished ? 'You washed up and brushed your teeth. You earned the Brush Teeth badge!' : 'Uh-oh, a little bad breath! Let’s brush for clean teeth and fresher breath.'}</p>
         {stageLoad && <p aria-live="polite">{stageLoad === 'loading' ? 'Getting the pictures ready…' : 'The pictures didn’t load. Please try again.'}</p>}
         {finished ? <div className="flex flex-wrap gap-x-3 gap-y-1">
           <BedtimeLink className={ui("cta cta-brush")}>Choose pajamas</BedtimeLink>
-          <button className={ui("cta cta-brush-outline")} onClick={event => { keyboardAdvance.current = event.detail === 0; go(0) }}>Play again</button>
         </div> : <button className={ui("cta cta-brush")} disabled={intro === 'cover' || stageLoad === 'loading'}
           onPointerEnter={() => { void loadImages(gameImages).catch(() => {}) }}
           onFocus={() => { void loadImages(gameImages).catch(() => {}) }} onClick={async event => {
@@ -499,6 +540,7 @@ function BrushTeeth() {
           if (!await prepare(gameImages)) return
           setIntro(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'game' : 'cover')
         }}>Let’s brush our teeth</button>}
+        {!finished && <div><ActivityNavigation game="brush-teeth" /></div>}
       </div>
     </div>
     {introWipe}
@@ -519,9 +561,13 @@ function BrushTeeth() {
               if (!round || !picked || complete || event.button !== 0 || !event.isPrimary) return
               event.preventDefault()
               event.currentTarget.setPointerCapture(event.pointerId)
-              stroke.current = null
+              stopStroke()
+              brushingAudio.prepare()
               move(event)
-            }} onPointerMove={move} onLostPointerCapture={() => { stroke.current = null }}>
+            }} onPointerMove={move} onPointerUp={event => {
+              stopStroke()
+              if (round && picked && event.pointerType !== 'mouse') brushingAudio.prepare()
+            }} onPointerCancel={stopStroke} onLostPointerCapture={stopStroke}>
             {front ? <>
               <img src={frontArt} alt="Top and bottom teeth with pink gums" draggable={false} />
               <ToothCoating step={step} progress={amounts.map(amount => amount / spotUnits)} rinsed={rinsed} />
@@ -550,8 +596,10 @@ function BrushTeeth() {
                 event.preventDefault()
                 if (step === 7 && event.key !== 'ArrowDown') return
                 keyboardAdvance.current = true
-                addTime(nextUnbrushed, 80)
-              }}>
+                brushingAudio.prepare()
+                if (addTime(nextUnbrushed, 80)) brushingAudio.stroke(.45)
+              }}
+              onKeyUp={brushingAudio.stop} onBlur={brushingAudio.stop}>
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 {round?.view === 'tongue'
                   ? <ellipse cx="50" cy="50" rx="49" ry="49" pathLength="1" vectorEffect="non-scaling-stroke" />
@@ -585,7 +633,7 @@ function BrushTeeth() {
           <span>Step <strong>{stepNumber}</strong> of {stepOrder.length}</span>
         </div>
         <header className={ui("activity-note-heading")}>
-          <h2 id="brush-title" ref={stepTitle} tabIndex={-1} className={ui("brush-step-title ink-wiggle")}>{title}</h2>
+          <h2 id="brush-title" ref={stepTitle} tabIndex={-1} className={ui("brush-step-title ink-wiggle activity-heading-focus")}>{title}</h2>
         </header>
         <p id="brush-technique" className={ui("brush-hint")} aria-live={step === 0 || step === 8 ? 'polite' : undefined}>{hint}</p>
         {round && <div className={ui("brush-progress")}>
@@ -600,35 +648,21 @@ function BrushTeeth() {
           {stageLoad === 'loading' ? 'Getting the pictures ready…' : stageLoad === 'error' ? 'The pictures didn’t load. Please try again.' : toolFeedback ? toolHint : ''}
         </p>
         <div className={ui("brush-actions")}>
-          {stepDone && <>
-            <button ref={nextButton} className={ui("cta cta-brush")} disabled={stageLoad === 'loading'}
+          <ActivityNavigation game="brush-teeth" />
+          {stepDone && stageLoad === 'error' && <button className={ui("cta cta-brush")}
               onPointerEnter={() => { void loadImages(imagesForRound(spitDone ? 9 : stepOrder[stepNumber])).catch(() => {}) }}
               onFocus={() => { void loadImages(imagesForRound(spitDone ? 9 : stepOrder[stepNumber])).catch(() => {}) }}
-              onClick={event => { keyboardAdvance.current = event.detail === 0; void go(spitDone ? 9 : stepOrder[stepNumber]) }}>{spitDone ? 'Finish' : 'Next step'}</button>
-            {step === 2 && <button type="button" className={ui("brush-tip-button")} aria-haspopup="dialog" onClick={() => homeTip.current?.showModal()}>
+              onClick={event => { keyboardAdvance.current = event.detail === 0; void go(spitDone ? 9 : stepOrder[stepNumber]) }}>Retry loading</button>}
+            {step === 7 && <button type="button" className={ui("brush-tip-button")} aria-haspopup="dialog" onClick={() => homeTip.current?.showModal()}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
                 <path d="M12 2.5a6.5 6.5 0 0 0-4.7 11c.8.9 1.5 1.8 1.7 3h6c.2-1.2.9-2.1 1.7-3A6.5 6.5 0 0 0 12 2.5Z" />
                 <path d="M9.5 19h5M10.5 21.5h3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
               <span>Home tip</span>
             </button>}
-          </>}
-          <button className={ui("brush-reset")} disabled={applyingPaste || spitting} onClick={() => reset.current?.showModal()}>Start over</button>
         </div>
       </section>
     </div>
-    <dialog ref={reset} className={ui("wash-reset-dialog")} aria-labelledby="brush-reset-title" aria-describedby="brush-reset-description">
-      <h2 id="brush-reset-title" className={ui("ink-wiggle")}>Start over?</h2>
-      <p id="brush-reset-description">You’ll go back to the “Brush time!” screen and start fresh.</p>
-      <div className={ui("wash-actions")}>
-        <button className={ui("cta cta-brush")} autoFocus onClick={() => reset.current?.close()}>Keep playing</button>
-        <button className={ui("cta cta-brush-outline")} onClick={event => {
-          reset.current?.close()
-          keyboardAdvance.current = event.detail === 0
-          go(0)
-        }}>Start over</button>
-      </div>
-    </dialog>
     <dialog ref={homeTip} className={ui("wash-reset-dialog brush-tip-dialog")} aria-labelledby="brush-home-tip-title" aria-describedby="brush-home-tip-body">
       <h2 id="brush-home-tip-title">Brush every side</h2>
       <ul id="brush-home-tip-body" className={ui("brush-tip-list")} role="list">

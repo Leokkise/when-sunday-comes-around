@@ -1,11 +1,12 @@
-import { playKitchenSound } from './kitchen-sounds'
+import { fryingSound, playKitchenSound } from './kitchen-sounds'
 import '../background-music'
+import { awardBadge, prepareReplay } from '../game-progress'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
 import { ActivityBackLink } from '../activity-back-link'
 import { ActivityTitle } from '../activity-title'
-import { ActivityEntry } from '../activity-loading'
+import { ActivityEntry, ActivityNavigation } from '../activity-loading'
 import { loadImages } from '../image-loading'
 import { InkFilters } from '../ink-filters'
 import { ui } from '../ui-classes'
@@ -79,7 +80,7 @@ const eggCrackMs = 1050
 const serveMs = 1120
 const saltStep = recipe.findIndex(step => stepKey(step) === 'get:salt')
 const mixRiceStep = recipe.findIndex(step => stepKey(step) === 'cook:mix')
-const addCarrotStep = recipe.findIndex(step => stepKey(step) === 'cook:carrots')
+const heatStep = recipe.findIndex(step => stepKey(step) === 'cook:heat')
 const feedStep = recipe.findIndex(step => stepKey(step) === 'cook:feed')
 const panAnimationStyle = {
   '--fried-rice-egg-crack-time': `${eggCrackMs}ms`,
@@ -90,6 +91,7 @@ type HeldItem = { item: Supply; x: number; y: number }
 type Progress = { stepIndex: number; taps: number; carriedMixTaps?: number }
 
 const progressKey = 'when-sunday-comes-around.fried-rice.v1'
+prepareReplay('fried-rice', progressKey)
 
 function readProgress(): Progress {
   const fresh = { stepIndex: 0, taps: 0 }
@@ -175,7 +177,6 @@ function FriedRice({ checkpoint, onProgress }: {
   const plateRice = useRef<HTMLImageElement>(null)
   const chopTimer = useRef<number | undefined>(undefined)
   const pourTimer = useRef<number | undefined>(undefined)
-  const stopHeatingSound = useRef<(() => void) | undefined>(undefined)
   const warmTimer = useRef<number | undefined>(undefined)
   const eggTimer = useRef<number | undefined>(undefined)
   const serveTimer = useRef<number | undefined>(undefined)
@@ -186,8 +187,6 @@ function FriedRice({ checkpoint, onProgress }: {
     window.clearTimeout(chopTimer.current)
     window.clearTimeout(pourTimer.current)
     window.clearTimeout(warmTimer.current)
-    stopHeatingSound.current?.()
-    stopHeatingSound.current = undefined
     window.clearTimeout(eggTimer.current)
     window.clearTimeout(serveTimer.current)
   }, [])
@@ -207,28 +206,27 @@ function FriedRice({ checkpoint, onProgress }: {
   const gathering = step && 'item' in step ? step : null
   const cooking = step && 'action' in step ? step : null
   const complete = !step
+  useEffect(() => { if (complete) awardBadge('fried-rice') }, [complete])
   const eating = stepIndex >= feedStep
-  const frying = addCarrotStep >= 0 && stepIndex > addCarrotStep && stepIndex < feedStep && !serving
+  const frying = (warmingOil || stepIndex > heatStep) && !eating && !serving
   useEffect(() => {
     if (!frying) return
-    let stop: (() => void) | undefined
-    const pause = () => { stop?.(); stop = undefined }
+    const { play, pause, dispose } = fryingSound()
     const start = () => {
-      if (!document.hidden && !stop) stop = playKitchenSound('heat', true)
+      if (!document.hidden) play()
     }
     const visibility = () => { if (document.hidden) pause(); else start() }
-    const resumeOnGesture = () => { pause(); start() }
     start()
     window.addEventListener('pagehide', pause)
     window.addEventListener('pageshow', start)
     document.addEventListener('visibilitychange', visibility)
-    document.addEventListener('click', resumeOnGesture, { once: true })
+    document.addEventListener('click', start)
     return () => {
-      pause()
+      dispose()
       window.removeEventListener('pagehide', pause)
       window.removeEventListener('pageshow', start)
       document.removeEventListener('visibilitychange', visibility)
-      document.removeEventListener('click', resumeOnGesture)
+      document.removeEventListener('click', start)
     }
   }, [frying])
   const mealServed = stepIndex >= feedStep
@@ -487,12 +485,10 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function warmOil(keyboard: boolean) {
     if (warmTimer.current !== undefined) return
-    stopHeatingSound.current = playKitchenSound('heat')
+    playKitchenSound('place')
     setWarmingOil(true)
     warmTimer.current = window.setTimeout(() => {
       warmTimer.current = undefined
-      stopHeatingSound.current?.()
-      stopHeatingSound.current = undefined
       setWarmingOil(false)
       cook(keyboard)
     }, oilWarmMs)
@@ -535,40 +531,6 @@ function FriedRice({ checkpoint, onProgress }: {
       chopTimer.current = undefined
       cook(keyboard)
     }, chopAnimationMs)
-  }
-
-  function reset() {
-    onProgress({ stepIndex: 0, taps: 0 })
-    runVersion.current += 1
-    window.clearTimeout(chopTimer.current)
-    window.clearTimeout(pourTimer.current)
-    window.clearTimeout(warmTimer.current)
-    stopHeatingSound.current?.()
-    stopHeatingSound.current = undefined
-    window.clearTimeout(eggTimer.current)
-    window.clearTimeout(serveTimer.current)
-    chopTimer.current = undefined
-    pourTimer.current = undefined
-    warmTimer.current = undefined
-    eggTimer.current = undefined
-    serveTimer.current = undefined
-    mealRequest.current = false
-    setStepIndex(0)
-    setOpenStorage(null)
-    setVisitedStorage({})
-    setHeld(null)
-    setTaps(0)
-    setCarriedMixTaps(0)
-    setMistake(null)
-    setSupplyArt(null)
-    setPouring(null)
-    setWarmingOil(false)
-    setCrackingEgg(false)
-    setServing(false)
-    setFeedingPhase('rest')
-    setStirStarted(false)
-    setCutting(false)
-    setKnifeGrip(null)
   }
 
   const preparingCarrot = !finished('chop')
@@ -774,8 +736,11 @@ function FriedRice({ checkpoint, onProgress }: {
               </> : placement('pan', 'absolute inset-0')}
               {(finished('oil') || pouringOil) && <span className={ui('fried-rice-oil')}
                 data-pouring={pouringOil || undefined}
-                data-oil-stage={finished('rice') ? 'rice' : finished('egg') ? 'egg' : finished('carrots') ? 'carrot' : undefined}
-                aria-hidden="true" style={{ '--fried-rice-pour-time': `${oilPourMs}ms` } as CSSProperties} />}
+                data-oil-stage={finished('mix') ? 'finished' : finished('rice') ? 'rice' : finished('scramble') ? 'scrambled' : finished('egg') ? 'egg' : finished('soften') ? 'softened' : finished('carrots') ? 'carrot' : undefined}
+                aria-hidden="true" style={{
+                  '--fried-rice-pour-time': `${oilPourMs}ms`,
+                  '--fried-rice-mix-progress': (mixingRice ? taps : carriedMixTaps) / riceMixStrokeGoal,
+                } as CSSProperties} />}
               {cooking?.action === 'oil' && <button type="button" className={ui('fried-rice-pan-target')}
                 data-next="true" aria-label="Pour oil into the pan" aria-disabled={pouringOil || undefined}
                 aria-busy={pouringOil || undefined} onClick={event => pour('oil', event.detail === 0)}>{panGuide}</button>}
@@ -857,7 +822,7 @@ function FriedRice({ checkpoint, onProgress }: {
             <header className={ui('fried-rice-note-heading')}>
               <p className={ui('pantry-step activity-edge-badge')}>{complete ? 'Meal enjoyed' : `Step ${stepIndex + 1} of ${recipe.length}`}</p>
               <h2 className={ui('pantry-title ink-wiggle')}>
-                {complete ? 'Yum! All finished!' : step.title}
+                {complete ? 'Egg, Carrot & Rice badge earned!' : step.title}
               </h2>
             </header>
             <p>{eating ? complete ? 'A happy tummy! You cooked and shared a lovely meal.' : feedingInstruction[feedingPhase] : instruction}</p>
@@ -873,11 +838,8 @@ function FriedRice({ checkpoint, onProgress }: {
               mistake && gathering ? `Try the ${supplies[gathering.item].label.toLowerCase()}.` : ''}
           </p>
         </aside>
-        {complete ? <button type="button" className={ui('cta pantry-continue justify-self-start')} data-next="true"
-          onClick={event => { reset(); if (event.detail === 0) focusNext() }}>
-          Play again
-        </button> : <button type="button" className={ui('fried-rice-start-over')}
-          onClick={() => { reset(); focusNext() }}>Start over</button>}
+
+        <ActivityNavigation game="fried-rice" />
       </div>
     </div>
   </main>

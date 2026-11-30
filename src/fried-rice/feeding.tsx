@@ -196,7 +196,7 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
         if (!drag.current.moved) event.currentTarget.setPointerCapture(event.pointerId)
         drag.current.moved = true
       } else if (event.pointerType !== 'mouse') return
-      carryAt(event.clientX, event.clientY, true)
+      carryAt(event.clientX, event.clientY)
     }} onPointerUp={release} onPointerCancel={() => {
       drag.current = null
       tool.current?.style.removeProperty('--rice-spoon-x')

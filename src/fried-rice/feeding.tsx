@@ -1,3 +1,4 @@
+import { playKitchenSound } from './kitchen-sounds'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
 import { brushFinishMouth } from '../bath-scene'
 import { ui } from '../ui-classes'
@@ -90,6 +91,7 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
       scene.current?.style.setProperty('--rice-scoop-y', `${y}%`)
     }
     if (!change('scoop')) return
+    playKitchenSound('scoop')
     later('scooped', window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420,
       () => { if (keyboard) focus('mouth') })
   }
@@ -98,8 +100,10 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
     if (current.current !== 'loaded') return
     rememberFlightStart()
     if (!change('feed')) return
+    playKitchenSound('pickup')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     later('arrived', reduced ? 0 : 720, () => {
+      playKitchenSound('bite')
       later('swallowed', reduced ? 600 : 1250, () => {
         callback.current(keyboard)
         if (keyboard && bites + 1 < biteGoal) focus('rice')
@@ -137,6 +141,7 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
 
   function pickUp(kind: 'spoon' | 'fork', keyboard: boolean, point?: { x: number; y: number }) {
     if (!change('pick-up')) return
+    playKitchenSound('pickup')
     setUtensil(kind)
     if (keyboard) focus('rice')
     else {
@@ -201,11 +206,11 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
       <div className={ui('rice-eating-character')} role="img"
         aria-label={`Boy in his basketball outfit, ${mouthOpen ? 'opening his mouth' : chewingNow ? 'chewing his rice' : done ? 'resting after his meal' : 'ready to eat'}`}>
         <div className={ui('rice-eating-frame')}>
-          <img src={jersey} className={ui('rice-eating-jersey')} alt="" />
-          <img src={face} className={ui('rice-eating-face')} alt="" />
-          <img src={brushFinishMouth} className={ui('rice-resting-mouth')} data-hidden={mouthOpen || chewingNow || undefined} alt="" />
-          <img src={open} className={ui('rice-mouth-pose')} data-shown={mouthOpen || undefined} alt="" />
-          <img src={chewing} className={ui('rice-mouth-pose rice-chewing-pose')} data-shown={chewingNow || undefined} alt="" />
+          <img draggable={false} src={jersey} className={ui('rice-eating-jersey')} alt="" />
+          <img draggable={false} src={face} className={ui('rice-eating-face')} alt="" />
+          <img draggable={false} src={brushFinishMouth} className={ui('rice-resting-mouth')} data-hidden={mouthOpen || chewingNow || undefined} alt="" />
+          <img draggable={false} src={open} className={ui('rice-mouth-pose')} data-shown={mouthOpen || undefined} alt="" />
+          <img draggable={false} src={chewing} className={ui('rice-mouth-pose rice-chewing-pose')} data-shown={chewingNow || undefined} alt="" />
         </div>
       </div>
       <button ref={mouth} type="button" className={ui('rice-mouth-target')} disabled={phase !== 'loaded'}
@@ -215,7 +220,7 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
       <div className={ui('fried-rice-work-items')} data-plate-at-side={!active || undefined}>
         <div className={ui('fried-rice-work-item')}>
           <img src={plate} alt={done ? 'Empty plate' : 'Serving plate'} draggable={false} className="block size-full" />
-          {(serving || served) && <img ref={riceRef} src={rice}
+          {(serving || served) && <img draggable={false} ref={riceRef} src={rice}
             alt={done ? '' : 'Egg and carrot fried rice'} data-transferring={serving || undefined}
             className={ui('fried-rice-served fried-rice-rice-finish rice-meal-food')}
             style={{ '--rice-portion-scale': remaining > 0 ? .25 + remaining * .75 : 0, '--rice-portion-opacity': remaining > 0 ? 1 : 0 } as CSSProperties} />}
@@ -229,12 +234,12 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
             {(phase === 'rest' || utensil !== 'fork' || done) && <button type="button" className={ui('rice-meal-fork')}
               data-utensil="fork" disabled={done || phase !== 'rest'} aria-label="Pick up the fork"
               onClick={event => pickUp('fork', event.detail === 0)}>
-              <img src={fork} alt="" className="pointer-events-none block w-full" />
+              <img draggable={false} src={fork} alt="" className="pointer-events-none block w-full" />
             </button>}
             {(phase === 'rest' || utensil !== 'spoon' || done) && <button ref={pickup} type="button" className={ui('rice-spoon-pickup')}
               data-utensil="spoon" disabled={done || phase !== 'rest'} data-next={!done && phase === 'rest' || undefined} aria-label="Pick up the spoon"
               onClick={event => pickUp('spoon', event.detail === 0)}>
-              <img src={spoon} className="pointer-events-none block w-full" alt="" />
+              <img draggable={false} src={spoon} className="pointer-events-none block w-full" alt="" />
               {phase === 'rest' && !done && mealGuide}
             </button>}
           </>}
@@ -242,8 +247,8 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
       </div>
     </div>
     {phase !== 'rest' && !done && <span ref={tool} className={ui('rice-feeding-spoon')} data-busy={busy || undefined} aria-hidden="true">
-      <img src={utensil === 'fork' ? fork : phase === 'loaded' || phase === 'feeding' ? spoonRice : spoon} className="block w-full" alt="" />
-      {utensil === 'fork' && (phase === 'loaded' || phase === 'feeding') && <img src={rice} className={ui('rice-fork-bite')} alt="" />}
+      <img draggable={false} src={utensil === 'fork' ? fork : phase === 'loaded' || phase === 'feeding' ? spoonRice : spoon} className="block w-full" alt="" />
+      {utensil === 'fork' && (phase === 'loaded' || phase === 'feeding') && <img draggable={false} src={rice} className={ui('rice-fork-bite')} alt="" />}
     </span>}
   </div>
 }

@@ -1,3 +1,8 @@
+import './background-music'
+import { playEffect } from './audio-settings'
+import brushingSound from '../assets/bath/audio/scrub.mp3'
+import rinseSound from '../assets/bath/audio/rinse.mp3'
+import squeezeSound from '../assets/bath/audio/dispenser.mp3'
 import './index.css'
 import { ui } from './ui-classes'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
@@ -11,7 +16,7 @@ import { ToothCoating, ToothpasteFoam, ToothRowShine, frontArt } from './tooth-c
 import { TongueMouth } from './tongue-mouth'
 import { restoreToothProgress, sectionForTooth, teethPerRow, toothAt, toothCenters, toothSectionBounds } from './brush-sections'
 import { loadImages } from './image-loading'
-import notePaper from '../assets/pantry/scene/note-paper.webp'
+import notePaper from '../assets/shared/note-paper.webp'
 
 type Point = { x: number; y: number }
 type Tool = 'brush' | 'paste' | 'water'
@@ -321,7 +326,13 @@ function BrushTeeth() {
     }
   }
 
+  const lastBrushSound = useRef(-Infinity)
   function addTime(index: number, elapsed: number) {
+    const now = performance.now()
+    if (elapsed > 0 && now - lastBrushSound.current > 480) {
+      playEffect(brushingSound, .30)
+      lastBrushSound.current = now
+    }
     setAmounts(previous => {
       const firstUnbrushed = previous.findIndex(amount => amount < spotUnits)
       if (firstUnbrushed < 0 || (toothRound ? sectionForTooth(firstUnbrushed) !== sectionForTooth(index) : firstUnbrushed !== index)) return previous
@@ -376,6 +387,7 @@ function BrushTeeth() {
   function useTool(tool: Tool | null) {
     if (toolsDisabled || spitState !== 'ready' || (step !== 0 && step !== 8)) return
     if (tool !== requiredTool) { showToolFeedback(tool); return }
+    playEffect(step === 0 ? squeezeSound : rinseSound, .42)
     if (step === 0) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(1); return }
       setApplyingPaste(true)
@@ -560,16 +572,16 @@ function BrushTeeth() {
           {applyingPaste && <ToothpasteSqueeze duration={pasteSqueezeTime} />}
           {held && <div ref={cursor} className={ui(`brush-held brush-held-${held}`)} data-pose={held === 'brush' ? 'contact' : undefined}
             data-tongue={held === 'brush' && step === 7} hidden aria-hidden="true">
-            <img src={held === 'brush' ? '/brush/brush-contact.webp' : toolArt[held]} alt="" />
+            <img draggable={false} src={held === 'brush' ? '/brush/brush-contact.webp' : toolArt[held]} alt="" />
             <span className={ui("brush-grip")} />
           </div>}
 
         </section>
       </div>
       <section className={ui("brush-panel brush-simple-panel")} aria-labelledby="brush-title"
-        style={{ '--pantry-note-paper': `url(${notePaper})` } as CSSProperties}>
+        style={{ '--activity-note-paper': `url(${notePaper})` } as CSSProperties}>
         <div className={ui("brush-step-label activity-edge-badge")}>
-          <img src={step === 0 ? toolArt.paste : step === 8 ? toolArt.water : '/brush/step-toothbrush.webp'} alt="" />
+          <img draggable={false} src={step === 0 ? toolArt.paste : step === 8 ? toolArt.water : '/brush/step-toothbrush.webp'} alt="" />
           <span>Step <strong>{stepNumber}</strong> of {stepOrder.length}</span>
         </div>
         <header className={ui("activity-note-heading")}>

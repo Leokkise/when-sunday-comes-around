@@ -189,7 +189,7 @@ export function SpatulaSweep({ spatula, restingSpatula, count, goal, doneLabel, 
         onClick={event => { if (event.detail === 0) reachTip(true) }} />
       <span ref={tool} className={ui('fried-rice-sweep-tool')}>
         <span className={ui('fried-rice-sweep-spatula')}>
-          <img ref={sweptSpatula} src={spatula} className="block h-full w-auto max-w-none" alt="" />
+          <img draggable={false} ref={sweptSpatula} src={spatula} className="block h-full w-auto max-w-none" alt="" />
         </span>
       </span>
     </div>

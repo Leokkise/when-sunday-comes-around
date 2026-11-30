@@ -1,3 +1,5 @@
+import { effectVolume } from '../audio-settings'
+import '../background-music'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
@@ -29,8 +31,10 @@ import rimSound from '../../assets/basketball/audio/rim.wav'
 
 const sounds = { board: boardSound, rim: rimSound, release: releaseSound, step: stepSound, bounce: bounceSound, basket: basketSound }
 function playCue(name: keyof typeof sounds, volume = .42) {
+  const level = effectVolume(volume * .65)
+  if (!level) return
   const audio = new Audio(sounds[name])
-  audio.volume = volume
+  audio.volume = level
   void audio.play().catch(() => {})
 }
 
@@ -318,7 +322,7 @@ function Basketball() {
       <h2 ref={tutorialTitle} tabIndex={-1} id="hoops-tutorial-title" className={ui('ink-wiggle hoops-panel-title')}>How to play</h2>
       <ol className={ui('hoops-tutorial-steps')}>
         {tutorialSteps.map(({ label, touchLabel, art }) => <li key={label} className={ui('hoops-tutorial-step')}>
-          {art ? <img src={art} alt="" width="84" height="84" />
+          {art ? <img draggable={false} src={art} alt="" width="84" height="84" />
             : <span className={ui('hoops-tutorial-player')}><BasketballPlayer walking={false} frame={2} started={false} /></span>}
           <p className={ui('hoops-panel-copy')}>
             {touchLabel ? <><span className={ui('hoops-mouse-copy')}>{label}</span><span className={ui('hoops-touch-copy')}>{touchLabel}</span></> : label}

@@ -1,3 +1,6 @@
+import './background-music'
+import { playEffect } from './audio-settings'
+import fabricSound from '../assets/bath/audio/towel.mp3'
 import './index.css'
 import { useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -72,6 +75,7 @@ function DressUp() {
     try {
       await loadImages(layers.flatMap(garment => next[garment] ? [garmentAsset(next[garment]!, garment)] : []))
       if (request === selectionRequest.current) {
+        playEffect(fabricSound, .44)
         setOutfit(next)
         setFinished(false)
       }
@@ -89,6 +93,7 @@ function DressUp() {
   }
 
   function takeOff(garment: Garment, index: number) {
+    playEffect(fabricSound, .44)
     selectionRequest.current++
     setLoading(false)
     setSelectionError(false)
@@ -175,7 +180,7 @@ function DressUp() {
                     options.current?.scrollTo({ top: 0 })
                   }}>
                   <span className={ui('dress-category-icon')}>
-                    <img src={categoryPreviews[name]} alt="" className="size-full min-h-0 min-w-0 object-contain" />
+                    <img draggable={false} src={categoryPreviews[name]} alt="" className="size-full min-h-0 min-w-0 object-contain" />
                   </span>
                   {categories[name].category}
                 </button>
@@ -195,7 +200,7 @@ function DressUp() {
         </div>
         <div className={ui('dress-actions')}>
           <button type="button" className={ui('cta cta-dress')}
-            disabled={!ready || loading} onClick={() => setFinished(!finished)}>
+            disabled={!ready || loading} onClick={() => { playEffect(fabricSound, .44); setFinished(!finished) }}>
             {finished ? 'Change outfit' : 'Ready for bed'}
           </button>
           <button type="button" className={ui('dress-shuffle')} hidden={finished} disabled={loading} onClick={shuffle}>

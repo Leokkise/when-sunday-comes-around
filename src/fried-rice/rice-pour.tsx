@@ -39,12 +39,12 @@ export function RicePour({ launch }: { launch: CSSProperties }) {
       '--fried-rice-rice-fall-y': `${clump.y}%`, '--fried-rice-rice-clump-width': `${clump.width}%`,
       '--fried-rice-rice-turn': `${clump.rotate}deg`,
     } as CSSProperties}>
-      <img src={riceMound} className={ui('fried-rice-rice-clump')} alt="" />
+      <img draggable={false} src={riceMound} className={ui('fried-rice-rice-clump')} alt="" />
     </span>)}
     <span className={ui('fried-rice-rice-bowl')}>
       <span className={ui('fried-rice-rice-bowl-tip')}>
-        <img src={fullBowl} className={ui('fried-rice-rice-bowl-art')} alt="" />
-        <img src={emptyBowl} className={ui('fried-rice-rice-bowl-art')} data-empty="true" alt="" />
+        <img draggable={false} src={fullBowl} className={ui('fried-rice-rice-bowl-art')} alt="" />
+        <img draggable={false} src={emptyBowl} className={ui('fried-rice-rice-bowl-art')} data-empty="true" alt="" />
       </span>
     </span>
   </span>

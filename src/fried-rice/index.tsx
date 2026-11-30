@@ -1,3 +1,5 @@
+import { playKitchenSound } from './kitchen-sounds'
+import '../background-music'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
@@ -28,7 +30,7 @@ import fridgeDoor from '../../assets/fried-rice/scene/fridge-door.webp'
 import fridgeInterior from '../../assets/fried-rice/scene/fridge-inside.webp'
 import choppingCarrot from '../../assets/fried-rice/food/whole-carrot.webp'
 import friedRice from '../../assets/fried-rice/food/fried-rice.webp'
-import notePaper from '../../assets/pantry/scene/note-paper.webp'
+import notePaper from '../../assets/shared/note-paper.webp'
 import electricCooker from '../../assets/fried-rice/tools/electric-cooker.webp'
 
 const areas = Object.keys(storage) as Storage[]
@@ -58,7 +60,7 @@ const uprightKnifeStyle = {
   ...kitchenStyle,
   '--fried-rice-cut-knife-length': 'calc(var(--fried-rice-knife-length) * 0.9)',
 } as CSSProperties
-const guideStyle = { '--pantry-note-paper': `url(${notePaper})` } as CSSProperties
+const guideStyle = { '--activity-note-paper': `url(${notePaper})` } as CSSProperties
 const panGuide = <svg className={ui('fried-rice-pan-guide')} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
   <ellipse cx="50" cy="50" rx="49" ry="49" pathLength="1.875" vectorEffect="non-scaling-stroke" className={ui('fried-rice-pan-guide-dashes')} />
 </svg>
@@ -77,6 +79,7 @@ const eggCrackMs = 1050
 const serveMs = 1120
 const saltStep = recipe.findIndex(step => stepKey(step) === 'get:salt')
 const mixRiceStep = recipe.findIndex(step => stepKey(step) === 'cook:mix')
+const addCarrotStep = recipe.findIndex(step => stepKey(step) === 'cook:carrots')
 const feedStep = recipe.findIndex(step => stepKey(step) === 'cook:feed')
 const panAnimationStyle = {
   '--fried-rice-egg-crack-time': `${eggCrackMs}ms`,
@@ -172,6 +175,7 @@ function FriedRice({ checkpoint, onProgress }: {
   const plateRice = useRef<HTMLImageElement>(null)
   const chopTimer = useRef<number | undefined>(undefined)
   const pourTimer = useRef<number | undefined>(undefined)
+  const stopHeatingSound = useRef<(() => void) | undefined>(undefined)
   const warmTimer = useRef<number | undefined>(undefined)
   const eggTimer = useRef<number | undefined>(undefined)
   const serveTimer = useRef<number | undefined>(undefined)
@@ -182,6 +186,8 @@ function FriedRice({ checkpoint, onProgress }: {
     window.clearTimeout(chopTimer.current)
     window.clearTimeout(pourTimer.current)
     window.clearTimeout(warmTimer.current)
+    stopHeatingSound.current?.()
+    stopHeatingSound.current = undefined
     window.clearTimeout(eggTimer.current)
     window.clearTimeout(serveTimer.current)
   }, [])
@@ -202,6 +208,29 @@ function FriedRice({ checkpoint, onProgress }: {
   const cooking = step && 'action' in step ? step : null
   const complete = !step
   const eating = stepIndex >= feedStep
+  const frying = addCarrotStep >= 0 && stepIndex > addCarrotStep && stepIndex < feedStep && !serving
+  useEffect(() => {
+    if (!frying) return
+    let stop: (() => void) | undefined
+    const pause = () => { stop?.(); stop = undefined }
+    const start = () => {
+      if (!document.hidden && !stop) stop = playKitchenSound('heat', true)
+    }
+    const visibility = () => { if (document.hidden) pause(); else start() }
+    const resumeOnGesture = () => { pause(); start() }
+    start()
+    window.addEventListener('pagehide', pause)
+    window.addEventListener('pageshow', start)
+    document.addEventListener('visibilitychange', visibility)
+    document.addEventListener('click', resumeOnGesture, { once: true })
+    return () => {
+      pause()
+      window.removeEventListener('pagehide', pause)
+      window.removeEventListener('pageshow', start)
+      document.removeEventListener('visibilitychange', visibility)
+      document.removeEventListener('click', resumeOnGesture)
+    }
+  }, [frying])
   const mealServed = stepIndex >= feedStep
   const holdingSpatula = held?.item === 'spatula'
   const holdingEgg = held?.item === 'eggs'
@@ -292,6 +321,7 @@ function FriedRice({ checkpoint, onProgress }: {
 
   async function serveRice(serveStep: number, keyboard: boolean) {
     if (serveTimer.current !== undefined || mealRequest.current) return
+    playKitchenSound('scoop')
     const version = runVersion.current
     mealRequest.current = true
     setSupplyArt('loading')
@@ -342,8 +372,8 @@ function FriedRice({ checkpoint, onProgress }: {
   }
 
   async function pickUp(item: Supply, event: MouseEvent<HTMLButtonElement>) {
-    if (!gathering || held || supplyArt === 'loading') return
-    if (item !== gathering.item) {
+    if (held || supplyArt === 'loading') return
+    if (item !== gathering?.item) {
       setMistake(previous => ({ item, attempt: (previous?.attempt ?? 0) + 1 }))
       return
     }
@@ -369,6 +399,7 @@ function FriedRice({ checkpoint, onProgress }: {
       }
     }
     setHeld({ item, ...position })
+    playKitchenSound('pickup')
     setMistake(null)
     if (item === 'spatula') setOpenStorage(null)
     if (item === 'oil' || item === 'eggs' || item === 'rice' || item === 'salt' || item === 'pepper') {
@@ -381,6 +412,7 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function place(keyboard: boolean) {
     if (!gathering || held?.item !== gathering.item) return
+    playKitchenSound('place')
     const next = recipe[stepIndex + 1]
     if (!next || !('area' in next) || next.area !== gathering.area) setOpenStorage(null)
     setHeld(null)
@@ -395,6 +427,7 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function placeSpatula(keyboard: boolean) {
     if (!grabRestingSpatula) return place(keyboard)
+    playKitchenSound('place')
     setHeld(null)
     setStirStarted(true)
     if (keyboard) focusNext()
@@ -418,11 +451,14 @@ function FriedRice({ checkpoint, onProgress }: {
     return <button type="button" className={ui(`${position} fried-rice-placement`)} data-next="true"
       aria-label={`Place the ${supplies[item].label.toLowerCase()}`}
       onClick={event => void place(event.detail === 0)}>
-      <img src={supplies[item].image} alt="" className={ui('fried-rice-placement-shadow')} />
+      <img draggable={false} src={supplies[item].image} alt="" className={ui('fried-rice-placement-shadow')} />
     </button>
   }
 
   function cook(keyboard: boolean) {
+    if (cooking?.action === 'soften' || cooking?.action === 'scramble' || cooking?.action === 'mix') playKitchenSound('stir')
+    if (cooking?.action === 'carrots') playKitchenSound('place')
+    if (cooking?.action === 'feed' && taps + 1 === tapGoal) playKitchenSound('place')
     if (taps + 1 < tapGoal) {
       onProgress({ stepIndex, taps: taps + 1 })
       setTaps(taps + 1)
@@ -436,6 +472,7 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function pour(item: Pouring['item'], keyboard: boolean) {
     if (cooking?.action !== item || held?.item !== item || pourTimer.current !== undefined) return
+    playKitchenSound(item === 'oil' ? 'pour' : item === 'rice' ? 'scoop' : item)
     setHeld(null)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return cook(keyboard)
     const from = heldArt.current?.getBoundingClientRect()
@@ -450,9 +487,12 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function warmOil(keyboard: boolean) {
     if (warmTimer.current !== undefined) return
+    stopHeatingSound.current = playKitchenSound('heat')
     setWarmingOil(true)
     warmTimer.current = window.setTimeout(() => {
       warmTimer.current = undefined
+      stopHeatingSound.current?.()
+      stopHeatingSound.current = undefined
       setWarmingOil(false)
       cook(keyboard)
     }, oilWarmMs)
@@ -460,6 +500,7 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function crackEgg(keyboard: boolean) {
     if (cooking?.action !== 'egg' || !holdingEgg || eggTimer.current !== undefined) return
+    playKitchenSound('crack')
     setHeld(null)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return cook(keyboard)
     setCrackingEgg(true)
@@ -478,6 +519,7 @@ function FriedRice({ checkpoint, onProgress }: {
 
   function chop(keyboard: boolean) {
     if (!knifeReady || chopTimer.current !== undefined) return
+    playKitchenSound('chop')
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return cook(keyboard)
     setCutting(true)
     chopTimer.current = window.setTimeout(() => {
@@ -501,6 +543,8 @@ function FriedRice({ checkpoint, onProgress }: {
     window.clearTimeout(chopTimer.current)
     window.clearTimeout(pourTimer.current)
     window.clearTimeout(warmTimer.current)
+    stopHeatingSound.current?.()
+    stopHeatingSound.current = undefined
     window.clearTimeout(eggTimer.current)
     window.clearTimeout(serveTimer.current)
     chopTimer.current = undefined
@@ -553,7 +597,7 @@ function FriedRice({ checkpoint, onProgress }: {
   function counterSupply(item: Supply) {
     if (held?.item === item) return placement(item, 'fried-rice-work-item')
     const label = supplies[item].label
-    const art = <img src={supplies[item].image} alt="" className={ui('size-full object-contain fried-rice-item-highlight')} />
+    const art = <img draggable={false} src={supplies[item].image} alt="" className={ui('size-full object-contain fried-rice-item-highlight')} />
     return target === item && !serving
       ? <button type="button" className={ui('fried-rice-work-item fried-rice-target group/item')} data-next="true"
         aria-label={step.title} onClick={event => cook(event.detail === 0)}>
@@ -587,9 +631,9 @@ function FriedRice({ checkpoint, onProgress }: {
           onClick={holdingSpatula ? tapWithSpatula : undefined}
           onPointerMove={held || cursorKnife ? moveHeld : undefined}>
           <div className={ui('fried-rice-rear')} inert={eating}>
-            <img src={kitchenUpper} className={ui('fried-rice-room-upper')} alt="" />
-            <img src={lowerCounter} className={ui('fried-rice-room-counter')} alt="" />
-            {!cookerOnTable && <img src={electricCooker} className={ui('fried-rice-parked-cooker')}
+            <img draggable={false} src={kitchenUpper} className={ui('fried-rice-room-upper')} alt="" />
+            <img draggable={false} src={lowerCounter} className={ui('fried-rice-room-counter')} alt="" />
+            {!cookerOnTable && <img draggable={false} src={electricCooker} className={ui('fried-rice-parked-cooker')}
               alt="Portable electric cooker on the rear counter" />}
             <div className={ui('fried-rice-backsplash-extension')} aria-hidden="true">
               {backsplashPatches.map(patch => <span key={patch} className={ui('fried-rice-backsplash-tiles')} />)}
@@ -599,7 +643,7 @@ function FriedRice({ checkpoint, onProgress }: {
               const isOpen = openStorage === area
               const isNext = !held && gathering?.area === area
               return <div key={area} data-storage={area} className={ui('fried-rice-storage group/storage')} data-open={isOpen || undefined}>
-                {area === 'fridge' && <img src={fridgeBody} alt="" className={ui('fried-rice-fridge-body')} />}
+                {area === 'fridge' && <img draggable={false} src={fridgeBody} alt="" className={ui('fried-rice-fridge-body')} />}
                 <button type="button" className={ui('fried-rice-door peer/door')} aria-expanded={isOpen}
                   aria-label={isOpen ? `Close ${label.toLowerCase()}` : label}
                   aria-controls={`fried-rice-${area}-shelves`}
@@ -608,6 +652,7 @@ function FriedRice({ checkpoint, onProgress }: {
                     setMistake(null)
                     if (!isOpen && !visitedStorage[area]) setVisitedStorage(current => ({ ...current, [area]: true }))
                     setOpenStorage(isOpen ? null : area)
+                    if (area !== 'fridge') playKitchenSound(isOpen ? 'cabinetClose' : 'cabinetOpen')
                     if (event.detail === 0 && !isOpen && isNext) focusNext()
                   }} />
                 <span aria-hidden="true" className={ui('fried-rice-door-swing')}>
@@ -622,10 +667,10 @@ function FriedRice({ checkpoint, onProgress }: {
                     {items.map(item => <div key={item} className="relative min-h-0 min-w-0">
                       {itemOnShelf(item) && <button type="button" className={ui('fried-rice-supply group/item')} aria-label={supplies[item].label}
                         data-item={item} data-next={isOpen && isNext && gathering?.item === item || undefined}
-                        onClick={event => void pickUp(item, event)} disabled={!gathering || !!held || supplyArt === 'loading'}>
+                        onClick={event => void pickUp(item, event)} disabled={!!held || supplyArt === 'loading'}>
                         {item === 'eggs' && gathered(item)
                           ? <EggArt variant="shelf-pair" className={ui('fried-rice-shelf-eggs fried-rice-item-highlight')} />
-                          : Array.from({ length: item === 'plate' ? platesLeft : 1 }, (_, layer) => <img key={layer}
+                          : Array.from({ length: item === 'plate' ? platesLeft : 1 }, (_, layer) => <img draggable={false} key={layer}
                             src={supplies[item].image} alt="" className={ui('fried-rice-supply-art fried-rice-item-highlight')}
                             style={item === 'plate' ? { '--fried-rice-plate-offset': `${(platesLeft - 1 - layer) * 9}%` } as CSSProperties : undefined} />)}
                         <span aria-hidden="true" className={ui('fried-rice-item-label')}>{supplies[item].label}</span>
@@ -637,12 +682,12 @@ function FriedRice({ checkpoint, onProgress }: {
               </div>
             })}
           </div>
-          <img src={table} className={ui('fried-rice-table-art')} alt="" />
+          <img draggable={false} src={table} className={ui('fried-rice-table-art')} alt="" />
           <div className={ui('fried-rice-worktop')} hidden={eating} data-served={plateOnCounter || undefined} aria-label="Cooking counter">
             {(!finished('carrots') || previousAction === 'carrots') && <div className={ui('fried-rice-prep')} data-set-aside={carrotSetAside || undefined}
               style={{ '--fried-rice-slide-time': `${carrotSlideMs}ms` } as CSSProperties}>
               {preparingCarrot && (gathered('board') ? <span className={ui('fried-rice-prep-board fried-rice-board-contact group/item')}>
-                <img src={supplies.board.image} alt="Cutting board" className="relative size-full object-contain" />
+                <img draggable={false} src={supplies.board.image} alt="Cutting board" className="relative size-full object-contain" />
                 <span aria-hidden="true" className={ui('fried-rice-item-label')}>Cutting board</span>
               </span> : placement('board', 'fried-rice-prep-board'))}
               {gathered('carrots') ? <div className={ui('fried-rice-chop-scene')} data-cutting={cutting || undefined}
@@ -657,12 +702,13 @@ function FriedRice({ checkpoint, onProgress }: {
                 '--fried-rice-knife-anchor': `${bladeAnchor}%`,
               } as CSSProperties}>
                 {carrotSetAside && <div className={ui('fried-rice-carrot-dish fried-rice-carrot-set-aside group/dish')}>
-                  <img src={supplies.plate.image} className={ui('fried-rice-carrot-plate')} alt="Carrot plate" />
+                  <img draggable={false} src={supplies.plate.image} className={ui('fried-rice-carrot-plate')} alt="Carrot plate" />
                   {canAddCarrot && <button type="button" className={ui('fried-rice-add-carrot')}
                     data-next={!holdingDicedCarrot || undefined} aria-label={holdingDicedCarrot ? 'Put the carrot back' : 'Pick up the chopped carrot'}
                     onClick={event => {
                       const keyboard = event.detail === 0
                       const bounds = event.currentTarget.getBoundingClientRect()
+                      playKitchenSound(holdingDicedCarrot ? 'place' : 'pickup')
                       setHeld(holdingDicedCarrot ? null : {
                         item: 'carrots',
                         ...kitchenPosition(keyboard ? bounds.left + bounds.width / 2 : event.clientX,
@@ -684,7 +730,7 @@ function FriedRice({ checkpoint, onProgress }: {
                     </>}
                   </div>
                 </div>}
-                {knifeReady && (!cursorKnife || cutting) && <img src={supplies.knife.image} className={ui('fried-rice-chop-knife')} alt="" />}
+                {knifeReady && (!cursorKnife || cutting) && <img draggable={false} src={supplies.knife.image} className={ui('fried-rice-chop-knife')} alt="" />}
                 {knifeReady && !slidingCarrot && <button type="button" className={ui('fried-rice-chop-target')} data-next="true"
                   data-blade-aim={!!cursorKnife || undefined}
                   aria-label="Cut the carrot" aria-description={`Cut ${taps + 1} of ${tapGoal}.`}
@@ -696,19 +742,20 @@ function FriedRice({ checkpoint, onProgress }: {
                 className={ui('fried-rice-prep-knife fried-rice-knife-pickup group/item')} data-next="true" aria-label="Pick up the knife"
                 onClick={event => {
                   const touch = 'pointerType' in event.nativeEvent && event.nativeEvent.pointerType === 'touch'
+                  playKitchenSound('pickup')
                   setKnifeGrip(event.detail === 0 || touch ? 'guide' : kitchenPosition(event.clientX, event.clientY, 'knife'))
                   if (event.detail === 0) focusNext()
                 }}>
-                <img src={supplies.knife.image} alt="" />
+                <img draggable={false} src={supplies.knife.image} alt="" />
                 <span aria-hidden="true" className={ui('fried-rice-item-label')}>Knife</span>
               </button> : preparingCarrot && !knifeReady && (gathered('knife') ? <span className={ui('fried-rice-prep-knife group/item')}>
-                <img src={supplies.knife.image} alt="Knife" />
+                <img draggable={false} src={supplies.knife.image} alt="Knife" />
                 <span aria-hidden="true" className={ui('fried-rice-item-label')}>Knife</span>
               </span> : placement('knife', 'fried-rice-prep-knife'))}
             </div>}
             {!preparingCarrot && <div className={ui('fried-rice-pan')}
               data-plating={plateOnCounter || undefined} data-retiring={complete || undefined} aria-hidden={complete || undefined}>
-              {cookerOnTable && <img src={electricCooker}
+              {cookerOnTable && <img draggable={false} src={electricCooker}
                 className={ui('fried-rice-cooker')} alt="Portable electric cooker" />}
               {cookerOnTable && <span className={ui('fried-rice-cooker-light')}
                 data-on={!complete && (warmingOil || finished('heat')) || undefined} aria-hidden="true" />}
@@ -722,7 +769,7 @@ function FriedRice({ checkpoint, onProgress }: {
               <div ref={panVessel} className={ui('fried-rice-pan-vessel group/item')}
                 data-serving={serving || undefined} style={panAnimationStyle}>
               {gathered('pan') ? <>
-                <img src={supplies.pan.image} className={ui('size-full object-contain fried-rice-item-highlight')} alt="Frying pan" />
+                <img draggable={false} src={supplies.pan.image} className={ui('size-full object-contain fried-rice-item-highlight')} alt="Frying pan" />
                 {cooking?.action !== 'heat' && !sweepingSpatula && !holdingSpatula && !holdingEgg && !crackingEgg && !holdingRice && !pouringRice && !seasoning && <span aria-hidden="true" className={ui('fried-rice-item-label')}>Frying pan</span>}
               </> : placement('pan', 'absolute inset-0')}
               {(finished('oil') || pouringOil) && <span className={ui('fried-rice-oil')}
@@ -750,7 +797,7 @@ function FriedRice({ checkpoint, onProgress }: {
                 aria-busy={crackingEgg || undefined} onClick={event => crackEgg(event.detail === 0)}>{panGuide}</button>}
               {pouringOil && <span className={ui('fried-rice-pouring')} aria-hidden="true"
                 style={{ '--fried-rice-pour-time': `${oilPourMs}ms` } as CSSProperties}>
-                <img src={supplies.oil.image} className={ui('fried-rice-pour-bottle')} alt="" />
+                <img draggable={false} src={supplies.oil.image} className={ui('fried-rice-pour-bottle')} alt="" />
                 <span className={ui('fried-rice-oil-stream')} />
               </span>}
               {sweepingSpatula ? <SpatulaSweep spatula={supplies.spatula.image} restingSpatula={restingSpatula}
@@ -761,14 +808,14 @@ function FriedRice({ checkpoint, onProgress }: {
                   sweepingEgg ? <EggScramble progress={progress} offset={offset} stirring /> :
                   <DicedCarrot className="fried-rice-pan-carrot" label="Carrot in the pan" stirring
                     doneness={progress} stirOffset={offset} />} /> :
-                finished('mix') ? !complete && <img ref={panRice} src={friedRice}
+                finished('mix') ? !complete && <img draggable={false} ref={panRice} src={friedRice}
                   className={ui('fried-rice-pan-rice fried-rice-rice-finish')} data-plating={serving || undefined} alt="Fried rice" /> :
                 pouringRice || finished('rice') ? <RiceMix progress={(mixingRice ? taps : carriedMixTaps) / riceMixStrokeGoal} arriving={pouringRice} /> :
                 finished('egg') ? <EggScramble progress={finished('scramble') ? 1 : taps / tapGoal} /> :
                 finished('carrots') && <DicedCarrot className="fried-rice-pan-carrot" label="Carrot in the pan"
                   doneness={finished('soften') ? 1 : 0} arriving={previousAction === 'carrots'} />}
               {crackingEgg && <>
-                <img src={eggScrambleArt.cracked} className={ui('fried-rice-pan-egg')} data-dropping="true" alt="" />
+                <img draggable={false} src={eggScrambleArt.cracked} className={ui('fried-rice-pan-egg')} data-dropping="true" alt="" />
                 <EggArt variant="opening" className={ui('fried-rice-cracking-egg')} />
               </>}
               {pouring?.item === 'rice' && <RicePour launch={pouring.launch} />}
@@ -778,25 +825,26 @@ function FriedRice({ checkpoint, onProgress }: {
                 data-next="true" aria-label="Pick up the spatula" onClick={event => {
                   const keyboard = event.detail === 0
                   const bounds = event.currentTarget.getBoundingClientRect()
+                  playKitchenSound('pickup')
                   setHeld({ item: 'spatula', ...kitchenPosition(keyboard ? bounds.left + bounds.width / 2 : event.clientX,
                     keyboard ? bounds.top + bounds.height / 2 : event.clientY, 'spatula') })
                   setOpenStorage(null)
                   if (keyboard) focusNext()
                 }} />}
-              {keepSpatula && <img ref={restingSpatula} src={supplies.spatula.image} className={ui('fried-rice-spatula-spot fried-rice-resting-spatula')}
+              {keepSpatula && <img draggable={false} ref={restingSpatula} src={supplies.spatula.image} className={ui('fried-rice-spatula-spot fried-rice-resting-spatula')}
                 alt={grabRestingSpatula ? '' : 'Spatula set aside'} data-in-use={sweepingSpatula || holdingSpatula || undefined}
                 data-clear-plate={clearingSpatula || undefined} />}
             </div>}
             {counterItem && <div className={ui('fried-rice-work-items')} data-plate-at-side={plateOnCounter && !complete || undefined}>{counterSupply(counterItem)}</div>}
           </div>
-          {cursorKnife && <img src={supplies.knife.image} alt="" aria-hidden="true" data-item="knife" data-along={along || undefined}
+          {cursorKnife && <img draggable={false} src={supplies.knife.image} alt="" aria-hidden="true" data-item="knife" data-along={along || undefined}
             className={ui('fried-rice-held-art fried-rice-cursor-knife')} style={heldStyle} ref={node => { heldArt.current = node }}
             hidden={cutting || slidingCarrot} />}
           {held && (holdingDicedCarrot ? <DicedCarrot ref={node => { heldArt.current = node }} className="fried-rice-held-art" style={heldStyle} /> :
             holdingEgg ? <span ref={heldArt} className={ui('fried-rice-held-art fried-rice-held-egg')} style={heldStyle}>
               <EggArt variant="whole" className="block size-full" />
             </span> :
-            <img src={supplies[held.item].image} alt="" aria-hidden="true" data-item={held.item}
+            <img draggable={false} src={supplies[held.item].image} alt="" aria-hidden="true" data-item={held.item}
               className={ui('fried-rice-held-art')} style={heldStyle} ref={node => { heldArt.current = node }} />)}
           {platePlaced && <FeedingScene active={eating} served={mealServed} serving={serving} serveMs={serveMs}
             riceRef={plateRice} onServe={cooking?.action === 'serve' && !serving ? keyboard => void serveRice(stepIndex, keyboard) : undefined}

@@ -37,9 +37,9 @@ export function RiceMix({ progress = 0, offset = 0, arriving = false }: {
     } as CSSProperties}>
     {blend[0] < 1 && <span className="absolute inset-0 isolate mix-blend-plus-lighter" style={{ opacity: 1 - blend[0] }}>
       <EggScramble progress={1} />
-      <img src={ricePourArt.mound} className={ui('fried-rice-pan-plain-rice')} data-arriving={arriving || undefined} alt="" />
+      <img draggable={false} src={ricePourArt.mound} className={ui('fried-rice-pan-plain-rice')} data-arriving={arriving || undefined} alt="" />
     </span>}
-    {stages.map(({ image }, index) => <img key={image} src={image} alt=""
+    {stages.map(({ image }, index) => <img draggable={false} key={image} src={image} alt=""
       className={ui(image === friedRice ? 'fried-rice-pan-rice fried-rice-rice-finish mix-blend-plus-lighter' : 'fried-rice-pan-rice mix-blend-plus-lighter')}
       style={{ opacity: blend[index] - (blend[index + 1] ?? 0) }} />)}
   </span>

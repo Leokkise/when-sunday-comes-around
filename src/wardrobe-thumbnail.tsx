@@ -23,7 +23,7 @@ export function WardrobeThumbnail({ source }: { source: string }) {
   }, [])
   return <span ref={container} className={ui('dress-thumbnail')} aria-hidden="true">
     {failed ? <span className="text-sm">Preview unavailable</span>
-      : visible && <img src={source} alt="" loading="lazy" decoding="async"
+      : visible && <img draggable={false} src={source} alt="" loading="lazy" decoding="async"
         className="size-full object-contain" onError={() => setFailed(true)} />}
   </span>
 }

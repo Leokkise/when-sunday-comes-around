@@ -1,3 +1,4 @@
+import './background-music'
 import { ui } from './ui-classes'
 import './index.css'
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
@@ -8,9 +9,10 @@ import { ActivityTitle } from './activity-title'
 import { HairShine, BodyShine } from './character-shine'
 import { bathSprite, bathTools as tools, BathSupplies, ToolArt } from './bath-scene'
 import { restoreWashPhase } from './wash-up-progress'
+import { createBathSounds } from './bath-sounds'
 import { advanceHairRinse, advanceHairSweep } from './hair-wetting'
 import { addShampooRub, restoreShampooProgress, shampooAreaAt, shampooAreas, shampooMoves, shampooRubsPerArea, type ShampooArea, type ShampooProgress } from './shampoo-progress'
-import notePaper from '../assets/pantry/scene/note-paper.webp'
+import notePaper from '../assets/shared/note-paper.webp'
 
 const dirtSpots = [
   { name: 'leaf in the hair', x: 41, y: 9, kind: 'leaf' },
@@ -175,6 +177,7 @@ function readCheckpoint() {
 }
 
 function WashUp() {
+  const [sounds] = useState(createBathSounds)
   const [checkpoint] = useState(readCheckpoint)
   const [grabbing, setGrabbing] = useState(false)
   const [phase, setPhase] = useState(checkpoint?.phase ?? 0)
@@ -226,6 +229,22 @@ function WashUp() {
   const wettingDirection = wettingDirections[wettingPasses]
   const done = !step || (wettingHair ? !wettingDirection : shampooing ? massages === shampooMoves : cleaned.length === step.spots.length)
   const finishedBath = done && phase >= steps.length - 1
+  useEffect(() => {
+    if (done) sounds.stopShower()
+  }, [done, sounds])
+  useEffect(() => {
+    const stop = () => sounds.stop()
+    const hide = () => { if (document.hidden) stop() }
+    window.addEventListener('blur', stop)
+    window.addEventListener('pagehide', stop)
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      window.removeEventListener('blur', stop)
+      window.removeEventListener('pagehide', stop)
+      document.removeEventListener('visibilitychange', hide)
+      sounds.stop()
+    }
+  }, [sounds])
   const hairRinsed = phase === rinseHairPhase && cleaned.includes('hair')
   const drying = phase === dryPhase
   const dryGroup = drying ? dryingOrder.findIndex(group => group.some(name => !cleaned.includes(name))) : -1
@@ -264,23 +283,27 @@ function WashUp() {
   const progressMax = wettingHair ? wettingDirections.length : step?.spots.length
 
   function useOn(names: string[]) {
-    if (!ready || done || !names.length) return
+    if (!ready || done || !names.some(name => !cleaned.includes(name))) return
+    if (phase !== 0) sounds.play(usingShower ? 'water' : drying ? 'dry' : sponging ? 'scrub' : 'soap')
     setCleaned(previous => [...new Set([...previous, ...names])])
   }
 
   function rinseHairTo(progress: number) {
+    if (progress > hairRinseProgress) sounds.play('water')
     setHairRinseProgress(progress)
     if (progress === 1) setCleaned(previous => [...new Set([...previous, 'hair'])])
   }
 
   function applyShampoo() {
+    sounds.play('pour')
     setShampooApplied(true)
     setSelected(undefined)
     setPouring(true)
   }
 
   function rubHair(area: ShampooArea, position?: { x: number; y: number }) {
-    if (!rubbingShampoo || pouring || done) return
+    if (!rubbingShampoo || pouring || done || shampooProgress[area] >= shampooRubsPerArea) return
+    sounds.play('lather')
     setShampoo(previous => {
       const progress = addShampooRub(previous.progress, area)
       if (progress === previous.progress) return previous
@@ -313,6 +336,7 @@ function WashUp() {
         stage.setPointerCapture(event.pointerId)
         showerPointer.current = event.pointerId
         setSelected('Shower')
+        sounds.startShower()
       }
       const bounds = stage.getBoundingClientRect()
       const x = event.clientX
@@ -467,6 +491,7 @@ function WashUp() {
             soapStart.current = null
             towelStrokeStart.current = null
           } else {
+            sounds.play('dry')
             setSoapDownSpots(previous => [...new Set([...previous, guide.name])])
             towelStrokeStart.current = { spot: guide.name + '-up', y }
           }
@@ -490,7 +515,10 @@ function WashUp() {
       if (!starting && atEnd && soapStart.current === stroke) {
         soapStart.current = null
         if (goingUp) useOn(names)
-        else setSoapDownSpots(previous => [...new Set([...previous, ...names])])
+        else {
+          sounds.play(drying ? 'dry' : sponging ? 'scrub' : 'soap')
+          setSoapDownSpots(previous => [...new Set([...previous, ...names])])
+        }
       }
       return
     }
@@ -503,6 +531,8 @@ function WashUp() {
   }
 
   function goTo(next: number) {
+    sounds.stop()
+
     towelStrokeStart.current = null
     soapStart.current = null
     setSoapDownSpots([])
@@ -556,7 +586,7 @@ function WashUp() {
       <ActivityTitle>Wash Up</ActivityTitle>
       <section className={ui("wash-layout")} aria-labelledby="wash-title">
         <div className={ui(finishedBath ? "wash-panel activity-finish" : "wash-panel")}
-          style={{ '--pantry-note-paper': `url(${notePaper})` } as CSSProperties}>
+          style={{ '--activity-note-paper': `url(${notePaper})` } as CSSProperties}>
           {!finishedBath && step && <div className={ui("wash-step-number activity-edge-badge")}>
             <WashStepArtwork tool={step.tool} />
             <span>Step <strong>{phase + 1}</strong> of {steps.length}</span>
@@ -595,6 +625,7 @@ function WashUp() {
           towelStrokeStart.current = null
           setGrabbing(false)
           if (showerPointer.current === event.pointerId) {
+            sounds.stopShower()
             showerPointer.current = null
             wettingSweepStart.current = null
             setSpray(null)
@@ -609,7 +640,7 @@ function WashUp() {
           {spray && <div ref={sprayElement} className={ui("wash-spray")} style={{ '--spray-x': spray.x + 'px', '--spray-y': spray.y + 'px', '--shower-reach': showerReach } as CSSProperties} aria-hidden="true">
             <svg className={ui("wash-spray-head")} viewBox="0 0 1 1"><image href="/bath/handheld-shower.webp" width="2" height="2" /></svg>
             {Array.from({ length: 36 }, (_, index) => (
-              <img key={index} className={ui("wash-spray-drop")} src="/bath/shower-droplet.svg" alt=""
+              <img draggable={false} key={index} className={ui("wash-spray-drop")} src="/bath/shower-droplet.svg" alt=""
                 onAnimationIteration={event => {
                   const position = sprayPosition.current
                   if (!position) return

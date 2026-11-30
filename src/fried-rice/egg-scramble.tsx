@@ -49,12 +49,12 @@ export function EggScramble({ progress, offset = 0, stirring = false }: {
     {showEarlierFrames && <span className="absolute inset-0 mix-blend-plus-lighter" style={{ opacity: 1 - blend[1] }}>
       <DicedCarrot className="fried-rice-pan-carrot" doneness={1} />
       <span className="absolute inset-0 isolate">
-        <img src={crackedEgg} className={ui('fried-rice-pan-egg mix-blend-plus-lighter')} style={{ opacity: 1 - blend[0] }} alt="" />
-        <img src={nudgedEgg} className={ui('fried-rice-pan-egg mix-blend-plus-lighter')} style={{ opacity: blend[0] }} alt="" />
+        <img draggable={false} src={crackedEgg} className={ui('fried-rice-pan-egg mix-blend-plus-lighter')} style={{ opacity: 1 - blend[0] }} alt="" />
+        <img draggable={false} src={nudgedEgg} className={ui('fried-rice-pan-egg mix-blend-plus-lighter')} style={{ opacity: blend[0] }} alt="" />
       </span>
     </span>}
     {mixtureStages.map(({ image }, index) => (showEarlierFrames || image === cookedEgg) &&
-      <img key={image} src={image} alt="" className={ui('fried-rice-egg-mixture mix-blend-plus-lighter')}
+      <img draggable={false} key={image} src={image} alt="" className={ui('fried-rice-egg-mixture mix-blend-plus-lighter')}
         style={{ opacity: blend[index + 1] - (blend[index + 2] ?? 0) }} />)}
   </span>
 }

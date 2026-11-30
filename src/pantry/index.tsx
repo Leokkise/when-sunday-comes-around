@@ -1,3 +1,5 @@
+import { effectVolume } from '../audio-settings'
+import '../background-music'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../index.css'
@@ -12,24 +14,28 @@ import goodMark from '../../assets/pantry/scene/right-mark.webp'
 import tray from '../../assets/pantry/scene/tray.webp'
 import tablecloth from '../../assets/pantry/scene/tablecloth.webp'
 import compactTablecloth from '../../assets/pantry/scene/tablecloth-compact.webp'
-import notePaper from '../../assets/pantry/scene/note-paper.webp'
-import correctSound from '../../assets/pantry/audio/tray-right.mp3'
-import retrySound from '../../assets/pantry/audio/tray-retry.mp3'
-import completeSound from '../../assets/pantry/audio/lunch-packed.mp3'
+import notePaper from '../../assets/shared/note-paper.webp'
+import correctSound from '../../assets/pantry/audio/effects/tray-right.mp3'
+import retrySound from '../../assets/pantry/audio/effects/tray-retry.mp3'
+import completeSound from '../../assets/pantry/audio/effects/lunch-packed.mp3'
+import pickupSound from '../../assets/pantry/audio/effects/food-pickup.wav'
 
 const cueSources = {
   correct: correctSound,
   retry: retrySound,
   complete: completeSound,
+  pickup: pickupSound,
 }
 
-const particles = [-72, -40, -12, 22, 48, 76].map((angle, index) => {
+const particles = Array.from({ length: 12 }, (_, index) => {
+  const angle = index * 30
   const radians = angle * Math.PI / 180
+  const radius = index % 2 === 0 ? 18 : 25
   return {
     angle,
     style: {
-      '--dx': `${Math.sin(radians) * (45 + index % 2 * 18)}px`,
-      '--dy': `${-28 - Math.cos(radians) * 40}px`,
+      '--dx': `clamp(-96px, ${Math.sin(radians) * radius}cqw, 96px)`,
+      '--dy': `clamp(-65px, ${-Math.cos(radians) * radius * .65}cqw, 65px)`,
       '--turn': `${angle}deg`,
       '--pantry-particle-art': `url(${goodMark})`,
     } as CSSProperties,
@@ -52,10 +58,12 @@ function Pantry() {
   const lastCue = useRef<HTMLAudioElement | null>(null)
   function playCue(name: keyof typeof cueSources) {
     lastCue.current?.pause()
+    const volume = effectVolume(.38)
+    if (!volume) return
     const sound = cues.current[name] ??= new Audio(cueSources[name])
     lastCue.current = sound
     sound.currentTime = 0
-    sound.volume = .55
+    sound.volume = volume
     void sound.play().catch(() => {})
   }
 
@@ -66,7 +74,9 @@ function Pantry() {
   const placementStart = useRef<DOMRect | undefined>(undefined)
   const keyboardPlacement = useRef(false)
   const [success, setSuccess] = useState<Food | null>(null)
-  useEffect(() => () => lastCue.current?.pause(), [])
+  useEffect(() => () => {
+    lastCue.current?.pause()
+  }, [])
   useLayoutEffect(() => {
     const start = placementStart.current
     const image = packedArt.current
@@ -162,6 +172,7 @@ function Pantry() {
     if (!d || d.id !== event.pointerId) return
     const dx = event.clientX - d.x, dy = event.clientY - d.y
     if (!d.moved && Math.hypot(dx,dy) < 5) return
+    if (!d.moved) playCue('pickup')
     d.moved = true
     event.currentTarget.style.transform = `translate(${dx}px,${dy}px) rotate(-4deg)`
     event.currentTarget.style.zIndex = '10'
@@ -184,6 +195,7 @@ function Pantry() {
                   if (e.detail && skipClick.current) { skipClick.current = false; return }
                   if (e.detail === 0) prepareUpcomingFood()
                   setNeedsFood(false)
+                  if (selected?.id !== serving.id) playCue('pickup')
                   select(serving)
                 }}
                 onPointerDown={e => {
@@ -223,14 +235,15 @@ function Pantry() {
                     return <span key={slot} data-slot={slot} className={ui('pantry-packed')}>
                       <img ref={justPlaced ? packedArt : undefined} src={food.image} alt="" width={384} height={320}
                         className={ui('pantry-packed-art')} draggable={false}/>
-                      {justPlaced && feedback?.correct && <span aria-hidden="true" className="absolute inset-0 z-10" onAnimationEnd={e => {
-                        if (e.target === e.currentTarget.lastElementChild) setFeedback(current => current?.serial === feedback.serial ? null : current)
-                      }}>
-                        {particles.map(({ angle, style }) => <i key={angle} className={ui('pantry-particle')} style={style}/>)}
-                      </span>}
                     </span>
                   })}
                   <img src={tray} alt="" width={384} height={216} className={ui('pantry-tray-front')} draggable={false}/>
+                  {feedback?.group === g.name && feedback.correct && <span key={feedback.serial} aria-hidden="true"
+                    className={ui('pantry-match-burst')} onAnimationEnd={e => {
+                      if (e.target === e.currentTarget) setFeedback(current => current?.serial === feedback.serial ? null : current)
+                    }}>
+                    {particles.map(({ angle, style }) => <i key={angle} className={ui('pantry-particle')} style={style}/>)}
+                  </span>}
                   {feedback?.group === g.name && !feedback.correct && <b key={feedback.serial} className={ui('activity-tool-x pantry-tray-x')} aria-hidden="true">×</b>}
                 </span>
                 <span data-food-group={g.id} className={ui('pantry-tray-label pantry-group-color')}>{g.name}</span>
@@ -239,7 +252,7 @@ function Pantry() {
           </section>
         </section>
       </div>
-      <aside aria-labelledby="pantry-title" className={ui('pantry-panel')} style={{ '--pantry-note-paper': `url(${notePaper})` } as CSSProperties}>
+      <aside aria-labelledby="pantry-title" className={ui('pantry-panel')} style={{ '--activity-note-paper': `url(${notePaper})` } as CSSProperties}>
         <header className={ui('pantry-note-heading')}>
           <h2 id="pantry-title" className={ui('pantry-title ink-wiggle')}>{done ? 'Lunch is packed!' : noteFood?.name}</h2>
           <p className={ui('pantry-step')}>{done ? `${order.length} of ${order.length} matched` : `Food ${sortedCount + (serving ? 1 : 0)} of ${order.length}`}</p>

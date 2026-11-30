@@ -48,7 +48,7 @@ export function SeasoningSprinkle({ item, launch }: { item: Seasoning; launch: C
       <span className={ui('fried-rice-seasoning-grain')} />
     </span>)}
     <span className={ui('fried-rice-seasoning-shaker')}>
-      <img src={supplies[item].image} className={ui('fried-rice-seasoning-shake')} alt="" />
+      <img draggable={false} src={supplies[item].image} className={ui('fried-rice-seasoning-shake')} alt="" />
     </span>
   </span>
 }

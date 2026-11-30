@@ -1,4 +1,4 @@
-import { effectVolume } from '../audio-settings'
+import { effectVolume, retrySound } from '../audio-settings'
 import '../background-music'
 import { awardBadge, prepareReplay, readProgress, saveProgress } from '../game-progress'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
@@ -17,7 +17,6 @@ import tablecloth from '../../assets/pantry/scene/tablecloth.webp'
 import compactTablecloth from '../../assets/pantry/scene/tablecloth-compact.webp'
 import notePaper from '../../assets/shared/note-paper.webp'
 import correctSound from '../../assets/pantry/audio/effects/tray-right.mp3'
-import retrySound from '../../assets/pantry/audio/effects/tray-retry.mp3'
 import completeSound from '../../assets/pantry/audio/effects/lunch-packed.mp3'
 import pickupSound from '../../assets/pantry/audio/effects/food-pickup.wav'
 
@@ -278,7 +277,7 @@ function Pantry() {
             <button autoFocus={keyboardPlacement.current} onClick={e => void nextServing(e.detail === 0)}
               className={ui('cta pantry-continue')}>Try again</button>
           </>}
-          <ActivityNavigation game="go-grow-glow" />
+          <ActivityNavigation game="go-grow-glow" complete={done} />
         </div>
       </aside>
     </div>

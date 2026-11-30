@@ -16,9 +16,9 @@ export function nextFeedingPhase(phase: FeedingPhase, action: FeedingAction): Fe
 
 export const feedingInstruction = {
   rest: 'Drag the spoon by its handle, or tap it to pick it up.',
-  empty: 'Drag the spoon onto the rice and release, or tap the rice.',
+  empty: 'Bring the spoon’s bowl to the rice, or tap the rice.',
   scooping: 'Picking up some rice…',
-  loaded: 'Drag the spoon to his mouth and release, or tap his mouth.',
+  loaded: 'Bring the spoon’s bowl to his mouth, or tap his mouth.',
   feeding: 'Here comes a spoonful!',
   chewing: 'Wait while he chews.',
 } satisfies Record<FeedingPhase, string>

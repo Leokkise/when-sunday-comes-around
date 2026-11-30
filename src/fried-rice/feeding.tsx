@@ -39,6 +39,8 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
   const scene = useRef<HTMLDivElement>(null)
   const tool = useRef<HTMLSpanElement>(null)
   const mouth = useRef<HTMLButtonElement>(null)
+  const mouthArt = useRef<HTMLImageElement>(null)
+  const scoopPointer = useRef<{ x: number; y: number } | null>(null)
   const dish = useRef<HTMLButtonElement>(null)
   const pickup = useRef<HTMLButtonElement>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -93,7 +95,12 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
     if (!change('scoop')) return
     playKitchenSound('scoop')
     later('scooped', window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420,
-      () => { if (keyboard) focus('mouth') })
+      () => {
+        const point = scoopPointer.current
+        scoopPointer.current = null
+        if (keyboard) focus('mouth')
+        else if (point) carryAt(point.x, point.y, true)
+      })
   }
 
   function feed(keyboard: boolean) {
@@ -126,7 +133,7 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
     tool.current.style.setProperty('--rice-spoon-y', `${y}%`)
     if (!checkContact) return
     if (current.current === 'empty' && nearTarget(bowl, riceRef.current, 5)) scoop(false)
-    if (current.current === 'loaded' && nearTarget(bowl, mouth.current, 2)) feed(false)
+    else if (current.current === 'loaded' && nearTarget(bowl, mouthArt.current, 4)) feed(false)
   }
 
   function rememberFlightStart() {
@@ -155,7 +162,8 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
     drag.current = null
     if (!active?.moved) return
     suppressClick.current = true
-    if (current.current === 'empty' || current.current === 'loaded') carryAt(event.clientX, event.clientY, true)
+    if (current.current === 'scooping') scoopPointer.current = { x: event.clientX, y: event.clientY }
+    else if (current.current === 'empty' || current.current === 'loaded') carryAt(event.clientX, event.clientY, true)
   }
 
   useLayoutEffect(() => {
@@ -190,14 +198,20 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
       drag.current = { x: event.clientX, y: event.clientY, moved: false }
     }}
     onPointerMove={event => {
+      if (current.current === 'scooping' && (drag.current?.moved || event.pointerType === 'mouse')) {
+        scoopPointer.current = { x: event.clientX, y: event.clientY }
+      }
       if (current.current !== 'empty' && current.current !== 'loaded') return
       if (drag.current) {
         if (Math.hypot(event.clientX - drag.current.x, event.clientY - drag.current.y) < 5) return
         if (!drag.current.moved) event.currentTarget.setPointerCapture(event.pointerId)
         drag.current.moved = true
       } else if (event.pointerType !== 'mouse') return
-      carryAt(event.clientX, event.clientY)
-    }} onPointerUp={release} onPointerCancel={() => {
+      carryAt(event.clientX, event.clientY, true)
+    }} onPointerUp={release} onPointerLeave={() => {
+      if (!drag.current?.moved) scoopPointer.current = null
+    }} onPointerCancel={() => {
+      scoopPointer.current = null
       drag.current = null
       tool.current?.style.removeProperty('--rice-spoon-x')
       tool.current?.style.removeProperty('--rice-spoon-y')
@@ -209,7 +223,7 @@ export function FeedingScene({ active, served, serving, serveMs, riceRef, onServ
           <img draggable={false} src={jersey} className={ui('rice-eating-jersey')} alt="" />
           <img draggable={false} src={face} className={ui('rice-eating-face')} alt="" />
           <img draggable={false} src={brushFinishMouth} className={ui('rice-resting-mouth')} data-hidden={mouthOpen || chewingNow || undefined} alt="" />
-          <img draggable={false} src={open} className={ui('rice-mouth-pose')} data-shown={mouthOpen || undefined} alt="" />
+          <img ref={mouthArt} draggable={false} src={open} className={ui('rice-mouth-pose')} data-shown={mouthOpen || undefined} alt="" />
           <img draggable={false} src={chewing} className={ui('rice-mouth-pose rice-chewing-pose')} data-shown={chewingNow || undefined} alt="" />
         </div>
       </div>

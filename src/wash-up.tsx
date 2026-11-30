@@ -1,4 +1,5 @@
 import './background-music'
+import { playRetrySound } from './audio-settings'
 import { awardBadge, prepareReplay } from './game-progress'
 import { ui } from './ui-classes'
 import './index.css'
@@ -629,7 +630,7 @@ function WashUp() {
 
           <div className={ui("wash-actions mt-3")}>
             {finishedBath && <a className={ui("cta cta-brush")} href="/brush-teeth/">Let’s brush our teeth</a>}
-            <ActivityNavigation game="wash-up" />
+            {!finishedBath && <ActivityNavigation game="wash-up" />}
           </div>
         </div>
         <div ref={stageRef} className={ui("wash-stage")} data-wetting-hair={wettingHair} data-grabbing={grabbing && !finishedBath} onPointerLeave={() => setShampooCursor(undefined)}
@@ -652,7 +653,10 @@ function WashUp() {
             sprayPosition.current = null
           }
         }} data-sponge={ready && selected === 'Sponge'} onPointerDown={scrub} onPointerMove={scrub}>
-          <BathSupplies selected={selected} wrong={wrong} disabled={!step || done} onSelect={finishedBath ? undefined : setSelected} />
+          <BathSupplies selected={selected} wrong={wrong} disabled={!step || done} onSelect={finishedBath ? undefined : item => {
+            if (item !== requiredTool) playRetrySound()
+            setSelected(item)
+          }} />
           {(holdingShampoo || holdingSoap || holdingSponge || holdingTowel) && shampooCursor && <span ref={heldToolCursor} className={ui("wash-shampoo-cursor")} data-soap={holdingSoap} data-sponge={holdingSponge} data-towel={holdingTowel} data-pointer-type={shampooCursor.pointerType} style={{ transform: `translate(${shampooCursor.x}px, ${shampooCursor.y}px)` }} aria-hidden="true"><i className={ui('wash-supply-art wash-supply-' + (holdingTowel ? 'towel' : holdingSponge ? 'sponge' : holdingSoap ? 'soap' : 'shampoo'))} /></span>}
           <div className={ui("wash-stage-controls")}>
             {tool && phase !== 0 && !finishedBath && <div className={ui("wash-held")} data-wrong={wrong}><ToolArt tool={tool} />{tool.name}</div>}

@@ -468,7 +468,7 @@ function Basketball() {
             <h2 ref={completionTitle} tabIndex={-1} id="hoops-complete-title" className={ui('ink-wiggle hoops-panel-title activity-heading-focus')}>Challenge complete!</h2>
             <p className={ui('hoops-panel-copy')}>You made all ten baskets and earned the Sunday Hoops badge!</p>
             <div className={ui('hoops-panel-actions')}>
-              <ActivityNavigation game="basketball" />
+              <ActivityNavigation game="basketball" complete />
             </div>
           </div>
         </div>}

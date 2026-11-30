@@ -5,7 +5,7 @@ import fabricSound from '../assets/bath/audio/towel.mp3'
 import './index.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ActivityEntry, ActivityNavigation } from './activity-loading'
+import { ActivityEntry } from './activity-loading'
 import { BedtimeQuilt } from './bedtime-transition'
 import { ActivityTitle } from './activity-title'
 import { SmilingCharacterArt, bathSprite, brushFinishMouth } from './bath-scene'
@@ -247,7 +247,7 @@ function DressUp() {
             </svg>
             Shuffle
           </button>
-          <ActivityNavigation game="dress-up" />
+          {finished && <a href="/#awards" className={ui("activity-skip")}>My awards</a>}
           <p className={ui('dress-load-feedback')} aria-live="polite">
             {loading ? 'Getting your outfit ready…' : selectionError ? 'That outfit didn’t load. Try picking it again.' : ''}
           </p>

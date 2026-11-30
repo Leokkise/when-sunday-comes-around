@@ -27,6 +27,8 @@ const games = gameOrder.map(id => gameCards.find(card => card.id === id)!)
 const earnedBadges = () => games.map(game => game.id).filter(hasBadge)
 
 function Home() {
+  const lockedDialog = useRef<HTMLDialogElement>(null)
+  const [lockedGame, setLockedGame] = useState<{ name: string; prerequisite: string }>()
   const introColumn = useRef<HTMLDivElement>(null)
   const introPanel = useRef<HTMLElement>(null)
   const lastCard = useRef<HTMLLIElement>(null)
@@ -138,12 +140,25 @@ function Home() {
             return <li key={id} ref={index === games.length - 1 ? lastCard : undefined} className={ui('home-game-card')} data-open={open}
               style={{ '--game-paper': paper, '--game-stack-offset': `${index * 9}px` } as CSSProperties}>
               {open ? <a href={gameEntryHref(href, won)} className={ui('home-game-link')} aria-label={`Play ${name}${won ? ', badge earned' : ''}`}>{contents}</a> :
-                <div className={ui('home-game-link')} aria-disabled="true">{contents}</div>}
+                <div className={ui('home-game-link')}>
+                  {contents}
+                  <button type="button" className={ui('home-locked-trigger')}
+                    aria-label={`${name}, locked`} aria-haspopup="dialog" onClick={() => {
+                      const prerequisite = games.slice(0, index).find(game => !earned.includes(game.id))!
+                      setLockedGame({ name, prerequisite: prerequisite.id === 'fried-rice' ? 'Fried Rice' : prerequisite.name })
+                      lockedDialog.current?.showModal()
+                    }} />
+                </div>}
             </li>
           })}
         </ol>
       </div>
     </section>
+    <dialog ref={lockedDialog} className={ui('badge-picker')} aria-labelledby="locked-title" aria-describedby="locked-help">
+      <h2 id="locked-title" className="text-3xl text-[#3b241a]">{lockedGame?.name} is locked</h2>
+      <p id="locked-help" className="mt-2 text-lg">Finish {lockedGame?.prerequisite} to keep unlocking games.</p>
+      <form method="dialog" className="mt-4"><button className={ui('home-secondary-action')}>Got it</button></form>
+    </dialog>
     <GameAwards earned={earned} />
   </main>
 }

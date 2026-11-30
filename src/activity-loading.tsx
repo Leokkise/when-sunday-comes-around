@@ -30,27 +30,27 @@ export function ActivityEntry(props: ActivityProps) {
   return <ActivityScene {...props} />
 }
 
-export function ActivityNavigation({ game }: { game: Game }) {
-  const [earned, setEarned] = useState(() => hasBadge(game))
-  const [error, setError] = useState(false)
-  useEffect(() => {
-    const sync = () => setEarned(hasBadge(game))
-    window.addEventListener('sunday-badge', sync)
-    window.addEventListener('pageshow', sync)
-    window.addEventListener('storage', sync)
-    sync()
-    return () => {
-      window.removeEventListener('sunday-badge', sync)
-      window.removeEventListener('pageshow', sync)
-      window.removeEventListener('storage', sync)
-    }
-  }, [game])
+const gameLabels: Record<Game, string> = {
+  'go-grow-glow': 'Go, Grow, Glow!',
+  'fried-rice': 'Fried Rice',
+  basketball: 'Sunday Hoops',
+  'wash-up': 'Wash Up',
+  'brush-teeth': 'Brush Up',
+  'dress-up': 'Bedtime',
+}
 
-  const target = nextGamePath(game, gameOrder.filter(hasBadge))
-  const className = ui('activity-skip')
+export function ActivityNavigation({ game, complete = false }: { game: Game; complete?: boolean }) {
+  const [error, setError] = useState(false)
+  const earned = gameOrder.filter(hasBadge)
+  const next = gameOrder[gameOrder.indexOf(game) + 1]
+  const target = complete && next && canPlayGame(next, [...earned, game])
+    ? `/${next}/`
+    : nextGamePath(game, earned)
+  const destination = gameOrder.find(id => target === `/${id}/`)
+
   return <>
-    {earned ? <a href={target} className={className}>{target.startsWith('/#') ? 'My awards' : 'Next game'}</a> :
-      <button type="button" className={className} onClick={() => {
+    {complete ? <a href={target} className={ui('cta activity-next')} data-game={game}>{destination ? gameLabels[destination] : 'My awards'}</a> :
+      <button type="button" className={ui('activity-skip')} onClick={() => {
         awardBadge(game)
         if (hasBadge(game)) window.location.assign(target)
         else setError(true)

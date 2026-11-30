@@ -1,4 +1,12 @@
-export const defaultVolumes = { music: 85, effects: 70 }
+import retrySound from '../assets/pantry/audio/effects/tray-retry.mp3'
+
+export { retrySound }
+
+export function playRetrySound() {
+  playEffect(retrySound, .38)
+}
+
+export const defaultVolumes = { music: 100, effects: 85 }
 export type AudioChannel = keyof typeof defaultVolumes
 
 export function readVolume(channel: AudioChannel) {

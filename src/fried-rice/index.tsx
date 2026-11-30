@@ -1,3 +1,4 @@
+import { playRetrySound } from '../audio-settings'
 import { fryingSound, playKitchenSound } from './kitchen-sounds'
 import '../background-music'
 import { awardBadge, prepareReplay } from '../game-progress'
@@ -372,6 +373,7 @@ function FriedRice({ checkpoint, onProgress }: {
   async function pickUp(item: Supply, event: MouseEvent<HTMLButtonElement>) {
     if (held || supplyArt === 'loading') return
     if (item !== gathering?.item) {
+      playRetrySound()
       setMistake(previous => ({ item, attempt: (previous?.attempt ?? 0) + 1 }))
       return
     }
@@ -839,7 +841,7 @@ function FriedRice({ checkpoint, onProgress }: {
           </p>
         </aside>
 
-        <ActivityNavigation game="fried-rice" />
+        <ActivityNavigation game="fried-rice" complete={complete} />
       </div>
     </div>
   </main>

@@ -31,6 +31,7 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
   const complete = earned.length === gameOrder.length
   const [saving, setSaving] = useState<Game | 'certificate' | null>(null)
   const [downloadError, setDownloadError] = useState<Game | 'certificate' | null>(null)
+  const [notice, setNotice] = useState('')
   const badgePicker = useRef<HTMLDialogElement>(null)
   const earnedBadges = gameOrder.filter(id => earned.includes(id))
   const [revealing, setRevealing] = useState(() =>
@@ -77,21 +78,33 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
           <p className="mt-1 max-sm:mt-0 max-sm:text-right max-sm:leading-tight">{earned.length} of {gameOrder.length} badges earned</p>
         </div>
         <div className={ui('certificate-button-row')}>
-          <button type="button" className={ui('home-secondary-action certificate-download-button disabled:opacity-60')} aria-haspopup="dialog"
-            disabled={earned.length === 0 || saving !== null} onClick={() => {
+          <button type="button" className={ui('home-secondary-action certificate-download-button disabled:opacity-60')} aria-haspopup={earned.length ? "dialog" : undefined}
+            disabled={saving !== null} onClick={() => {
+              if (!earned.length) {
+                setNotice('Finish your first game to earn a badge you can save.')
+                return
+              }
+              setNotice('')
               setDownloadError(null)
               badgePicker.current?.showModal()
             }}><span className="sm:hidden">Save badge</span><span className="hidden sm:inline">Download badge</span></button>
           <button type="button" className={ui('home-primary-action certificate-download-button disabled:cursor-default disabled:opacity-60')}
-            aria-describedby={complete ? undefined : 'certificate-download-note'}
-            disabled={!complete || saving !== null} onClick={() => void saveAward('certificate')}>
+            disabled={saving !== null} onClick={() => {
+              if (!complete) {
+                const remaining = gameOrder.length - earned.length
+                setNotice(`Finish ${remaining} more ${remaining === 1 ? 'game' : 'games'} to save your certificate.`)
+                return
+              }
+              setNotice('')
+              void saveAward('certificate')
+            }}>
             {saving === 'certificate' ? 'Preparing…' : <>
               <span className="sm:hidden">Save certificate</span>
               <span className="hidden sm:inline">Download certificate</span>
             </>}
           </button>
-          {!complete && <p id="certificate-download-note" className="col-span-full w-full text-sm">Earn all six badges to download the certificate.</p>}
         </div>
+        <p role="status" className="basis-full rounded-lg bg-[#fff9ee] px-3 py-2 text-base text-[#503322] empty:sr-only">{notice}</p>
       </div>
       <dialog ref={badgePicker} className={ui('badge-picker')} aria-labelledby="badge-picker-title">
         <div className="flex items-start justify-between gap-3">

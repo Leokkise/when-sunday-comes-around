@@ -1,6 +1,6 @@
 import './background-music'
 import { awardBadge, prepareReplay } from './game-progress'
-import { playEffect } from './audio-settings'
+import { playEffect, playRetrySound } from './audio-settings'
 import { createBrushStrokeSound } from './brush-stroke-sound'
 import rinseSound from '../assets/brush/audio/sink-water.mp3'
 import squeezeSound from '../assets/brush/audio/paste-squeeze.mp3'
@@ -396,6 +396,7 @@ function BrushTeeth() {
 
   function showToolFeedback(tool: Tool | null) {
     if (toolsDisabled) return
+    playRetrySound()
     heldRef.current = null
     setHeld(null)
     hideHeldTool()
@@ -522,7 +523,7 @@ function BrushTeeth() {
 
   const introWipe = (intro === 'cover' || intro === 'reveal') && <ToothpasteTransition revealing={intro === 'reveal'} />
 
-  if (intro === 'face' || intro === 'cover' || finished) return <main className={ui("wash-page wash-activity activity-type")} inert={intro === 'cover'}>
+  if (intro === 'face' || intro === 'cover' || finished) return <main className={ui("wash-page wash-activity activity-type brush-bookend")} inert={intro === 'cover'}>
     <InkFilters />
     <a href="/" className={ui("wash-back")} aria-label="Back to home"><svg className={ui("ink-wiggle")} viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M29 18c-5 1-14 0-22 0m0 0 8-8m-8 8 8 8" /></svg></a>
     <div className={ui(finished ? "brush-welcome-scene activity-finish" : "brush-welcome-scene")}>
@@ -532,7 +533,7 @@ function BrushTeeth() {
         <p>{finished ? 'You washed up and brushed your teeth. You earned the Brush Teeth badge!' : 'Uh-oh, a little bad breath! Let’s brush for clean teeth and fresher breath.'}</p>
         {stageLoad && <p aria-live="polite">{stageLoad === 'loading' ? 'Getting the pictures ready…' : 'The pictures didn’t load. Please try again.'}</p>}
         {finished ? <div className="flex flex-wrap gap-x-3 gap-y-1">
-          <BedtimeLink className={ui("cta cta-brush")}>Choose pajamas</BedtimeLink>
+          <BedtimeLink className={ui("cta cta-brush")}>Bedtime</BedtimeLink>
         </div> : <button className={ui("cta cta-brush")} disabled={intro === 'cover' || stageLoad === 'loading'}
           onPointerEnter={() => { void loadImages(gameImages).catch(() => {}) }}
           onFocus={() => { void loadImages(gameImages).catch(() => {}) }} onClick={async event => {

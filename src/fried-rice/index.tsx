@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
+import '../index.css'
 import { ActivityBackLink } from '../activity-back-link'
 import { ActivityTitle } from '../activity-title'
 import { ActivityEntry } from '../activity-loading'
@@ -565,7 +566,7 @@ function FriedRice({ checkpoint, onProgress }: {
       </span>
   }
 
-  return <main className={ui('activity-type pantry-page activity-title-layout')} ref={page} onKeyDown={event => {
+  return <main className={ui('activity-type pantry-page activity-title-layout max-[760px]:grid-cols-1')} ref={page} onKeyDown={event => {
     if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
     if (event.key !== 'Escape' || chopTimer.current !== undefined || pourTimer.current !== undefined || (!held && !knifeReady) || supplyArt === 'loading') return
     event.preventDefault()
@@ -577,8 +578,8 @@ function FriedRice({ checkpoint, onProgress }: {
   }}>
     <InkFilters />
     <ActivityBackLink />
-    <ActivityTitle>Fried Rice with Egg and Carrot</ActivityTitle>
-    <div className={ui('pantry-layout fried-rice-layout')}>
+    <ActivityTitle className="activity-top-title max-[760px]:[--activity-title-side-space:164px]">Fried Rice with Egg and Carrot</ActivityTitle>
+    <div className={ui('pantry-layout pantry-landscape-layout pantry-portrait-layout fried-rice-portrait-layout fried-rice-laptop-layout')}>
       <div className={ui('pantry-frame')}>
         <section ref={kitchen} aria-label="Kitchen" className={ui('fried-rice-stage')}
           style={knifeReady && !along ? uprightKnifeStyle : kitchenStyle}

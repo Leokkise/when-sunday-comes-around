@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { createRoot } from 'react-dom/client'
+import '../index.css'
 import { ActivityEntry } from '../activity-loading'
 import { ActivityBackLink } from '../activity-back-link'
 import { ActivityTitle } from '../activity-title'
@@ -165,14 +166,14 @@ function Pantry() {
     event.currentTarget.style.transform = `translate(${dx}px,${dy}px) rotate(-4deg)`
     event.currentTarget.style.zIndex = '10'
   }
-  return <main className={ui('pantry-page activity-type activity-title-layout')}>
+  return <main className={ui('pantry-page pantry-compact-phone activity-type activity-title-layout')}>
     <InkFilters />
     <ActivityBackLink />
     <ActivityTitle>Go, Grow, Glow!</ActivityTitle>
-    <div className={ui('pantry-layout')}>
+    <div className={ui('pantry-layout pantry-landscape-layout pantry-portrait-layout')}>
       <div className={ui('pantry-frame')}>
         <section ref={stageRoot} className={ui('pantry-stage')} aria-label="Food matching game">
-          <picture className={ui('pantry-tablecloth')}>
+          <picture className={ui('pantry-tablecloth')} style={{ '--pantry-compact-cloth': `url(${compactTablecloth})` } as CSSProperties}>
             <source media={compactClothMedia} srcSet={compactTablecloth}/>
             <img src={tablecloth} alt="" width={1536} height={1024} className="block size-full object-fill" draggable={false}/>
           </picture>

@@ -8,6 +8,13 @@
 @source "../go-grow-glow/index.html";
 @source "../fried-rice/index.html";
 
+@layer base {
+  ::selection {
+    background-color: #f3ce91;
+    color: #3f2c20;
+  }
+}
+
 @keyframes rice-spoon-scoop {
   0% { left: var(--rice-flight-x,57%); top: var(--rice-flight-y,75%); rotate: 0deg; }
   45% { left: var(--rice-scoop-x,49%); top: var(--rice-scoop-y,80%); rotate: 18deg; }

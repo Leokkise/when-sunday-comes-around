@@ -1,5 +1,5 @@
-import certificateConfetti from '../assets/awards/certificate-confetti.png'
-import rosette from '../assets/awards/sunday-rosette.png'
+import certificateConfetti from '../assets/awards/certificate-confetti.webp'
+import rosette from '../assets/awards/sunday-rosette.webp'
 
 type Artwork = { name: string; art: string; color: string }
 

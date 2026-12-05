@@ -8,4 +8,4 @@ Mixkit recordings under the [Mixkit Sound Effects Free License](https://mixkit.c
 
 [CC0 recordings](https://creativecommons.org/publicdomain/zero/1.0/): [Wooden Spatula by coltures](https://freesound.org/people/coltures/sounds/391478/), [Salt Shaker Shaking by lucaslara](https://sfxfree.com/sound/fs-154480-salt-shaker-shaking) and [Pepper Shaker Rattle](https://sfxfree.com/sound/fs-452887-pepper-shaker-rattle).
 
-`soft-table-tap.wav`, `oil-pour.wav`, `pan-sizzle-loop.wav` and `eggshell-crack.wav` are synthesized cues made for this project.
+`soft-table-tap.flac`, `oil-pour.flac`, `pan-sizzle-loop.flac` and `eggshell-crack.flac` are synthesized cues made for this project.

@@ -3,7 +3,7 @@ import { registerHooks } from 'node:module'
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (/\.(mp3|wav)$/.test(specifier)) {
+    if (/\.(mp3|flac)$/.test(specifier)) {
       return { url: 'data:text/javascript,' + encodeURIComponent('export default ' + JSON.stringify(specifier)), shortCircuit: true }
     }
     return next(specifier === './audio-settings' ? './audio-settings.ts' : specifier, context)
@@ -33,7 +33,7 @@ sounds.play('soap')
 const soap = clips.at(-1)
 sounds.play('lather')
 const lather = clips.at(-1)
-assert.match(lather.source, /shampoo-lather\.wav$/)
+assert.match(lather.source, /shampoo-lather\.flac$/)
 assert.ok(lather.volume > soap.volume && !lather.paused)
 sounds.play('lather')
 assert.equal(clips.length, 4, 'rapid shampoo rubs reuse the same clip')

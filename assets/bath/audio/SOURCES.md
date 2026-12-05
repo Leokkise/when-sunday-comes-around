@@ -6,4 +6,4 @@ Trimmed, softened mono MP3 edits of [Mixkit](https://mixkit.co/license/#sfxFree)
 
 The leaf removal cue uses [Dry Leaf Crumple by elliotlp](https://sfxfree.com/sound/fs-235754-dry-leaf-crumple), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
-`shampoo-lather.wav` is a louder edit of the Soap in hands recording.
+`shampoo-lather.flac` is a louder edit of the Soap in hands recording.

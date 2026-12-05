@@ -22,13 +22,13 @@ import ballArt from '../../assets/basketball/scene/ball-soft.webp'
 import dryLeafArt from '../../assets/basketball/scene/dry-leaf.webp'
 import swishArt from '../../assets/basketball/scene/rim-accent.webp'
 
-import releaseSound from '../../assets/basketball/audio/release.wav'
-import stepSound from '../../assets/basketball/audio/step.wav'
-import bounceSound from '../../assets/basketball/audio/bounce.wav'
-import basketSound from '../../assets/basketball/audio/basket.wav'
+import releaseSound from '../../assets/basketball/audio/release.flac'
+import stepSound from '../../assets/basketball/audio/step.flac'
+import bounceSound from '../../assets/basketball/audio/bounce.flac'
+import basketSound from '../../assets/basketball/audio/basket.flac'
 
-import boardSound from '../../assets/basketball/audio/board.wav'
-import rimSound from '../../assets/basketball/audio/rim.wav'
+import boardSound from '../../assets/basketball/audio/board.flac'
+import rimSound from '../../assets/basketball/audio/rim.flac'
 
 const sounds = { board: boardSound, rim: rimSound, release: releaseSound, step: stepSound, bounce: bounceSound, basket: basketSound }
 function playCue(name: keyof typeof sounds, volume = .42) {

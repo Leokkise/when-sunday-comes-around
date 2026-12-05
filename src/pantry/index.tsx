@@ -18,7 +18,7 @@ import compactTablecloth from '../../assets/pantry/scene/tablecloth-compact.webp
 import notePaper from '../../assets/shared/note-paper.webp'
 import correctSound from '../../assets/pantry/audio/effects/tray-right.mp3'
 import completeSound from '../../assets/pantry/audio/effects/lunch-packed.mp3'
-import pickupSound from '../../assets/pantry/audio/effects/food-pickup.wav'
+import pickupSound from '../../assets/pantry/audio/effects/food-pickup.flac'
 
 const cueSources = {
   correct: correctSound,

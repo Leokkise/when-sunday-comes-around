@@ -39,7 +39,7 @@ async function generate(outfit, part, small = false) {
   const scale = Math.min((small ? 80 : 192) / width, (small ? 96 : 256) / height)
   const filename = `${small ? 'category' : outfit.id}-${part}.webp`
   await sharp(Buffer.from(markup)).resize(Math.round(width * scale), Math.round(height * scale))
-    .webp({ quality: 85, alphaQuality: 100, effort: 6 }).toFile(path.join(directory, filename))
+    .webp({ quality: small ? 85 : 77, alphaQuality: 100, effort: 6 }).toFile(path.join(directory, filename))
   generated.add(filename)
   const identifier = `preview${index++}`
   imports.push(`import ${identifier} from '../assets/bedtime/previews/${filename}'`)

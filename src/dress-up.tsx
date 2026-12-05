@@ -16,7 +16,7 @@ import { loadImages } from './image-loading'
 import { InkFilters } from './ink-filters'
 import { ui } from './ui-classes'
 
-const bedroom = '/bedtime/pajama-bedroom.webp'
+const bedroom = '/bedtime/pajama-bedroom.avif'
 const openingAssets = [bedroom, bathSprite, brushFinishMouth, ...Object.values(categoryPreviews),
   ...bedtimeOutfits.slice(0, 3).map(choice => wardrobePreviews[choice.id].sets!)]
 

@@ -835,7 +835,7 @@ function WashUp() {
 }
 
 const bathArtwork = [
-  '/shared/bathroom.webp', bathSprite, notePaper, '/bath/shampoo-bubble-white.webp', '/bath/shower-droplet.svg',
+  '/shared/bathroom.avif', bathSprite, notePaper, '/bath/shampoo-bubble-white.webp', '/bath/shower-droplet.svg',
   ...new Set(Object.values(washStepArtwork).map(art => art.href)),
 ]
 

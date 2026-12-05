@@ -453,7 +453,7 @@ const utilities: Record<string, string> = {
   ].join(" "),
   "brush-step-title": `text-[clamp(28px,2.2vw,40px)] leading-[1.08] text-wrap`,
   "brush-sink-stage": [
-    `[width:min(100cqw,_150cqh)] [aspect-ratio:3_/_2] [border-radius:24px] [background:#e2e8dc_url('/brush/brush-sink-sage.webp')_center_/_100%_100%_no-repeat] overflow-hidden`,
+    `[width:min(100cqw,_150cqh)] [aspect-ratio:3_/_2] [border-radius:24px] [background:#e2e8dc_url('/brush/brush-sink-sage.avif')_center_/_100%_100%_no-repeat] overflow-hidden`,
     `[--brush-water-width:16%]`,
     `[&:has(.brush-zone:focus-visible)_.brush-keyboard-hint]:[clip-path:none]`,
     `[&_.brush-picture]:absolute [&_.brush-picture]:[width:66%] [&_.brush-picture]:h-auto [&_.brush-picture]:[max-height:none] [&_.brush-picture]:[aspect-ratio:1747_/_900] [&_.brush-picture]:[left:50%] [&_.brush-picture]:[top:35%] [&_.brush-picture]:[translate:-50%_-50%] [&_.brush-picture]:[margin:0]`,
@@ -871,7 +871,7 @@ const utilities: Record<string, string> = {
     `absolute [inset:auto_auto_80%_-2%] w-full [height:var(--spray-width)] overflow-hidden [translate:var(--spray-x)_var(--spray-y)] [will-change:translate] [z-index:1]`,
   ].join(" "),
   "wash-stage": [
-    `[grid-area:1_/_1] relative grid min-h-0 min-w-0 [place-items:end_center] overflow-hidden [border-radius:24px] [background:#e2e8dc_url('/shared/bathroom.webp')_center_/_cover_no-repeat] aspect-square [container-type:inline-size] touch-none select-none [cursor:url('/cursors/hand-grab.svg')_15_14,_grab]`,
+    `[grid-area:1_/_1] relative grid min-h-0 min-w-0 [place-items:end_center] overflow-hidden [border-radius:24px] [background:#e2e8dc_url('/shared/bathroom.avif')_center_/_cover_no-repeat] aspect-square [container-type:inline-size] touch-none select-none [cursor:url('/cursors/hand-grab.svg')_15_14,_grab]`,
     `[@media(min-width:761px)]:[max-height:var(--stage-height)]`,
     `[@media(max-width:760px)]:max-h-[100cqw] [@media(max-width:760px)]:w-auto [@media(max-width:760px)]:[max-width:100%]`,
     `[&:has(.wash-spray)]:overflow-visible [&:has(.wash-spray)]:[cursor:url('/cursors/hand-grabbing.svg')_15_14,_grabbing]`,

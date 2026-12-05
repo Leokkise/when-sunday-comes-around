@@ -33,7 +33,7 @@ import fridgeInterior from '../../assets/fried-rice/scene/fridge-inside.webp'
 import choppingCarrot from '../../assets/fried-rice/food/whole-carrot.webp'
 import friedRice from '../../assets/fried-rice/food/fried-rice.webp'
 import notePaper from '../../assets/shared/note-paper.webp'
-import electricCooker from '../../assets/fried-rice/tools/electric-cooker.webp'
+import electricCooker from '../../assets/fried-rice/tools/electric-cooker.avif'
 
 const areas = Object.keys(storage) as Storage[]
 const openingArt = [kitchenUpper, lowerCounter, table, cupboardDoor, fridgeBody, fridgeDoor, notePaper, electricCooker]

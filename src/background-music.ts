@@ -1,5 +1,5 @@
 import { audioVolume } from './audio-settings'
-import tableTheme from '../assets/shared/audio/table-theme.mp3'
+import tableTheme from '../assets/shared/audio/table-theme.m4a'
 
 const positionKey = 'sunday-background-music-position'
 const music = new Audio()

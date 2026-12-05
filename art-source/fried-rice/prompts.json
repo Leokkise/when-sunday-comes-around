@@ -51,7 +51,7 @@
   "electricCooker": {
     "prompt": "Create ONE isolated portable single-burner ELECTRIC HOTPLATE game asset on true transparent alpha, with no pan or food. Gentle realistic hand-drawn colored-pencil illustration for a children's warm honey-colored kitchen game: muted warm ivory enamel body, dark charcoal circular solid cast-iron electric heating plate, one small simple brown power dial centered on the front lip and one tiny amber indicator light beside it. Fine soft pencil grain, subtle broken graphite outlines, natural matte shading, restrained highlights, warm soft upper-left illumination, no photorealism, no vector cartoon. Camera elevated front view looking downward approximately 40 degrees, level and symmetric, all horizontal edges level, see full elliptical burner top and short front face. Compact low rectangular body with softly rounded corners and slightly converging side edges, width about 1.35 times total visible height; the circular heating plate appears as an ellipse with height 0.58 times its width centered on the top surface. No tall back panel, no exposed flame, no glowing red coil, no visible text, no digital display, no power cord, no extra equipment, no hands, no background or table. Tight soft brown contact shadow immediately below the body, all remaining area transparent. Object fills most of canvas with a small clear margin on every side, crisp enough for 500px-wide game artwork.",
     "exported": [
-      "assets/fried-rice/tools/electric-cooker.webp"
+      "assets/fried-rice/tools/electric-cooker.avif"
     ],
     "exportNote": "Built-in ImageGen transparent PNG exported as 560 × 415 WebP with alpha retained. Required opening artwork while parked on the rear cabinet counter; automatically moves to the table when the pan is picked up. The existing pan and all ingredient overlays sit above it."
   },
@@ -89,7 +89,7 @@
   },
   "cookware": {
     "references": [
-      "public/bedtime/pajama-bedroom.webp",
+      "public/bedtime/pajama-bedroom.avif",
       "assets/pantry/food/eggs.webp",
       "assets/pantry/food/carrot.webp"
     ],
@@ -103,7 +103,7 @@
   },
   "cookingFood": {
     "references": [
-      "public/bedtime/pajama-bedroom.webp",
+      "public/bedtime/pajama-bedroom.avif",
       "assets/pantry/food/eggs.webp",
       "assets/pantry/food/carrot.webp"
     ],
@@ -243,7 +243,7 @@
     "references": [
       "Current kitchen scene (composition and palette)",
       "User lower-counter detail screenshot",
-      "public/bedtime/pajama-bedroom.webp",
+      "public/bedtime/pajama-bedroom.avif",
       "assets/pantry/scene/tray.webp"
     ],
     "prompt": "Edit the first image, the existing original kitchen game artwork. Produce a 1536-by-1024 equivalent full-bleed 3:2 composition with precisely the existing camera and crop. The ONLY change is the rendering technique of the lower counter section shown in input 2, which runs from y=37.5% to y=68.65% across this frame. Match the genuine soft dry colored-pencil execution of inputs 3 (Bedroom Time background) and 4 (Go Grow Glow tray), while retaining this kitchen's warm colors and furnishings. Add fine matte paper tooth, lightly varied overlapping pencil strokes that follow the wood grain, a touch of graphite around panel joints and edges, and quiet, softly mottled pigment in the honey and pale amber tiles. Make the sink, stove face, microwave and worn brass hardware feel hand shaded with soft diffuse highlights and pencil contact shadows. A modest visible step toward natural hand-colored pencil, with smooth readable forms and gentle tonal changes. No coarse scrawls, stipple fields, or heavy outlines. \n\nPreserve the existing warm light, every object position and size, straight-on perspective, tile rows and grout grid, walnut lower drawer/panel design, built-in oven, sink and brass faucet and small microwave. Keep the rear countertop bare as in inputs 1 and 2. Do not add anything. Keep the background plaster around the right side EXACTLY the same color and texture as input 1 so it will blend with the game's other image band. The tile starts at the exact same y=37.5% on the left, ends around x=70%. The rear worktop and oven stay put. The horizontal foreground table edge stays across y=68.65% from left to right. The two upper cupboards and the foreground golden-oak table stay visibly identical to the reference, as they are unaffected scene layers. No text, ingredients, utensils, extra items, characters, new lighting, layout changes, or refrigerator.",

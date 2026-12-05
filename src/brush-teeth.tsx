@@ -23,7 +23,7 @@ import notePaper from '../assets/shared/note-paper.webp'
 
 type Point = { x: number; y: number }
 type Tool = 'brush' | 'paste' | 'water'
-const toolArt: Record<Tool, string> = { brush: '/brush/brush-toothbrush-v2.webp', paste: '/brush/brush-toothpaste-v2.webp', water: '/brush/brush-water.webp' }
+const toolArt: Record<Tool, string> = { brush: '/brush/brush-toothbrush-v2.avif', paste: '/brush/brush-toothpaste-v2.avif', water: '/brush/brush-water.avif' }
 type BrushSpot = Point & { label: string; radius: number; radiusY: number }
 type Round = { title: string; hint: string; view: 'mouth' | 'tongue'; spots: BrushSpot[] }
 const outsideHint = 'Gently brush back and forth over the outside of every tooth in the guide.'
@@ -44,11 +44,11 @@ const rounds: Record<number, Round | undefined> = {
     { x: 53, y: 61.5, radius: .20, radiusY: .115, label: 'Tongue' },
   ] },
 }
-const organizerArt = '/brush/brush-organizer-caddy.webp'
-const bathImages = ['/shared/bathroom.webp', bathSprite, brushFinishMouth, '/shared/bath-fixtures.webp', '/shared/bath-supplies.webp']
-const gameImages = [frontArt, notePaper, '/brush/brush-sink-sage.webp', '/brush/step-toothbrush.webp', '/brush/brush-contact.webp', '/brush/brush-paste-dab.svg', organizerArt, ...Object.values(toolArt)]
+const organizerArt = '/brush/brush-organizer-caddy.avif'
+const bathImages = ['/shared/bathroom.avif', bathSprite, brushFinishMouth, '/shared/bath-fixtures.webp', '/shared/bath-supplies.webp']
+const gameImages = [frontArt, notePaper, '/brush/brush-sink-sage.avif', '/brush/step-toothbrush.webp', '/brush/brush-contact.webp', '/brush/brush-paste-dab.svg', organizerArt, ...Object.values(toolArt)]
 const imagesForRound = (step: number) => step === 9 ? bathImages
-  : step === 7 ? [...gameImages, '/brush/tongue-source.webp'] : gameImages
+  : step === 7 ? [...gameImages, '/brush/tongue-source.avif'] : gameImages
 const saveKey = 'when-sunday.brush-teeth.v2'
 prepareReplay('brush-teeth', saveKey)
 // Saved spots use the same progress scale even when a round has more spots.

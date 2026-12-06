@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { InkFilters } from './ink-filters'
@@ -26,9 +27,16 @@ const gameCards = [
 const games = gameOrder.map(id => gameCards.find(card => card.id === id)!)
 const earnedBadges = () => games.map(game => game.id).filter(hasBadge)
 
+function LockIcon({ className }: { className: string }) {
+  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} aria-hidden="true">
+    <rect x="4" y="8" width="12" height="9" rx="2" />
+    <path d="M7 8V6a3 3 0 0 1 6 0v2" />
+  </svg>
+}
+
 function Home() {
   const lockedDialog = useRef<HTMLDialogElement>(null)
-  const [lockedGame, setLockedGame] = useState<{ name: string; prerequisite: string }>()
+  const [lockedGame, setLockedGame] = useState<string>()
   const introColumn = useRef<HTMLDivElement>(null)
   const introPanel = useRef<HTMLElement>(null)
   const lastCard = useRef<HTMLLIElement>(null)
@@ -119,7 +127,7 @@ function Home() {
                   Badge earned
                 </span>}
                 {!open && <span className={ui('home-game-status home-game-locked')}>
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg>
+                  <LockIcon className="size-4" />
                   Locked
                 </span>}
               </div>
@@ -144,8 +152,8 @@ function Home() {
                   {contents}
                   <button type="button" className={ui('home-locked-trigger')}
                     aria-label={`${name}, locked`} aria-haspopup="dialog" onClick={() => {
-                      const prerequisite = games.slice(0, index).find(game => !earned.includes(game.id))!
-                      setLockedGame({ name, prerequisite: prerequisite.id === 'fried-rice' ? 'Fried Rice' : prerequisite.name })
+                      // Give the dialog its current name before the browser moves focus into it.
+                      flushSync(() => setLockedGame(name))
                       lockedDialog.current?.showModal()
                     }} />
                 </div>}
@@ -154,10 +162,22 @@ function Home() {
         </ol>
       </div>
     </section>
-    <dialog ref={lockedDialog} className={ui('badge-picker')} aria-labelledby="locked-title" aria-describedby="locked-help">
-      <h2 id="locked-title" className="text-3xl text-[#3b241a]">{lockedGame?.name} is locked</h2>
-      <p id="locked-help" className="mt-2 text-lg">Finish {lockedGame?.prerequisite} to keep unlocking games.</p>
-      <form method="dialog" className="mt-4"><button className={ui('home-secondary-action')}>Got it</button></form>
+    <dialog ref={lockedDialog} className={ui('home-lock-dialog')} aria-labelledby="locked-title" aria-describedby="locked-help">
+      <header className={ui('home-lock-heading')}>
+        <span className={ui('home-lock-icon')}><LockIcon className="size-6" /></span>
+        <h2 id="locked-title" className="text-[clamp(1.65rem,5vw,2.1rem)] leading-[1.1]">{lockedGame} is locked</h2>
+      </header>
+      <div className={ui('home-lock-body')}>
+        <p id="locked-help" className="text-lg leading-snug">Finish games in order to unlock this one.</p>
+        {lockedGame && next && <a href={next.href} className={ui('home-lock-next home-lock-focus')} onClick={() => lockedDialog.current?.close()}>
+          <img src={next.art} alt="" className={ui('home-lock-preview')} decoding="async" />
+          <span className="min-w-0">Play {next.name}</span>
+          <span className={ui('home-game-play-icon')} aria-hidden="true" />
+        </a>}
+        <form method="dialog" className="justify-self-end">
+          <button type="submit" className={ui('home-secondary-action home-lock-focus')}>Got it</button>
+        </form>
+      </div>
     </dialog>
     <GameAwards earned={earned} />
   </main>

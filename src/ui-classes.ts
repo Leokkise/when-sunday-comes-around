@@ -506,7 +506,7 @@ const utilities: Record<string, string> = {
   "home-primary-action": `inline-flex min-h-11 items-center rounded-lg bg-[#60412e] px-4 text-lg text-[#fffaf0] hover:bg-[#4b3224]`,
   "home-secondary-action": `inline-flex min-h-11 items-center rounded-lg border border-[#b69070] bg-[#f6e4cb] px-4 text-lg text-[#5b402e] hover:bg-[#eed6b6]`,
   "home-game-stack": `isolate grid w-full min-w-0 justify-self-center gap-[clamp(14px,2.4svh,24px)] sm:max-lg:grid-cols-2 lg:max-w-[610px]`,
-  "home-game-card": `relative min-w-0 list-none rounded-[18px] bg-[var(--game-paper)] shadow-[1px_4px_10px_#74453626] home-roomy:sticky home-roomy:top-[calc(8svh_+_var(--game-stack-offset))] focus-within:z-10`,
+  "home-game-card": `relative min-w-0 list-none rounded-[18px] bg-[var(--game-paper)] shadow-[1px_4px_10px_#74453626] home-roomy:sticky home-roomy:top-[calc(8svh_+_var(--game-stack-offset))] has-[:focus-visible]:z-10`,
   "home-locked-trigger": `absolute inset-0 z-10 cursor-pointer rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#65452f]`,
   "home-game-link": `group/game relative grid h-full grid-rows-[auto_auto_1fr] overflow-hidden rounded-[inherit] border border-[#ccaa8d] bg-[#fffaef] text-inherit [&:is(a):hover]:border-[#aa7c60] focus-visible:outline-offset-2`,
   "home-game-cap": `flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[#efc9a4] px-[clamp(12px,2vw,24px)] py-1.5`,

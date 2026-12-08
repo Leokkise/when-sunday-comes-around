@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { restoreWashPhase } from '../src/wash-up-progress.ts'
+import { restoreWashPhase } from '../src/wash-up/wash-up-progress.ts'
 
 const steps = 8
 for (let phase = 0; phase <= 7; phase++) {

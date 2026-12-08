@@ -1,5 +1,5 @@
-import { effectVolume } from './audio-settings'
-import recording from '../assets/brush/audio/bristles-loop.flac'
+import { effectVolume } from '../audio-settings'
+import recording from '../../assets/brush/audio/bristles-loop.flac'
 
 export function createBrushStrokeSound() {
   let context: AudioContext | undefined

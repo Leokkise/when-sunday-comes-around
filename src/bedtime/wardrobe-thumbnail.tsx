@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ui } from './ui-classes'
+import { ui } from '../ui-classes'
 
 export function WardrobeThumbnail({ source }: { source: string }) {
   const container = useRef<HTMLSpanElement>(null)

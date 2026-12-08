@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { advanceHairRinse, advanceHairSweep } from '../src/hair-wetting.ts'
+import { advanceHairRinse, advanceHairSweep } from '../src/wash-up/hair-wetting.ts'
 
 // A sweep may begin in the middle of wet hair, without first reaching an edge.
 const start = advanceHairSweep(null, 385, 120, 'right')

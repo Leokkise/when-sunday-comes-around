@@ -8,14 +8,15 @@ This project teaches everyday self-care through short, interactive games for kid
 - Run `npm run dev` to start Vite.
 - Run `npm run build` for the TypeScript check and production build.
 
-React and TypeScript power the interactions. Vite builds four HTML entry points. Use Tailwind utilities in TSX for styling. Shared utility sets and selector variants live in `src/ui-classes.ts`; preserve this single source rather than introducing route copies. The single Tailwind entry, `src/index.css`, registers the Schoolbell font and custom animation keyframes.
+React and TypeScript power the interactions. Vite builds the homepage, six game routes, and the legacy pantry redirect. Use Tailwind utilities in TSX for styling. Shared utility sets and selector variants live in `src/ui-classes.ts`; preserve this single source rather than introducing route copies. The single Tailwind entry, `src/index.css`, registers the Schoolbell font and custom animation keyframes.
 
 | Route | Main source | Current role |
 | --- | --- | --- |
 | `/` | `src/main.tsx` | Illustrated game cards that stack beside a pinned introduction on wide screens |
-| `/wash-up/` | `src/wash-up.tsx` | Nine guided bath steps, followed by a link to brushing |
-| `/brush-teeth/` | `src/brush-teeth.tsx` | Bath-to-brushing intro and five guided brushing steps |
-| `/dress-up/` | `src/dress-up.tsx` | Bedtime outfit choices and live bedroom preview |
+| `/fried-rice/` | `src/fried-rice/index.tsx` | Guided cooking and feeding activity |
+| `/wash-up/` | `src/wash-up/index.tsx` | Nine guided bath steps, followed by a link to brushing |
+| `/brush-teeth/` | `src/brush-teeth/index.tsx` | Bath-to-brushing intro and five guided brushing steps |
+| `/dress-up/` | `src/bedtime/index.tsx` | Bedtime outfit choices and live bedroom preview |
 | `/basketball/` | `src/basketball/index.tsx` | Aim toward the rim and fill ten basketballs, with unlimited attempts |
 | `/go-grow-glow/` | `src/pantry/index.tsx` | Match 15 different foods to Go, Grow and Glow trays. The old `/pantry/` link redirects here. |
 
@@ -27,7 +28,7 @@ React and TypeScript power the interactions. Vite builds four HTML entry points.
 
 **Bedtime** reuses the smiling character and bandages from `src/bath-scene.tsx` with `public/bedtime/pajama-bedroom.avif` behind them. On wide screens the 4:3 bedroom scene sits to the left of the picker. The title and action align with the top and bottom of the scene, and the garment grid scrolls inside the picker. At narrower widths the scene stacks above the picker. Kids can select a whole outfit or mix its pieces. The picker lists available garments plus independent hats, hoods and sleep masks. Outfit selections last for the current visit. The Bedtime loading screen continues the illustrated quilt handoff and lifts away when the room is ready. The click transition is portaled directly to the document body so it stays outside the finish message box. Reduced-motion navigation opens the room directly.
 
-The thirteen illustrated sets are in `assets/bedtime/`. `src/bedtime-outfits.tsx` registers their atlas positions for garment-only tiles and worn layers. Vite includes the content hash in each production atlas URL so revised artwork loads with the matching picker. The Cherry Checks and Mushroom Checks sets have nightcaps and separate high-resolution sleep masks. Moonlight Plaid, Cozy Fair Isle, Yarn Cat, and Cocoa Puppy each include a top, pants, and matching socks. Yarn Cat and Cocoa Puppy also have matching sleep masks. Nightcaps and hoods share the Hats & hoods category. Use the [Bedtime outfits skill](skills/bedtime-outfits/SKILL.md) to turn future references into fitted layers. Its packing script, registration guides, and ImageGen prompts accompany it.
+The thirteen illustrated sets are in `assets/bedtime/`. `src/bedtime/bedtime-outfits.tsx` registers their atlas positions for garment-only tiles and worn layers. Vite includes the content hash in each production atlas URL so revised artwork loads with the matching picker. The Cherry Checks and Mushroom Checks sets have nightcaps and separate high-resolution sleep masks. Moonlight Plaid, Cozy Fair Isle, Yarn Cat, and Cocoa Puppy each include a top, pants, and matching socks. Yarn Cat and Cocoa Puppy also have matching sleep masks. Nightcaps and hoods share the Hats & hoods category. Use the [Bedtime outfits skill](skills/bedtime-outfits/SKILL.md) to turn future references into fitted layers. Its packing script, registration guides, and ImageGen prompts accompany it.
 
 <details>
 <summary>Bedroom illustration prompt</summary>
@@ -38,18 +39,18 @@ The built-in ImageGen tool softened the haze on the previous bedroom illustratio
 
 </details>
 
-The approved Brush Up front view uses `public/brush/brush-pencil-slim-laterals.webp`. It has a closed bite, pencil-textured pink gums, 14 teeth per row, and slimmer upper lateral incisors beside the large center pair. The tongue round uses `public/brush/tongue-source.avif`. `src/tooth-coating.tsx` draws the removable tint and food stains. The brush, toothpaste, glass, and organizer are separate assets.
+The approved Brush Up front view uses `public/brush/brush-pencil-slim-laterals.webp`. It has a closed bite, pencil-textured pink gums, 14 teeth per row, and slimmer upper lateral incisors beside the large center pair. The tongue round uses `public/brush/tongue-source.avif`. `src/brush-teeth/tooth-coating.tsx` draws the removable tint and food stains. The brush, toothpaste, glass, and organizer are separate assets.
 
-Each outside brushing round uses three areas per row: five teeth on the left, four in front, and five on the right. Each tooth earns its own progress, and a guide moves on only after every tooth in the current area is brushed. `src/brush-sections.ts` shares tooth positions across hit detection and artwork and carries saved area progress forward. The tongue still has one guide.
+Each outside brushing round uses three areas per row: five teeth on the left, four in front, and five on the right. Each tooth earns its own progress, and a guide moves on only after every tooth in the current area is brushed. `src/brush-teeth/brush-sections.ts` shares tooth positions across hit detection and artwork and carries saved area progress forward. The tongue still has one guide.
 
 The games use `src/activity-loading.tsx` after React loads. Each route preloads and decodes only the artwork required for its opening or restored scene, including its CSS backgrounds, sprites and cursors. The scene mounts behind the loader until its eager images and Schoolbell font are ready and a frame has rendered. Lazy picker thumbnails do not hold this loader open. `src/image-loading.ts` shares image promises and clears failed entries so retries work. Load later-round and outfit artwork before switching to it, instead of adding everything to the entry loader. The initial loading screens use Tailwind classes in their HTML entry points and link the shared CSS. Shared sparkle illustrations live in `src/character-shine.tsx`.
 
-Wash Up keeps the bathroom and character mounted when the last bandage is placed so the sparkles continue without restarting. Both games ease in their completion view when motion is enabled. In Brush Up, the raised glass pours onto the center front teeth, and the runoff follows the foam into the sink. The sink ripple starts when the runoff reaches the basin. Keep the water and foam timings within `spitTime` in `src/brush-teeth.tsx`. The regular and reduced-motion pour share a pose in `src/ui-classes.ts`.
+Wash Up keeps the bathroom and character mounted when the last bandage is placed so the sparkles continue without restarting. Both games ease in their completion view when motion is enabled. In Brush Up, the raised glass pours onto the center front teeth, and the runoff follows the foam into the sink. The sink ripple starts when the runoff reaches the basin. Keep the water and foam timings within `spitTime` in `src/brush-teeth/index.tsx`. The regular and reduced-motion pour share a pose in `src/ui-classes.ts`.
 
 ## Guidelines for the next editor
 
 - Read the relevant route and check the current artwork in the game before editing. Keep approved artwork and flows in scope when applying a targeted change.
-- If the mouth framing or tooth placement changes, check the brush target circles in `src/brush-teeth.tsx` and the tint regions, stain coordinates, and enamel mask in `src/tooth-coating.tsx` together. Check a partially brushed row as well as a fresh one.
+- If the mouth framing or tooth placement changes, check the brush target circles in `src/brush-teeth/index.tsx` and the tint regions, stain coordinates, and enamel mask in `src/brush-teeth/tooth-coating.tsx` together. Check a partially brushed row as well as a fresh one.
 - Keep pointer, touch, keyboard, and reduced-motion behavior working. Check the intro transition and the in-scene toothpaste animation independently when touching either one.
 - Progress is saved locally. Wash Up uses `when-sunday-comes-around.wash-up.v1` and Brush Up uses `when-sunday.brush-teeth.v2`. Brush Up's saved step IDs differ from the displayed sequence. Preserve compatibility with existing saves when changing steps or target counts.
 - Before removing a public asset, check references in HTML preloads, CSS URLs, SVG references, image-loading lists, and dynamically constructed classes or paths. Keep the Schoolbell license with its font.
@@ -61,15 +62,17 @@ Additional masks and hats are independent choices in the existing accessory cate
 
 ## Asset and code maintenance
 
-Keep readable React/TypeScript source and let Vite minify production code. Tailwind scans src and the four HTML entry points. ActivityEntry deduplicates image URLs and accounts for scene/font readiness in its progress. Preserve retry, saved scenes and reduced-motion behavior.
+Keep readable React/TypeScript source and let Vite minify production code. Tailwind scans the runtime source and styled route HTML entry points. ActivityEntry deduplicates image URLs and accounts for scene/font readiness in its progress. Preserve retry, saved scenes and reduced-motion behavior.
 
-The Bedtime skill includes reusable pajama and accessory repair prompts plus a strict art-style reference. Supply actual approved style images to ImageGen and identify each reference's role. src/bedtime-outfits.tsx is authoritative for current bounds, part lists and hair occlusion. Bunny Dreams and Buttercup Puppy hoods share worn bounds. Gray Cat uses a rounded crown and fitted band. Pink Cat was removed. New accessories keep visible pencil crosshatching and delicate graphite edges. Preserve approved positioning during texture-only repairs.
+The Bedtime skill includes reusable pajama and accessory repair prompts plus a strict art-style reference. Supply actual approved style images to ImageGen and identify each reference's role. src/bedtime/bedtime-outfits.tsx is authoritative for current bounds, part lists and hair occlusion. Bunny Dreams and Buttercup Puppy hoods share worn bounds. Gray Cat uses a rounded crown and fitted band. Pink Cat was removed. New accessories keep visible pencil crosshatching and delicate graphite edges. Preserve approved positioning during texture-only repairs.
 
 For compression, compare bytes and decoded image quality across all games. Preserve dimensions, alpha, sprite registration, licenses and the approved lossless brush-finish-mouth crop. Retain a smaller candidate only when pencil texture and contours hold up at actual display size. Already-efficient artwork may remain unchanged. Avoid repeated lossy recompression and keep generation/QA scratch files outside shipped asset folders. Verify all affected routes, saved states and narrow layouts. Publishing remains a separate user-requested action.
 
 The November 23, 2026 compression pass reduced 16 images from 2,067,780 to 1,396,064 bytes (671,716 bytes saved). Candidates retained identical decoded alpha and dimensions, with visible RGB RMS error below 2/255 when composited on white. The lossless mouth crop and already-efficient images were retained. Shared CSS fell from 99.95 KB to 99.35 KB after narrowing Tailwind scanning. Future passes should measure from the current assets and avoid stacking lossy conversions for small gains.
 
-## Asset folder layout
+## Source and asset folder layout
+
+Game-specific code lives in `src/pantry`, `src/fried-rice`, `src/basketball`, `src/wash-up`, `src/brush-teeth`, and `src/bedtime`. Each folder has an `index.tsx` entry. Shared code such as the bathroom scene, bedtime transition, and activity loader lives directly in `src`.
 
 Basketball code is grouped in `src/basketball`: the route, player, progress row, net, shot physics and generated frame metadata. Its runtime artwork is grouped under `assets/basketball/character`, `scene` and `audio`. Idle, shooting, recovery and the tutorial reuse the shooting atlas; walking uses one separate atlas. The shared ball image supplies the baked holding poses, flight, dribbling and filled progress icons. Backward aim keeps its curve and dots visible with a red endpoint and horizontal bar, while the shot guard blocks release. The tutorial uses three short illustrated steps with motion only on its heading. Holding and the final after-shot recovery pose share subtle breathing, disabled during shooting, walking, dribbling and reduced motion.
 
@@ -93,7 +96,7 @@ The tabletop uses a pair of trays above a centered third tray, with the food bel
 | --- | --- |
 | `assets/home` | Six game card previews. |
 | `public/brush/step-toothbrush.webp` | The 2,662-byte front-facing toothbrush icon beside the brushing step label. |
-| `public/brush/tongue-source.avif` | The tongue round clips its tongue texture from this mouth image in `src/tongue-mouth.tsx`. The outside-tooth artwork serves a different state. |
+| `public/brush/tongue-source.avif` | The tongue round clips its tongue texture from this mouth image in `src/brush-teeth/tongue-mouth.tsx`. The outside-tooth artwork serves a different state. |
 | `skills/bedtime-outfits/assets/bedtime-layout.png` | Three-column, two-row garment placement guide supplied to ImageGen. |
 | `skills/bedtime-outfits/assets/bedtime-hood-layout.png` | Matching generation guide including an open-face hood. |
 
@@ -120,7 +123,7 @@ Outfit loading and retry messages occupy an absolutely positioned feedback slot 
 
 Shampooing requires 30 rubs in each of three hair areas: left, middle and right. Each area stops at 30, so rubbing one side cannot finish the step. Pointer and touch strokes use the traced sprite outline, including the crown tufts, fringe and side locks. Short strokes count and moving into another area starts a fresh stroke anchor. Keyboard users can add shampoo and rub each area through the hair controls. Progress appears after the shampoo finishes pouring. Each meter shows only its Left, Middle or Right label, and fills as that area is rubbed. Foam marks accepted rubs.
 
-The Wash Up checkpoint saves the three counts as `shampooProgress`, validated by `src/shampoo-progress.ts`, with the aggregate `massages` retained for compatibility. Reload restores coverage and foam. Older saves containing only an aggregate rub count restart shampoo coverage at zero because they cannot establish which areas were rubbed; the current stage, applied shampoo and later completed stages remain intact. Try again and Start over reset the regional counts. The phone bathroom scene and Start over control explicitly share grid row two; automatic placement would let the reset control displace and collapse the scene.
+The Wash Up checkpoint saves the three counts as `shampooProgress`, validated by `src/wash-up/shampoo-progress.ts`, with the aggregate `massages` retained for compatibility. Reload restores coverage and foam. Older saves containing only an aggregate rub count restart shampoo coverage at zero because they cannot establish which areas were rubbed; the current stage, applied shampoo and later completed stages remain intact. Try again and Start over reset the regional counts. The phone bathroom scene and Start over control explicitly share grid row two; automatic placement would let the reset control displace and collapse the scene.
 
 Step 4 rinses hair from left to right before unlocking the body targets. `hairRinseProgress` saves the rinsed portion across reloads and interrupted drags. Default and keyboard foam uses varied bubble sizes and scattered positions across the hair, including on restored scenes. Each bubble starts falling and gradually fading over 1.1 seconds as the shower reaches its horizontal position, with no staggered delay. Keyboard activation rinses left, middle, then right and moves focus to the body targets. Reduced motion hides rinsed bubbles immediately. Older saves with cleaned hair continue with the body.
 
@@ -156,7 +159,7 @@ The same plate slides to the center for eating. The boy stands behind the tablet
 
 The cooking guide numbers each recipe action as a step. Stroke and spoonful counts appear when needed. Start over sits below the note and clears the saved recipe. A stroke counts only during a drag or deliberate keyboard activation.
 
-Wardrobe previews are generated from the approved artwork and registered bounds by scripts/generate-wardrobe-previews.mjs, using development-only Sharp. Run npm run generate:wardrobe-previews after art, part or fit changes. The generated src/wardrobe-previews.ts imports 77 small images from assets/bedtime/previews; category images use the fixed Cherry Checks reference. The generator deletes obsolete preview files. Preserve the full originals and licenses: worn layers use those originals, while the picker uses smaller display variants. Vite keeps image URLs outside the JavaScript bundle with assetsInlineLimit set to zero.
+Wardrobe previews are generated from the approved artwork and registered bounds by scripts/generate-wardrobe-previews.mjs, using development-only Sharp. Run npm run generate:wardrobe-previews after art, part or fit changes. The generated src/bedtime/wardrobe-previews.ts imports 77 small images from assets/bedtime/previews; category images use the fixed Cherry Checks reference. The generator deletes obsolete preview files. Preserve the full originals and licenses: worn layers use those originals, while the picker uses smaller display variants. Vite keeps image URLs outside the JavaScript bundle with assetsInlineLimit set to zero.
 
 Bedtime entry loads the room, character, bandages, category icons and first row of previews. An IntersectionObserver loads other previews as they approach the picker viewport. Selecting an outfit or shuffling decodes only the selected pieces before applying them; a failed request leaves the current outfit intact and can be retried. Removing a piece cancels a pending selection. The shared image cache avoids repeating decodes for already loaded pieces.
 

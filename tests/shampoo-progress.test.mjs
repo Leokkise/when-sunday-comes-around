@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { addShampooRub, restoreShampooProgress, shampooAreaAt, shampooMoves } from '../src/shampoo-progress.ts'
+import { addShampooRub, restoreShampooProgress, shampooAreaAt, shampooMoves } from '../src/wash-up/shampoo-progress.ts'
 
 let progress = [0, 0, 0]
 for (let i = 0; i < 100; i++) progress = addShampooRub(progress, shampooAreaAt(.15))

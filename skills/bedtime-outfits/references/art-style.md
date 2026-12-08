@@ -29,7 +29,7 @@ Keep a visible lower neck between chin and collar. Polo lapels meet near its bas
 
 ## Current fitting snapshot
 
-Current as of November 24, 2026. Bounds are `[x, y, width, height]` in the 900 × 1350 character view. Read src/bedtime-outfits.tsx before editing; update this table when the user's preference changes.
+Current as of November 24, 2026. Bounds are `[x, y, width, height]` in the 900 × 1350 character view. Read src/bedtime/bedtime-outfits.tsx before editing; update this table when the user's preference changes.
 
 | Piece | Current bounds | Preserve |
 | --- | --- | --- |

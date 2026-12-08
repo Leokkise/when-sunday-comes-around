@@ -6,10 +6,10 @@ registerHooks({
     if (/\.(mp3|flac)$/.test(specifier)) {
       return { url: 'data:text/javascript,' + encodeURIComponent('export default ' + JSON.stringify(specifier)), shortCircuit: true }
     }
-    return next(specifier === './audio-settings' ? './audio-settings.ts' : specifier, context)
+    return next(specifier === '../audio-settings' ? '../audio-settings.ts' : specifier, context)
   },
 })
-const { createBathSounds } = await import('../src/bath-sounds.ts')
+const { createBathSounds } = await import('../src/wash-up/bath-sounds.ts')
 const clips = []
 globalThis.Audio = class {
   paused = true

@@ -19,7 +19,7 @@ Balance the pant legs and cuff heights. Match socks to the feet and tuck their s
 
 Use clean antialiased transparency around every piece. Remove paper borders, background residue, halos, and stray colored pixels. Include no character, labels, guide marks, or background in the final artwork.
 
-After generation, pack the artwork into the existing atlas layout and register it in src/bedtime-outfits.tsx. Keep detailed masks separate if packing loses their proportions or detail. Import project artwork through Vite so revised images get new URLs.
+After generation, pack the artwork into the existing atlas layout and register it in src/bedtime/bedtime-outfits.tsx. Keep detailed masks separate if packing loses their proportions or detail. Import project artwork through Vite so revised images get new URLs.
 
 Render the worn pieces in the game before accepting the result. Inspect neck, shoulders, forearms, wrists, waist, ankles, and sock joins at desktop and narrow widths. Compare the compressed image with the source. Keep the smallest format that preserves the pencil texture and contours. Update consumers and remove superseded files in the same change.
 ```
@@ -68,7 +68,7 @@ For ordinary masks, match Cherry Checks' broad low silhouette, equal side straps
 
 ## Current progress — November 24, 2026
 
-The wardrobe has 13 sets listed above. Keep approved designs and placement while changing only the requested feature. Sleepy Cat is the fit reference for comfortable sleeves, wrist cuffs and smooth pant-to-sock joins. Exact current bounds are consolidated in [art-style.md](art-style.md#current-fitting-snapshot); src/bedtime-outfits.tsx remains authoritative for runtime values.
+The wardrobe has 13 sets listed above. Keep approved designs and placement while changing only the requested feature. Sleepy Cat is the fit reference for comfortable sleeves, wrist cuffs and smooth pant-to-sock joins. Exact current bounds are consolidated in [art-style.md](art-style.md#current-fitting-snapshot); src/bedtime/bedtime-outfits.tsx remains authoritative for runtime values.
 
 - Woodland Fox and Polar Skate have narrower, shallower transparent crew-neck openings. Their tops were lowered slightly to expose more lower neck, keeping cuffs and hems at the same height. Preserve their roomier sleeves and current placement.
 - Honey Bear has roomier sleeves and slightly slimmer pants with unchanged length. Preserve its smooth low pant cuff over the sock shaft.

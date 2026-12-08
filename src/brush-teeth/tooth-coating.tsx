@@ -1,5 +1,5 @@
-import { ui } from './ui-classes'
-import { StaggeredGlints } from './character-shine'
+import { ui } from '../ui-classes'
+import { StaggeredGlints } from '../character-shine'
 import { sectionForTooth, toothAt, toothBounds, toothCenters } from './brush-sections'
 
 export const frontArt = '/brush/brush-pencil-slim-laterals.webp'

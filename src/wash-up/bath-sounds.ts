@@ -1,12 +1,12 @@
-import { effectVolume } from './audio-settings'
-import showerRecording from '../assets/bath/audio/shower.mp3'
-import dispenser from '../assets/bath/audio/dispenser.mp3'
-import lather from '../assets/bath/audio/lather.mp3'
-import shampooLather from '../assets/bath/audio/shampoo-lather.flac'
-import scrub from '../assets/bath/audio/scrub.mp3'
-import towel from '../assets/bath/audio/towel.mp3'
-import rinse from '../assets/bath/audio/rinse.mp3'
-import leafRustle from '../assets/bath/audio/dry-leaf.mp3'
+import { effectVolume } from '../audio-settings'
+import showerRecording from '../../assets/bath/audio/shower.mp3'
+import dispenser from '../../assets/bath/audio/dispenser.mp3'
+import lather from '../../assets/bath/audio/lather.mp3'
+import shampooLather from '../../assets/bath/audio/shampoo-lather.flac'
+import scrub from '../../assets/bath/audio/scrub.mp3'
+import towel from '../../assets/bath/audio/towel.mp3'
+import rinse from '../../assets/bath/audio/rinse.mp3'
+import leafRustle from '../../assets/bath/audio/dry-leaf.mp3'
 
 const cues = {
   leaf: [leafRustle, .13],

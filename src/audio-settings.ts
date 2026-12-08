@@ -6,7 +6,7 @@ export function playRetrySound() {
   playEffect(retrySound, .38)
 }
 
-export const defaultVolumes = { music: 100, effects: 85 }
+export const defaultVolumes = { music: 100, effects: 100 }
 export type AudioChannel = keyof typeof defaultVolumes
 
 export function readVolume(channel: AudioChannel) {

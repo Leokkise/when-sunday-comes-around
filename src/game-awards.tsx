@@ -8,7 +8,7 @@ import certificateConfetti from '../assets/awards/certificate-confetti.webp'
 import rosette from '../assets/awards/sunday-rosette.webp'
 import { ui } from './ui-classes'
 import { BedtimeQuilt } from './bedtime-transition'
-import { downloadBadge, downloadCertificate } from './award-download'
+import { playRetrySound } from './audio-settings'
 
 const badges = {
   'go-grow-glow': { name: 'Go, Grow, Glow!', art: apple, color: '#e1e7c8' },
@@ -27,11 +27,22 @@ function GameBadge({ game, earned = true }: { game: Game; earned?: boolean }) {
   </span>
 }
 
+function AwardWarning({ title, message }: { title: string; message: string }) {
+  return <div className={ui('award-warning')}>
+    <span className={ui('home-warning-icon home-warning-motion size-8')}>
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M12 6v7m0 4h.01" />
+      </svg>
+    </span>
+    <p><strong className="block font-bold">{title}</strong><span>{message}</span></p>
+  </div>
+}
+
 export function GameAwards({ earned }: { earned: readonly Game[] }) {
   const complete = earned.length === gameOrder.length
   const [saving, setSaving] = useState<Game | 'certificate' | null>(null)
-  const [downloadError, setDownloadError] = useState<Game | 'certificate' | null>(null)
-  const [notice, setNotice] = useState('')
+  const [badgeError, setBadgeError] = useState(false)
+  const [notice, setNotice] = useState<{ title: string; message: string; attempt: number } | null>(null)
   const badgePicker = useRef<HTMLDialogElement>(null)
   const earnedBadges = gameOrder.filter(id => earned.includes(id))
   const [revealing, setRevealing] = useState(() =>
@@ -52,15 +63,25 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
     return () => window.clearTimeout(timer)
   }, [revealing])
 
+  function warn(title: string, message: string) {
+    setNotice(previous => ({ title, message, attempt: (previous?.attempt ?? 0) + 1 }))
+    playRetrySound()
+  }
+
   async function saveAward(award: Game | 'certificate') {
     if (saving || (award === 'certificate' ? !complete : !earned.includes(award))) return
     setSaving(award)
-    setDownloadError(null)
+    setBadgeError(false)
     try {
+      const { downloadBadge, downloadCertificate } = await import('./award-download')
       if (award === 'certificate') await downloadCertificate(gameOrder.map(id => badges[id]))
       else await downloadBadge(badges[award])
     } catch {
-      setDownloadError(award)
+      if (award === 'certificate') warn('Couldn’t save the certificate', 'Choose Download certificate to try again.')
+      else {
+        setBadgeError(true)
+        playRetrySound()
+      }
     } finally {
       setSaving(null)
     }
@@ -81,21 +102,21 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
           <button type="button" className={ui('home-secondary-action certificate-download-button disabled:opacity-60')} aria-haspopup={earned.length ? "dialog" : undefined}
             disabled={saving !== null} onClick={() => {
               if (!earned.length) {
-                setNotice('Finish your first game to earn a badge you can save.')
+                warn('No badges yet', 'Finish your first game, then come back to save your badge.')
                 return
               }
-              setNotice('')
-              setDownloadError(null)
+              setNotice(null)
+              setBadgeError(false)
               badgePicker.current?.showModal()
             }}><span className="sm:hidden">Save badge</span><span className="hidden sm:inline">Download badge</span></button>
           <button type="button" className={ui('home-primary-action certificate-download-button disabled:cursor-default disabled:opacity-60')}
             disabled={saving !== null} onClick={() => {
               if (!complete) {
                 const remaining = gameOrder.length - earned.length
-                setNotice(`Finish ${remaining} more ${remaining === 1 ? 'game' : 'games'} to save your certificate.`)
+                warn('Certificate locked', `Finish ${remaining} more ${remaining === 1 ? 'game' : 'games'} to unlock your certificate.`)
                 return
               }
-              setNotice('')
+              setNotice(null)
               void saveAward('certificate')
             }}>
             {saving === 'certificate' ? 'Preparing…' : <>
@@ -104,7 +125,9 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
             </>}
           </button>
         </div>
-        <p role="status" className="basis-full rounded-lg bg-[#fff9ee] px-3 py-2 text-base text-[#503322] empty:sr-only">{notice}</p>
+        <div role="status" aria-atomic="true" className="basis-full empty:sr-only">
+          {notice && <AwardWarning key={notice.attempt} title={notice.title} message={notice.message} />}
+        </div>
       </div>
       <dialog ref={badgePicker} className={ui('badge-picker')} aria-labelledby="badge-picker-title">
         <div className="flex items-start justify-between gap-3">
@@ -124,15 +147,17 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
             </button>
           </li>)}
         </ul>
-        {downloadError && downloadError !== 'certificate' && <p role="status" className="mt-3">The badge couldn’t be downloaded. Please try again.</p>}
+        <div role="status" aria-atomic="true" className="mt-3 empty:sr-only">
+          {badgeError && <AwardWarning title="Couldn’t save the badge" message="Choose the badge again to retry." />}
+        </div>
       </dialog>
       <div className={ui('certificate-wrap')}>
         <article id="certificate" tabIndex={-1} className={ui('sunday-certificate')} aria-labelledby="certificate-title">
           <div className={ui('certificate-confetti top-0')} aria-hidden="true">
-            <img src={certificateConfetti} className="absolute top-0 w-full" alt="" draggable={false} />
+            <img src={certificateConfetti} className="absolute top-0 w-full" alt="" draggable={false} loading="lazy" decoding="async" />
           </div>
           <div className={ui('certificate-confetti bottom-0')} aria-hidden="true">
-            <img src={certificateConfetti} className="absolute bottom-0 w-full" alt="" draggable={false} />
+            <img src={certificateConfetti} className="absolute bottom-0 w-full" alt="" draggable={false} loading="lazy" decoding="async" />
           </div>
           <ul className={ui('certificate-stickers')} aria-label="Game badges">
             {gameOrder.map(id => {
@@ -145,7 +170,7 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
             })}
           </ul>
           <div className={ui('certificate-copy')}>
-            <img src={rosette} className={ui('certificate-seal')} alt="" draggable={false} />
+            <img src={rosette} className={ui('certificate-seal')} alt="" draggable={false} loading="lazy" decoding="async" />
             <p className="mt-2 text-[clamp(1rem,2vw,1.25rem)] text-[#5e3b2c]">When Sunday Comes Around</p>
             <h3 id="certificate-title" className="mt-1 text-balance text-[clamp(1.65rem,5.2vw,4.25rem)] leading-[1.02] text-[#45291e]">Little Sunday Star</h3>
             <p className={ui('certificate-ribbon')}>Certificate of completion</p>
@@ -155,7 +180,6 @@ export function GameAwards({ earned }: { earned: readonly Game[] }) {
           </div>
         </article>
       </div>
-      {downloadError === 'certificate' && <p role="status" className="mt-3 text-center text-[#5b402e] print:hidden">The certificate couldn’t be downloaded. Please try again.</p>}
     </div>
   </section>
 }

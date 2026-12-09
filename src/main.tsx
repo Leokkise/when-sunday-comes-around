@@ -13,7 +13,7 @@ import hoopsArt from '../assets/home/home-basketball.webp'
 import pantryArt from '../assets/home/home-pantry.webp'
 import riceArt from '../assets/home/home-fried-rice.webp'
 import './background-music'
-import { audioVolume, setAudioVolume } from './audio-settings'
+import { audioVolume, playRetrySound, setAudioVolume } from './audio-settings'
 
 const gameCards = [
   { name: 'Go, Grow, Glow!', id: 'go-grow-glow' as Game, href: '/go-grow-glow/', art: pantryArt, hint: 'Match foods to their trays.', paper: '#fff9e4' },
@@ -131,7 +131,8 @@ function Home() {
                   Locked
                 </span>}
               </div>
-              <img draggable={false} src={art} alt="" className={ui('home-game-art')} loading="lazy" decoding="async" />
+              <img draggable={false} src={art} alt="" className={ui('home-game-art')} decoding="async"
+                loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} />
               <div className={ui('home-game-info')}>
                 <div className={ui('home-game-actions')}>
                   <div className="min-w-0 grow basis-48">
@@ -155,6 +156,7 @@ function Home() {
                       // Give the dialog its current name before the browser moves focus into it.
                       flushSync(() => setLockedGame(name))
                       lockedDialog.current?.showModal()
+                      playRetrySound()
                     }} />
                 </div>}
             </li>
@@ -165,19 +167,31 @@ function Home() {
     <dialog ref={lockedDialog} className={ui('home-lock-dialog')} aria-labelledby="locked-title" aria-describedby="locked-help">
       <header className={ui('home-lock-heading')}>
         <span className={ui('home-lock-icon')}><LockIcon className="size-6" /></span>
-        <h2 id="locked-title" className="text-[clamp(1.65rem,5vw,2.1rem)] leading-[1.1]">{lockedGame} is locked</h2>
+        <div className="min-w-0 self-center">
+          <h2 id="locked-title" className="text-balance text-[clamp(1.55rem,5.5vw,2.1rem)] leading-[1.1]">{lockedGame} is locked</h2>
+          <p id="locked-help" className="mt-2 text-base leading-snug text-[#644641] sm:text-lg">
+            {next ? 'Finish the next game to keep unlocking games.' : 'Finish the earlier games to unlock this one.'}
+          </p>
+        </div>
+        <form method="dialog" className="self-start">
+          <button type="submit" aria-label="Close locked game message" className={ui('home-lock-close home-lock-focus')}>
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+              <path d="m7 7 10 10M17 7 7 17" />
+            </svg>
+          </button>
+        </form>
       </header>
-      <div className={ui('home-lock-body')}>
-        <p id="locked-help" className="text-lg leading-snug">Finish games in order to unlock this one.</p>
-        {lockedGame && next && <a href={next.href} className={ui('home-lock-next home-lock-focus')} onClick={() => lockedDialog.current?.close()}>
+      {lockedGame && next && <div className={ui('home-lock-body')}>
+        <a href={next.href} className={ui('home-lock-next home-lock-focus')} onClick={() => lockedDialog.current?.close()}>
           <img src={next.art} alt="" className={ui('home-lock-preview')} decoding="async" />
           <span className="min-w-0">Play {next.name}</span>
-          <span className={ui('home-game-play-icon')} aria-hidden="true" />
-        </a>}
-        <form method="dialog" className="justify-self-end">
-          <button type="submit" className={ui('home-secondary-action home-lock-focus')}>Got it</button>
-        </form>
-      </div>
+          <span className={ui('home-lock-arrow')} aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h13m-5-5 5 5-5 5" />
+            </svg>
+          </span>
+        </a>
+      </div>}
     </dialog>
     <GameAwards earned={earned} />
   </main>

@@ -3,6 +3,7 @@ import tableTheme from '../assets/shared/audio/table-theme.m4a'
 
 const positionKey = 'sunday-background-music-position'
 const music = new Audio()
+music.preload = 'none'
 music.loop = true
 music.volume = audioVolume('music') / 100
 

@@ -1034,6 +1034,13 @@ const utilities: Record<string, string> = {
   ].join(" "),
 }
 
+const expandedClasses = new Map<string, string>()
+
 export function ui(names: string) {
-  return [names, ...names.split(/\s+/).map(name => utilities[name])].filter(Boolean).join(' ')
+  let classes = expandedClasses.get(names)
+  if (classes === undefined) {
+    classes = [names, ...names.split(/\s+/).map(name => utilities[name])].filter(Boolean).join(' ')
+    expandedClasses.set(names, classes)
+  }
+  return classes
 }

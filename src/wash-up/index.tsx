@@ -12,7 +12,7 @@ import { HairShine, BodyShine } from '../character-shine'
 import { bathSprite, bathTools as tools, BathSupplies, ToolArt } from '../bath-scene'
 import { restoreWashPhase } from './wash-up-progress'
 import { createBathSounds } from './bath-sounds'
-import { advanceHairRinse, advanceHairSweep } from './hair-wetting'
+import { advanceHairSweep } from './hair-wetting'
 import { addShampooRub, restoreShampooProgress, shampooAreaAt, shampooAreas, shampooMoves, shampooRubsPerArea, type ShampooArea, type ShampooProgress } from './shampoo-progress'
 import notePaper from '../../assets/shared/note-paper.webp'
 
@@ -137,7 +137,7 @@ const steps: { title: string; hint: string; tool?: Tool; spots: typeof dirtSpots
   { title: 'Pick out the leaves', hint: 'Tap each leaf to take it out of the hair.', spots: dirtSpots.filter(spot => spot.kind.startsWith('leaf')) },
   { title: 'Wet the hair', hint: 'Move the shower over the hair from left to right.', tool: 'Shower', spots: hair },
   { title: 'Shampoo the hair', hint: 'Pick up the shampoo and tap the hair.', tool: 'Shampoo', spots: hair },
-  { title: 'Rinse and wet', hint: 'Rinse the bubbles out of the hair. Then wet each circle on the body with the shower.', tool: 'Shower', spots: [...hair, ...bodyWetSpots] },
+  { title: 'Rinse and wet', hint: 'Move the shower over the circles to rinse the hair and wet the body.', tool: 'Shower', spots: [...hair, ...bodyWetSpots] },
   { title: 'Soap up', hint: 'Pick up the soap and rub it up and down on the arms.', tool: 'Soap', spots: soapSpots },
   { title: 'Scrub off the dirt', hint: 'Pick up the sponge and scrub up and down.', tool: 'Sponge', spots: dirtSpots.filter(spot => !spot.kind.startsWith('leaf')) },
   { title: 'Rinse off', hint: 'Use the shower to rinse the arms, chest, knees, and feet.', tool: 'Shower', spots: bodyWetSpots },
@@ -199,7 +199,6 @@ function WashUp() {
   const [shampooCursor, setShampooCursor] = useState<{ x: number; y: number; pointerType: string }>()
   const heldToolCursor = useRef<HTMLSpanElement>(null)
   const [wettingPasses, setWettingPasses] = useState(checkpoint?.wettingPasses ?? 0)
-  const [hairRinseProgress, setHairRinseProgress] = useState(checkpoint?.hairRinseProgress ?? 0)
   const [spray, setSpray] = useState<{ x: number; y: number; time: number; drift: number } | null>(null)
   const sprayPosition = useRef<typeof spray>(null)
   const sprayElement = useRef<HTMLDivElement>(null)
@@ -260,6 +259,8 @@ function WashUp() {
     }
   }, [sounds])
   const hairRinsed = phase === rinseHairPhase && cleaned.includes('hair')
+  // Keep bubbles that were already rinsed in saves from the directional rinse.
+  const hairRinseProgress = phase === rinseHairPhase ? hairRinsed ? 1 : checkpoint?.hairRinseProgress ?? 0 : 0
   const drying = phase === dryPhase
   const dryGroup = drying ? dryingOrder.findIndex(group => group.some(name => !cleaned.includes(name))) : -1
   const dryGuides = drying ? step.spots.filter(spot => dryingOrder[dryGroup]?.includes(spot.name) && !cleaned.includes(spot.name)) : []
@@ -300,12 +301,6 @@ function WashUp() {
     if (!ready || done || !names.some(name => !cleaned.includes(name))) return
     sounds.play(phase === 0 ? 'leaf' : usingShower ? 'water' : drying ? 'dry' : sponging ? 'scrub' : 'soap')
     setCleaned(previous => [...new Set([...previous, ...names])])
-  }
-
-  function rinseHairTo(progress: number) {
-    if (progress > hairRinseProgress) sounds.play('water')
-    setHairRinseProgress(progress)
-    if (progress === 1) setCleaned(previous => [...new Set([...previous, 'hair'])])
   }
 
   function applyShampoo() {
@@ -392,23 +387,13 @@ function WashUp() {
         }
         return
       }
-      if (phase === rinseHairPhase && !hairRinsed) {
-        const foam = stage.querySelector('.wash-scalp-foam')?.getBoundingClientRect()
-        if (!foam || sprayTop > foam.bottom || sprayBottom < foam.top) return
-        const hairLeft = foam.left + foam.width * .08
-        const hairWidth = foam.width * .82
-        const reach = Math.min(.18, sprayWidth * .32 / hairWidth)
-        rinseHairTo(advanceHairRinse(hairRinseProgress, (sprayCenter - hairLeft) / hairWidth, reach))
-        return
-      }
-      const hits = [...stage.querySelectorAll<HTMLButtonElement>('[data-spot]')].filter(spot => {
-        if (phase === rinseHairPhase && !hairRinsed && spot.dataset.spot !== 'hair') return false
+      const halfSpray = sprayWidth * .32
+      const hits = [...stage.querySelectorAll<HTMLButtonElement>('button[data-shower-target="true"]:enabled')].filter(spot => {
         const target = spot.getBoundingClientRect()
-        const halfSpray = sprayWidth * .32
         return sprayCenter + halfSpray >= target.left && sprayCenter - halfSpray <= target.right
           && sprayBottom >= target.top && sprayTop <= target.bottom
       })
-      if (hits.length) setCleaned(previous => [...new Set([...previous, ...hits.map(spot => spot.dataset.spot!)])])
+      if (hits.length) useOn(hits.map(spot => spot.dataset.spot!))
       return
     }
     if (event.type === 'pointerdown' && event.isPrimary && event.button === 0 &&
@@ -554,7 +539,6 @@ function WashUp() {
     showerPointer.current = null
     wettingSweepStart.current = null
     setWettingPasses(0)
-    setHairRinseProgress(0)
     setSpray(null)
     sprayPosition.current = null
     massageStart.current = null
@@ -573,7 +557,6 @@ function WashUp() {
       : pouring ? 'Adding shampoo…'
       : shampooApplied ? 'Rub each part of the hair.'
       : 'Tap the hair to add shampoo.'
-    : phase === rinseHairPhase && !hairRinsed ? 'Move the shower over the hair from left to right.'
     : soaping && ready && !done
       ? soapArea === 'arms' ? 'Follow the arrows. Rub down, then up on each arm.'
         : soapArea === 'body' ? `Rub down, then up ${soapChest?.name === 'body' ? 'in the middle of the chest' : soapChest?.name === 'left chest' ? 'on the left side of the chest' : 'on the right side of the chest'}.`
@@ -805,22 +788,17 @@ function WashUp() {
             {!shampooing && !drying && step?.spots.filter(spot => spot.kind === 'target' && (!cleaned.includes(spot.name)
               || (soaping && soapArea === 'legs' && !cleaned.includes(spot.name.replace(/knee|foot/, part => part === 'knee' ? 'foot' : 'knee'))))
               && (!soaping || (soapArea === 'arms' ? spot.name.endsWith('arm') : soapArea === 'body' ? spot.name === soapChest?.name : spot.y >= 74))).map(spot => (
-              <button key={spot.name} className={ui("wash-spot wash-target")} data-shower-target={phase === rinseHairPhase || phase === 6} data-soap-guide={soaping ? soapArea : undefined} type="button" style={{ left: spot.x + '%', top: spot.y + '%' }}
-                data-spot={spot.name} disabled={!ready || (phase === rinseHairPhase && !hairRinsed && spot.name !== 'hair')}
-                aria-label={phase === rinseHairPhase && spot.name === 'hair' ? `Rinse ${shampooAreas[Math.min(2, Math.floor(hairRinseProgress * 3))]} hair` : soaping ? 'Rub soap on the ' + spot.name : step.title}
+              <button key={spot.name} className={ui("wash-spot wash-target")} data-shower-target={usingShower && !wettingHair} data-soap-guide={soaping ? soapArea : undefined} type="button" style={{ left: spot.x + '%', top: spot.y + '%' }}
+                data-spot={spot.name} disabled={!ready}
+                aria-label={usingShower && !wettingHair
+                  ? `${phase === rinseHairPhase && spot.name !== 'hair' ? 'Wet' : 'Rinse'} the ${spot.name === 'body' ? 'chest' : spot.name}`
+                  : soaping ? 'Rub soap on the ' + spot.name : step.title}
                 onClick={wettingHair || soaping ? undefined : event => {
-                  if (phase === rinseHairPhase && spot.name === 'hair') {
-                    if (event.detail === 0) {
-                      const next = Math.min(1, (Math.floor(hairRinseProgress * 3) + 1) / 3)
-                      rinseHairTo(next)
-                      if (next === 1) {
-                        const stage = event.currentTarget.closest('.wash-stage')
-                        requestAnimationFrame(() => stage?.querySelector<HTMLButtonElement>('[data-shower-target]:enabled')?.focus())
-                      }
-                    }
-                    return
-                  }
                   useOn([spot.name])
+                  if (usingShower && event.detail === 0) {
+                    const stage = event.currentTarget.closest('.wash-stage')
+                    requestAnimationFrame(() => stage?.querySelector<HTMLButtonElement>('button[data-shower-target="true"]:enabled')?.focus())
+                  }
                 }}>
                 {holdingSoap && !((soapArea === 'legs') && spot.name.endsWith('foot')) && <svg className={ui("ink-wiggle")} key={String(soapDownSpots.includes(spot.name))} data-up={soapDownSpots.includes(spot.name)} viewBox="0 0 48 48" fill="none" aria-hidden="true">
                   <path d={scrubArrow} />

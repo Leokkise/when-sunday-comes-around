@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="overflow-y-scroll [scrollbar-gutter:stable] [&::-webkit-scrollbar]:w-3 [&::-webkit-scrollbar-track]:border-l [&::-webkit-scrollbar-track]:border-solid [&::-webkit-scrollbar-track]:border-[#b68970] [&::-webkit-scrollbar-track]:bg-[#e4c7b3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-[#e4c7b3] [&::-webkit-scrollbar-thumb]:bg-[#7a4936] [&::-webkit-scrollbar-thumb:hover]:bg-[#5d3529] [@supports(-moz-appearance:none)]:[scrollbar-width:thin] [@supports(-moz-appearance:none)]:[scrollbar-color:#7a4936_#e4c7b3] [font-family:Schoolbell,_'Comic_Sans_MS',_cursive] [--ink:#4a4947] [--paper:#faf7f0] [--card:#fffdfa] [--shade:#d8d2c2] [--accent:#b17457] [color:var(--ink)] [background:var(--paper)] [font-synthesis:none] [:where(&)_:focus-visible]:[outline:3px_solid_var(--ink)] [:where(&)_:focus-visible]:[outline-offset:5px] [:where(&)_h1]:[font-size:clamp(42px,_6.4vw,_72px)] [:where(&)_h1]:[line-height:1.12] [:where(&)_h1]:[letter-spacing:-.035em] [:where(&)_h1_span]:[color:var(--ink)] [:where(&)_h1_span]:whitespace-nowrap [&:has(.brush-page)]:h-full [&:has(.brush-page)]:overflow-hidden [:where(&)_body:has(.brush-page)]:h-full [:where(&)_body:has(.brush-page)]:overflow-hidden [:where(&)_#root:has(.brush-page)]:h-full [:where(&)_#root:has(.brush-page)]:overflow-hidden">
+<html lang="en" class="overflow-y-scroll [scrollbar-gutter:stable] [&:has(#home-cover:not([data-ready=true]))]:overflow-hidden [&:has(#home-cover:not([data-ready=true]))]:[scrollbar-gutter:auto] [&::-webkit-scrollbar]:w-3 [&::-webkit-scrollbar-track]:border-l [&::-webkit-scrollbar-track]:border-solid [&::-webkit-scrollbar-track]:border-[#b68970] [&::-webkit-scrollbar-track]:bg-[#e4c7b3] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-[#e4c7b3] [&::-webkit-scrollbar-thumb]:bg-[#7a4936] [&::-webkit-scrollbar-thumb:hover]:bg-[#5d3529] [@supports(-moz-appearance:none)]:[scrollbar-width:thin] [@supports(-moz-appearance:none)]:[scrollbar-color:#7a4936_#e4c7b3] [font-family:Schoolbell,_'Comic_Sans_MS',_cursive] [--ink:#4a4947] [--paper:#faf7f0] [--card:#fffdfa] [--shade:#d8d2c2] [--accent:#b17457] [color:var(--ink)] [background:var(--paper)] [font-synthesis:none] [:where(&)_:focus-visible]:[outline:3px_solid_var(--ink)] [:where(&)_:focus-visible]:[outline-offset:5px] [:where(&)_h1]:[font-size:clamp(42px,_6.4vw,_72px)] [:where(&)_h1]:[line-height:1.12] [:where(&)_h1]:[letter-spacing:-.035em] [:where(&)_h1_span]:[color:var(--ink)] [:where(&)_h1_span]:whitespace-nowrap [&:has(.brush-page)]:h-full [&:has(.brush-page)]:overflow-hidden [:where(&)_body:has(.brush-page)]:h-full [:where(&)_body:has(.brush-page)]:overflow-hidden [:where(&)_#root:has(.brush-page)]:h-full [:where(&)_#root:has(.brush-page)]:overflow-hidden">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,30 @@
     <link rel="preload" href="/fonts/schoolbell.woff2" as="font" type="font/woff2" crossorigin>
   </head>
   <body>
-    <div id="root"></div>
+    <main id="home-cover" class="fixed inset-0 z-50 grid overflow-y-auto bg-[#faeee2] p-4 text-[#493126] [background-image:repeating-linear-gradient(0deg,#ae765524_0_29px,transparent_29px_58px),repeating-linear-gradient(90deg,#ae765524_0_29px,transparent_29px_58px)] data-[ready=true]:invisible data-[ready=true]:pointer-events-none data-[ready=true]:opacity-0 motion-safe:transition-[opacity,visibility] motion-safe:duration-250 motion-safe:ease-out print:hidden">
+      <div class="m-auto grid w-full max-w-[880px] gap-4 py-3">
+        <section aria-labelledby="home-cover-title" class="grid overflow-hidden rounded-[26px] border border-[#b78968] bg-[#fff8e9] shadow-[0_10px_26px_#67453030] md:grid-cols-[1.13fr_.87fr]">
+          <div class="flex flex-col justify-center px-6 pt-6 pb-7 text-center md:px-12 md:py-16 md:text-left">
+            <h1 id="home-cover-title" class="text-[clamp(2.15rem,6.7vw,4.45rem)]! leading-[.98]! tracking-[-.04em]! text-[#59372a]">When Sunday<br>Comes Around</h1>
+            <p class="mx-auto mt-3 max-w-[33ch] text-balance text-[clamp(1.05rem,2.15vw,1.52rem)] leading-snug text-[#6d4936] md:mx-0 md:mt-5">Six little games about healthy habits.</p>
+          </div>
+          <div aria-hidden="true" class="relative order-first grid place-items-center overflow-hidden border-b border-[#cfa685] bg-[#f0c9ad] px-8 py-6 [background-image:repeating-linear-gradient(0deg,#fff8e448_0_18px,transparent_18px_36px),repeating-linear-gradient(90deg,#fff8e448_0_18px,transparent_18px_36px)] before:pointer-events-none before:absolute before:inset-3 before:rounded-xl before:border before:border-dashed before:border-[#a47355] md:order-none md:border-b-0 md:border-l md:py-12">
+            <div class="relative grid size-[clamp(130px,31vw,184px)] place-items-center rounded-full border border-[#ae7a5e] bg-[#fff5de] shadow-[0_4px_0_#a76d4730] before:pointer-events-none before:absolute before:inset-[7px] before:rounded-full before:border before:border-dashed before:border-[#c18e6e] md:size-[clamp(170px,24vw,242px)]">
+              <img src="/assets/fried-rice/character/eating-face.webp" width="330" height="352" alt="" fetchpriority="low" decoding="async" class="relative h-[72%] w-auto object-contain">
+              <img src="/assets/awards/sunday-rosette.webp" alt="" fetchpriority="low" decoding="async" class="absolute right-[-5%] bottom-0 size-[30%] rotate-12 object-contain">
+            </div>
+          </div>
+        </section>
+        <div class="home-cover-loading grid justify-items-center gap-2">
+          <p role="status" class="rounded-full bg-[#fff8e9] px-3.5 py-1 text-base text-[#63422e]">Getting the games ready…</p>
+          <div aria-hidden="true" class="h-2 w-36 overflow-hidden rounded-full bg-[#cfaa8e]">
+            <span class="block h-full w-2/5 rounded-full bg-[#5c7250] motion-safe:animate-[loading-wait_1.35s_ease-in-out_infinite]"></span>
+          </div>
+        </div>
+        <noscript><p class="text-center">Turn on JavaScript to play the games.</p></noscript>
+      </div>
+    </main>
+    <div id="root" inert></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

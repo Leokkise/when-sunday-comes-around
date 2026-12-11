@@ -12,6 +12,10 @@ import bedtimeArt from '../assets/home/home-dress.avif'
 import hoopsArt from '../assets/home/home-basketball.webp'
 import pantryArt from '../assets/home/home-pantry.webp'
 import riceArt from '../assets/home/home-fried-rice.webp'
+import apple from '../assets/pantry/food/apple.webp'
+import basketball from '../assets/basketball/scene/ball-soft.webp'
+import face from '../assets/fried-rice/character/eating-face.webp'
+import pajamas from '../assets/bedtime/previews/category-top.webp'
 import './background-music'
 import { audioVolume, playRetrySound, setAudioVolume } from './audio-settings'
 
@@ -26,6 +30,16 @@ const gameCards = [
 
 const games = gameOrder.map(id => gameCards.find(card => card.id === id)!)
 const earnedBadges = () => games.map(game => game.id).filter(hasBadge)
+const homeRoot = document.getElementById('root')!
+const homeCover = document.getElementById('home-cover')
+
+function showHome() {
+  homeRoot.inert = false
+  if (homeCover) {
+    homeCover.inert = true
+    homeCover.dataset.ready = 'true'
+  }
+}
 
 function LockIcon({ className }: { className: string }) {
   return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} aria-hidden="true">
@@ -35,12 +49,26 @@ function LockIcon({ className }: { className: string }) {
 }
 
 function Home() {
+  useEffect(() => {
+    if (!homeCover || !homeRoot.inert) return
+    const illustrations = homeRoot.querySelectorAll<HTMLImageElement>('.home-hero-art img')
+    // A stalled preview should never keep players out of the game list.
+    const deadline = window.setTimeout(showHome, 2600)
+    void Promise.allSettled([...Array.from(illustrations, image => image.decode()), document.fonts.load('400 16px Schoolbell')]).then(() => {
+      window.clearTimeout(deadline)
+      showHome()
+    })
+    return () => window.clearTimeout(deadline)
+  }, [])
   const lockedDialog = useRef<HTMLDialogElement>(null)
   const [lockedGame, setLockedGame] = useState<string>()
   const introColumn = useRef<HTMLDivElement>(null)
   const introPanel = useRef<HTMLElement>(null)
   const lastCard = useRef<HTMLLIElement>(null)
   useLayoutEffect(() => {
+    const hash = window.location.hash
+    if (hash === '#games' || hash === '#awards') document.getElementById(hash.slice(1))?.scrollIntoView()
+
     const column = introColumn.current
     const panel = introPanel.current
     const card = lastCard.current
@@ -80,13 +108,34 @@ function Home() {
   const next = games.find(game => !earned.includes(game.id) && canPlayGame(game.id, earned))
   return <main>
     <InkFilters />
-    <section id="games" className={ui('home-games print:hidden')} aria-labelledby="games-title">
+    <section className={ui('home-hero')} aria-labelledby="home-title">
+      <header className={ui('home-hero-brand')}>
+        <img src="/favicon.png" alt="" width={30} height={30} />
+        <span>When Sunday Comes Around</span>
+      </header>
+      <div className={ui('home-hero-content')}>
+        <h1 id="home-title" className={ui('home-hero-title')}>Little games for<br />healthy habits.</h1>
+        <p className={ui('home-hero-description')}>Sort food, shoot hoops, and get ready for bed.</p>
+        <a href="#games" className={ui('home-hero-action')}>
+          Explore the games
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v15m-6-6 6 6 6-6" />
+          </svg>
+        </a>
+        <div className={ui('home-hero-art')} aria-hidden="true">
+          <img src={apple} alt="" decoding="async" className="-rotate-12" />
+          <img src={basketball} alt="" decoding="async" className="rotate-6" />
+          <img src={face} alt="" decoding="async" className="-rotate-6" />
+          <img src={pajamas} alt="" decoding="async" className="rotate-12" />
+        </div>
+      </div>
+    </section>
+    <section id="games" tabIndex={-1} className={ui('home-games print:hidden')} aria-labelledby="games-title">
       <div className={ui('home-games-layout')}>
         <div ref={introColumn} className={ui('home-intro-column')}>
         <header ref={introPanel} className={ui('home-games-copy')}>
           <div className="min-w-0">
-            <p className="mb-1.5 text-base text-[#73523d]">When Sunday Comes Around</p>
-            <h1 id="games-title" className={ui('home-games-heading ink-wiggle')}>Your Sunday games</h1>
+            <h2 id="games-title" className={ui('home-games-heading ink-wiggle')}>Your Sunday games</h2>
             <p className="mt-2.5 text-lg leading-snug max-sm:mt-1.5 max-sm:text-base">Finish games to earn badges and unlock more.</p>
             <div className={ui('home-intro-actions')}>
               {next && <a href={next.href} className={ui('home-primary-action')}>{earned.length ? 'Continue playing' : 'Play Go, Grow, Glow!'}</a>}
@@ -131,12 +180,11 @@ function Home() {
                   Locked
                 </span>}
               </div>
-              <img draggable={false} src={art} alt="" className={ui('home-game-art')} decoding="async"
-                loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} />
+              <img draggable={false} src={art} alt="" className={ui('home-game-art')} decoding="async" loading="lazy" />
               <div className={ui('home-game-info')}>
                 <div className={ui('home-game-actions')}>
                   <div className="min-w-0 grow basis-48">
-                    <h2 className={ui('ink-wiggle')}>{!open && id === 'fried-rice' ? 'Fried Rice' : name}</h2>
+                    <h3 className={ui('ink-wiggle')}>{!open && id === 'fried-rice' ? 'Fried Rice' : name}</h3>
                     <p className="mt-1">{open ? hint : 'Finish the previous game to unlock.'}</p>
                   </div>
                   {open && <span className={ui('home-game-play')} aria-hidden="true">
@@ -197,4 +245,5 @@ function Home() {
   </main>
 }
 
-createRoot(document.getElementById('root')!).render(<Home />)
+if (window.location.hash) showHome()
+createRoot(homeRoot).render(<Home />)

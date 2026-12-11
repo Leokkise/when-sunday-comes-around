@@ -255,6 +255,12 @@
 
 @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 
+@keyframes wash-guide-ring {
+  0% { rotate: 0deg; opacity: 1; }
+  50% { opacity: .76; }
+  100% { rotate: 360deg; opacity: 1; }
+}
+
 @keyframes wash-arm-arrow {
     0% { opacity: 0; transform: translateY(-34px); clip-path: inset(76% -8px -8px); }
     72% { opacity: 1; transform: translateY(0); clip-path: inset(0 -8px -8px); }

@@ -228,6 +228,7 @@ function WashUp() {
   const tool = tools.find(item => item.name === selected)
   const wettingHair = phase === 1
   const usingShower = step?.tool === 'Shower'
+  const rinsing = usingShower && !wettingHair
   const wettingDirection = wettingDirections[wettingPasses]
   const done = !step || (wettingHair ? !wettingDirection : shampooing ? massages === shampooMoves : cleaned.length === step.spots.length)
   const finishedBath = done && phase >= steps.length - 1
@@ -750,7 +751,8 @@ function WashUp() {
                   }
                 }} />)}
             </div>}
-            {holdingShampoo && <button type="button" className={ui("wash-spot wash-target wash-sponge-guide")} data-shower-target="true" data-spot="hair"
+            {shampooing && <button type="button" className={ui("wash-spot wash-target wash-sponge-guide")} data-shower-target="true" data-spot="hair"
+              data-cleared={!holdingShampoo} disabled={!holdingShampoo}
               style={{ left: hair[0].x + '%', top: hair[0].y + '%' }} aria-label="Add shampoo to the hair"
               onClick={event => { if (event.detail === 0) applyShampoo() }} />}
             {dirtSpots.map(spot => {
@@ -778,19 +780,22 @@ function WashUp() {
               </span>
               )
             })}
-            {holdingTowel && dryGuides.map(spot => {
+            {drying && <span className={ui("wash-spot wash-target wash-sponge-guide")} data-shower-target="true" data-spot="hair"
+              data-cleared={!holdingTowel || dryGroup !== 0}
+              style={{ left: hair[0].x + '%', top: hair[0].y + '%' }} aria-hidden="true" />}
+            {holdingTowel && dryGroup !== 0 && dryGuides.map(spot => {
               const up = soapDownSpots.includes(spot.name)
-              return <span key={spot.name} className={ui("wash-spot wash-target wash-sponge-guide")} data-shower-target={dryGroup === 0} data-soap-guide={dryGroup === 0 ? undefined : ['arms', 'body', 'dry-thigh', 'dry-foot'][dryGroup - 1]} data-spot={spot.name}
+              return <span key={spot.name} className={ui("wash-spot wash-target wash-sponge-guide")} data-soap-guide={['arms', 'body', 'dry-thigh', 'dry-foot'][dryGroup - 1]} data-spot={spot.name}
                 style={{ left: spot.x + '%', top: (dryGroup === 1 ? 39 : dryGroup === 3 ? 72 : dryGroup === 4 ? 90 : spot.y) + '%' }} aria-hidden="true">
-                {dryGroup !== 0 && <svg key={String(up)} className={ui("ink-wiggle")} data-up={up} viewBox="0 0 48 48" fill="none"><path d={scrubArrow} /></svg>}
+                <svg key={String(up)} className={ui("ink-wiggle")} data-up={up} viewBox="0 0 48 48" fill="none"><path d={scrubArrow} /></svg>
               </span>
             })}
-            {!shampooing && !drying && step?.spots.filter(spot => spot.kind === 'target' && (!cleaned.includes(spot.name)
+            {!shampooing && !drying && step?.spots.filter(spot => spot.kind === 'target' && (rinsing || !cleaned.includes(spot.name)
               || (soaping && soapArea === 'legs' && !cleaned.includes(spot.name.replace(/knee|foot/, part => part === 'knee' ? 'foot' : 'knee'))))
               && (!soaping || (soapArea === 'arms' ? spot.name.endsWith('arm') : soapArea === 'body' ? spot.name === soapChest?.name : spot.y >= 74))).map(spot => (
-              <button key={spot.name} className={ui("wash-spot wash-target")} data-shower-target={usingShower && !wettingHair} data-soap-guide={soaping ? soapArea : undefined} type="button" style={{ left: spot.x + '%', top: spot.y + '%' }}
-                data-spot={spot.name} disabled={!ready}
-                aria-label={usingShower && !wettingHair
+              <button key={`${phase}-${spot.name}`} className={ui("wash-spot wash-target")} data-shower-target={rinsing} data-soap-guide={soaping ? soapArea : undefined} type="button" style={{ left: spot.x + '%', top: spot.y + '%' }}
+                data-spot={spot.name} data-cleared={rinsing && cleaned.includes(spot.name)} disabled={!ready || (rinsing && cleaned.includes(spot.name))}
+                aria-label={rinsing
                   ? `${phase === rinseHairPhase && spot.name !== 'hair' ? 'Wet' : 'Rinse'} the ${spot.name === 'body' ? 'chest' : spot.name}`
                   : soaping ? 'Rub soap on the ' + spot.name : step.title}
                 onClick={wettingHair || soaping ? undefined : event => {
